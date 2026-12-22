@@ -1,4 +1,4 @@
-use doreenos_core::protocol::{PressOutcome, View};
+use doreenos_core::protocol::{PressOutcome, Views};
 use doreenos_core::resolver::Connection;
 use doreenos_core::view::{PageView, Panel};
 use doreenos_link::input::Press;
@@ -34,13 +34,13 @@ pub struct Activity {
 pub type ActivityLog = Arc<Mutex<VecDeque<Activity>>>;
 
 /// The action gate: the only code that fires game actions. It takes presses from paired
-/// devices one at a time, checks each against the view the device should be looking at, and
+/// devices one at a time, checks each against the view that device should be looking at, and
 /// fires the button's catalog action on the game's current session (`channel`).
 ///
 /// Runs until every sender of `presses` is gone.
 pub async fn run_gate(
     mut presses: mpsc::Receiver<Press>,
-    views: watch::Receiver<View>,
+    views: watch::Receiver<Views>,
     channel: ChannelReceiver,
     log: ActivityLog,
 ) {
@@ -72,13 +72,14 @@ pub async fn run_gate(
 /// Checks one press and, if it passes, fires its action.
 async fn decide(
     press: &Press,
-    views: &watch::Receiver<View>,
+    views: &watch::Receiver<Views>,
     channel: &ChannelReceiver,
     last_fired: &mut HashMap<String, Instant>,
 ) -> PressOutcome {
     // Read what the device should see, and let go of the view before awaiting the game.
     let (connected, page, pressable) = {
-        let view = views.borrow();
+        let views = views.borrow();
+        let view = views.of(press.device());
         (
             view.game == Connection::Connected,
             view.page,

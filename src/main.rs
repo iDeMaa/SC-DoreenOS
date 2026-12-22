@@ -20,7 +20,7 @@ async fn main() -> anyhow::Result<()> {
     let code = running.state.start_pairing();
     println!("Pairing code: {} (valid 5 min)", code.as_str());
 
-    // Log each page change until Ctrl+C, or until the session ends. Values change up to
+    // Log each change of the automatic page until Ctrl+C, or until the session ends. Values change up to
     // 20 times a second, so those go to the debug level only.
     let started = Instant::now();
     let mut last = None;
@@ -45,7 +45,7 @@ async fn main() -> anyhow::Result<()> {
                 if changed.is_err() {
                     break; // the session ended and dropped its sender
                 }
-                let view = running.views.borrow_and_update().clone();
+                let view = running.views.borrow_and_update().auto.clone();
                 let at = format_args!("{:.1} s", started.elapsed().as_secs_f32());
                 if last != Some((view.page, view.pinned, view.game)) {
                     last = Some((view.page, view.pinned, view.game));

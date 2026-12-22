@@ -52,14 +52,19 @@ const row = (look, picture, name, line, ...right) =>
   el("div", { class: `row ${look}` }, icon(picture, 22),
     el("div", { class: "grow" }, el("div", { class: "label cut" }, name), el("div", { class: "mono-xs cut" }, line)), ...right);
 
-function gameRow({ link, saved }, page) {
-  if (link === "linked") return row("", "game", "Star Citizen", `ON SCREEN: ${pageName(page)}`, stateMark("good", "LINKED"));
+/** The ship and the place, as far as known. */
+const nowLine = ({ in_game, ship, place }) =>
+  in_game ? [ship, place].filter(Boolean).join(" · ").toUpperCase() || "IN GAME" : "NOT IN GAME";
+
+function gameRow({ link, saved }, now) {
+  if (link === "linked") return row("", "game", "Star Citizen", nowLine(now), stateMark("good", "LINKED"));
   if (link === "refused") return row("refused", "game", "Star Citizen", "PASSPHRASE NOT ACCEPTED", stateMark("danger", "REFUSED"));
   return row("off", "game", "Star Citizen", saved ? "NOT RUNNING" : "NO PASSPHRASE YET", stateMark("nodata", "WAITING"));
 }
 
-const deviceRow = ({ name, paired_at, connected }) =>
-  row(connected ? "" : "off", "device", name, `PAIRED ${day(paired_at)}`,
+const deviceRow = ({ name, paired_at, connected, page, pinned }) =>
+  row(connected ? "" : "off", "device", name,
+    page ? `${pageName(page)} · ${pinned ? "PINNED" : "AUTO"}` : `PAIRED ${day(paired_at)}`,
     connected ? stateMark("good", "CONNECTED") : stateMark("off", "NOT CONNECTED"));
 
 /** Draws the state, or that DoreenOS is restarting when there is none. */
@@ -69,13 +74,13 @@ const draw = onChange((shown) => {
     fit();
     return;
   }
-  const { version, news, game, page, devices, full } = shown;
+  const { version, news, game, now, devices, full } = shown;
   document.getElementById("version").textContent = version;
   update.hidden = !news;
   update.replaceChildren(mark("ring"), el("span", { class: "label grow" }, `Version ${news} is out`), el("span", { class: "label-s" }, "See  ›"));
   // Connected ones first; the rest keep their order.
   const sorted = [...devices].sort((a, b) => Number(b.connected) - Number(a.connected));
-  status.replaceChildren(gameRow(game, page), ...(sorted.length
+  status.replaceChildren(gameRow(game, now), ...(sorted.length
     ? sorted.map(deviceRow)
     : [row("off", "device", "No device", "PAIR ONE TO START")]));
   fixLink.hidden = game.link !== "refused";
@@ -91,8 +96,8 @@ const draw = onChange((shown) => {
       version: state.version,
       news: state.updates.available?.version,
       game: { link: state.game.link, saved: state.game.saved },
-      page: state.screen.page,
-      devices: state.devices.map(({ name, paired_at, connected }) => ({ name, paired_at, connected })),
+      now: state.now,
+      devices: state.devices,
       full: state.devices.length >= state.max_devices,
     });
   } catch {

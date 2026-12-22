@@ -8,6 +8,8 @@ pub mod checklists;
 pub mod context;
 /// Values DoreenOS works out from the frames over time (fuel burn, jumps, sessions, logs).
 pub mod derive;
+/// Which page each device shows: auto's pick or its own pinned page.
+pub mod device_page;
 /// Whether the player is downed, even when the game sends no revive event.
 pub mod downed;
 /// Whether the player is in a fight, worked out from gunfire, hits, missiles and shields.

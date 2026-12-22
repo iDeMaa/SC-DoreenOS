@@ -71,12 +71,12 @@ async fn get_path(app: Router, path: &str) -> (StatusCode, Option<String>, Strin
 const TEST_TOKEN: &str = "test-token";
 
 /// State with an empty in-memory store.
-fn new_state(views: watch::Receiver<View>) -> LinkState {
+fn new_state(views: watch::Receiver<Views>) -> LinkState {
     LinkState::new(views, Arc::new(MemoryStore::default())).unwrap()
 }
 
 /// State with one device already paired, using `TEST_TOKEN`.
-fn paired_state(views: watch::Receiver<View>) -> LinkState {
+fn paired_state(views: watch::Receiver<Views>) -> LinkState {
     let state = new_state(views);
     state.devices.lock().unwrap().add(
         "test tablet",
@@ -88,7 +88,7 @@ fn paired_state(views: watch::Receiver<View>) -> LinkState {
 
 #[tokio::test]
 async fn health_says_ok() {
-    let (_tx, rx) = watch::channel(View::default());
+    let (_tx, rx) = watch::channel(Views::default());
     let (status, _, body) = get_path(router(paired_state(rx)), "/health").await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(body, "ok");
@@ -96,7 +96,7 @@ async fn health_says_ok() {
 
 #[tokio::test]
 async fn view_returns_the_current_view_as_json() {
-    let (_tx, rx) = watch::channel(flight_view(3));
+    let (_tx, rx) = watch::channel(flight_view(3).into());
     let (status, content_type, body) = get_path(router(paired_state(rx)), "/view").await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(content_type.as_deref(), Some("application/json"));
@@ -108,11 +108,11 @@ async fn view_returns_the_current_view_as_json() {
 
 #[tokio::test]
 async fn view_follows_the_channel() {
-    let (tx, rx) = watch::channel(View::default());
+    let (tx, rx) = watch::channel(Views::default());
     let app = router(paired_state(rx));
 
     let (_, _, before) = get_path(app.clone(), "/view").await;
-    tx.send(flight_view(1)).unwrap();
+    tx.send(flight_view(1).into()).unwrap();
     let (_, _, after) = get_path(app, "/view").await;
 
     assert!(before.contains(r#""page":"offline""#), "{before}");
@@ -121,7 +121,7 @@ async fn view_follows_the_channel() {
 
 #[tokio::test]
 async fn unknown_path_is_404() {
-    let (_tx, rx) = watch::channel(View::default());
+    let (_tx, rx) = watch::channel(Views::default());
     let (status, _, _) = get_path(router(paired_state(rx)), "/nope").await;
     assert_eq!(status, StatusCode::NOT_FOUND);
 }
@@ -158,7 +158,7 @@ async fn bind_error_message_names_the_address() {
 
 #[tokio::test]
 async fn public_address_gets_403_on_every_route() {
-    let (_tx, rx) = watch::channel(View::default());
+    let (_tx, rx) = watch::channel(Views::default());
     let app = router(paired_state(rx));
     let public = IpAddr::V4(Ipv4Addr::new(8, 8, 8, 8));
 
@@ -170,7 +170,7 @@ async fn public_address_gets_403_on_every_route() {
 
 #[tokio::test]
 async fn this_pc_is_allowed() {
-    let (_tx, rx) = watch::channel(View::default());
+    let (_tx, rx) = watch::channel(Views::default());
     let app = router(paired_state(rx));
 
     let (status, _, body) = get_from(app, "/health", IpAddr::V4(Ipv4Addr::LOCALHOST)).await;
@@ -212,7 +212,7 @@ const WRONG: &str = "wrong";
 
 #[tokio::test]
 async fn view_and_ws_need_a_paired_device() {
-    let (_tx, rx) = watch::channel(View::default());
+    let (_tx, rx) = watch::channel(Views::default());
     let app = router(new_state(rx));
 
     for path in ["/view", "/ws"] {
@@ -224,7 +224,7 @@ async fn view_and_ws_need_a_paired_device() {
 
 #[tokio::test]
 async fn an_unknown_token_is_refused() {
-    let (_tx, rx) = watch::channel(View::default());
+    let (_tx, rx) = watch::channel(Views::default());
     let app = router(paired_state(rx));
     let request = Request::get("/view")
         .header(header::COOKIE, format!("{DEVICE_COOKIE}=made-up"))
@@ -238,7 +238,7 @@ async fn an_unknown_token_is_refused() {
 
 #[tokio::test]
 async fn health_and_pair_work_without_a_cookie() {
-    let (_tx, rx) = watch::channel(View::default());
+    let (_tx, rx) = watch::channel(Views::default());
     let app = router(new_state(rx));
 
     let request = Request::get("/health").body(Body::empty()).unwrap();
@@ -252,7 +252,7 @@ async fn health_and_pair_work_without_a_cookie() {
 
 #[tokio::test]
 async fn right_code_gives_a_cookie_that_opens_the_view() {
-    let (_tx, rx) = watch::channel(flight_view(5));
+    let (_tx, rx) = watch::channel(flight_view(5).into());
     let state = new_state(rx);
     let code = state.start_pairing();
     let app = router(state.clone());
@@ -278,7 +278,7 @@ async fn right_code_gives_a_cookie_that_opens_the_view() {
 
 #[tokio::test]
 async fn device_cookie_is_http_only_secure_strict_and_permanent() {
-    let (_tx, rx) = watch::channel(View::default());
+    let (_tx, rx) = watch::channel(Views::default());
     let state = new_state(rx);
     let code = state.start_pairing();
 
@@ -298,7 +298,7 @@ async fn device_cookie_is_http_only_secure_strict_and_permanent() {
 
 #[tokio::test]
 async fn a_code_works_only_once() {
-    let (_tx, rx) = watch::channel(View::default());
+    let (_tx, rx) = watch::channel(Views::default());
     let state = new_state(rx);
     let code = state.start_pairing();
     let app = router(state);
@@ -314,7 +314,7 @@ async fn a_code_works_only_once() {
 
 #[tokio::test]
 async fn wrong_code_is_401_with_tries_left() {
-    let (_tx, rx) = watch::channel(View::default());
+    let (_tx, rx) = watch::channel(Views::default());
     let state = new_state(rx);
     state.start_pairing();
 
@@ -327,7 +327,7 @@ async fn wrong_code_is_401_with_tries_left() {
 
 #[tokio::test]
 async fn five_wrong_codes_lock_pairing_with_429() {
-    let (_tx, rx) = watch::channel(View::default());
+    let (_tx, rx) = watch::channel(Views::default());
     let state = new_state(rx);
     let code = state.start_pairing();
     let app = router(state);
@@ -348,7 +348,7 @@ async fn five_wrong_codes_lock_pairing_with_429() {
 
 #[tokio::test]
 async fn old_code_is_410() {
-    let (_tx, rx) = watch::channel(View::default());
+    let (_tx, rx) = watch::channel(Views::default());
     let state = new_state(rx);
     // Pretend the code was made 6 minutes ago.
     let six_minutes_ago = Instant::now()
@@ -365,7 +365,7 @@ async fn old_code_is_410() {
 
 #[tokio::test]
 async fn no_code_is_409() {
-    let (_tx, rx) = watch::channel(View::default());
+    let (_tx, rx) = watch::channel(Views::default());
 
     let (status, _, body) = pair_with(router(new_state(rx)), "123456").await;
 
@@ -375,7 +375,7 @@ async fn no_code_is_409() {
 
 #[tokio::test]
 async fn a_new_code_replaces_the_old_one() {
-    let (_tx, rx) = watch::channel(View::default());
+    let (_tx, rx) = watch::channel(Views::default());
     let state = new_state(rx);
     let old = state.start_pairing();
     let new = state.start_pairing();
@@ -391,7 +391,7 @@ async fn a_new_code_replaces_the_old_one() {
 
 #[tokio::test]
 async fn forgotten_device_loses_access() {
-    let (_tx, rx) = watch::channel(View::default());
+    let (_tx, rx) = watch::channel(Views::default());
     let state = paired_state(rx);
     let app = router(state.clone());
     let (before, _, _) = get_path(app.clone(), "/view").await;
@@ -405,7 +405,7 @@ async fn forgotten_device_loses_access() {
 
 #[tokio::test]
 async fn forget_sends_the_id_to_open_sockets() {
-    let (_tx, rx) = watch::channel(View::default());
+    let (_tx, rx) = watch::channel(Views::default());
     let state = paired_state(rx);
     let mut revoked = state.revoked.subscribe();
 
@@ -424,7 +424,7 @@ async fn forget_sends_the_id_to_open_sockets() {
 #[tokio::test]
 async fn a_paired_device_is_still_paired_after_a_restart() {
     let store: Arc<dyn SecretStore> = Arc::new(MemoryStore::default());
-    let (_tx, rx) = watch::channel(flight_view(2));
+    let (_tx, rx) = watch::channel(flight_view(2).into());
     let before = LinkState::new(rx.clone(), store.clone()).unwrap();
     let code = before.start_pairing();
     let (_, set_cookie, _) = pair_with(router(before), code.as_str()).await;
@@ -444,7 +444,7 @@ async fn a_paired_device_is_still_paired_after_a_restart() {
 #[tokio::test]
 async fn a_forgotten_device_stays_forgotten_after_a_restart() {
     let store: Arc<dyn SecretStore> = Arc::new(MemoryStore::default());
-    let (_tx, rx) = watch::channel(View::default());
+    let (_tx, rx) = watch::channel(Views::default());
     let state = LinkState::new(rx.clone(), store.clone()).unwrap();
     let code = state.start_pairing();
     pair_with(router(state.clone()), code.as_str()).await;
@@ -458,7 +458,7 @@ async fn a_forgotten_device_stays_forgotten_after_a_restart() {
 #[tokio::test]
 async fn a_wrong_code_saves_nothing() {
     let store: Arc<dyn SecretStore> = Arc::new(MemoryStore::default());
-    let (_tx, rx) = watch::channel(View::default());
+    let (_tx, rx) = watch::channel(Views::default());
     let state = LinkState::new(rx, store.clone()).unwrap();
     state.start_pairing();
 
@@ -469,7 +469,7 @@ async fn a_wrong_code_saves_nothing() {
 
 #[tokio::test]
 async fn devices_lists_every_paired_device_in_order_and_drops_forgotten_ones() {
-    let (_tx, rx) = watch::channel(View::default());
+    let (_tx, rx) = watch::channel(Views::default());
     let state = new_state(rx);
     let app = router(state.clone());
     let first = state.start_pairing();
@@ -498,7 +498,7 @@ async fn pair_status_of(app: Router) -> (StatusCode, serde_json::Value) {
 
 #[tokio::test]
 async fn pair_status_needs_no_cookie_and_names_this_pc() {
-    let (_tx, rx) = watch::channel(View::default());
+    let (_tx, rx) = watch::channel(Views::default());
 
     let (status, json) = pair_status_of(router(new_state(rx))).await;
 
@@ -510,7 +510,7 @@ async fn pair_status_needs_no_cookie_and_names_this_pc() {
 
 #[tokio::test]
 async fn pair_status_shows_the_seconds_left_on_a_new_code() {
-    let (_tx, rx) = watch::channel(View::default());
+    let (_tx, rx) = watch::channel(Views::default());
     let state = new_state(rx);
     state.start_pairing();
 
@@ -523,7 +523,7 @@ async fn pair_status_shows_the_seconds_left_on_a_new_code() {
 
 #[tokio::test]
 async fn pair_status_shows_the_lockout() {
-    let (_tx, rx) = watch::channel(View::default());
+    let (_tx, rx) = watch::channel(Views::default());
     let state = new_state(rx);
     state.start_pairing();
     for _ in 0..5 {
@@ -538,7 +538,7 @@ async fn pair_status_shows_the_lockout() {
 
 #[tokio::test]
 async fn pair_status_is_closed_once_the_code_is_used() {
-    let (_tx, rx) = watch::channel(View::default());
+    let (_tx, rx) = watch::channel(Views::default());
     let state = new_state(rx);
     let code = state.start_pairing();
     pair_with(router(state.clone()), code.as_str()).await;
@@ -550,7 +550,7 @@ async fn pair_status_is_closed_once_the_code_is_used() {
 
 #[tokio::test]
 async fn pair_status_is_lan_only() {
-    let (_tx, rx) = watch::channel(View::default());
+    let (_tx, rx) = watch::channel(Views::default());
     let request = Request::get("/pair/status").body(Body::empty()).unwrap();
     let public = IpAddr::V4(Ipv4Addr::new(8, 8, 8, 8));
 
@@ -561,7 +561,7 @@ async fn pair_status_is_lan_only() {
 
 #[test]
 fn pairing_status_is_open_for_five_minutes_after_start_pairing() {
-    let (_tx, rx) = watch::channel(View::default());
+    let (_tx, rx) = watch::channel(Views::default());
     let state = new_state(rx);
     assert_eq!(state.pairing_status(), PairingStatus::Closed);
 
@@ -580,7 +580,7 @@ fn pairing_status_is_open_for_five_minutes_after_start_pairing() {
 #[test]
 fn rename_is_saved_for_the_next_start() {
     let store: Arc<dyn SecretStore> = Arc::new(MemoryStore::default());
-    let (_tx, rx) = watch::channel(View::default());
+    let (_tx, rx) = watch::channel(Views::default());
     let before = LinkState::new(rx.clone(), store.clone()).unwrap();
     before.devices.lock().unwrap().add(
         "tablet",
@@ -597,7 +597,7 @@ fn rename_is_saved_for_the_next_start() {
 
 #[test]
 fn rename_errors_reach_the_caller() {
-    let (_tx, rx) = watch::channel(View::default());
+    let (_tx, rx) = watch::channel(Views::default());
     let state = paired_state(rx);
 
     assert_eq!(state.rename(1, " "), Err(RenameError::EmptyName));
@@ -607,7 +607,7 @@ fn rename_errors_reach_the_caller() {
 
 #[tokio::test]
 async fn a_renamed_device_keeps_its_access() {
-    let (_tx, rx) = watch::channel(View::default());
+    let (_tx, rx) = watch::channel(Views::default());
     let state = paired_state(rx);
 
     state.rename(1, "Cockpit tablet").unwrap();
@@ -630,7 +630,7 @@ fn rename_error_messages_read_well_on_the_pc() {
 
 #[tokio::test]
 async fn full_device_list_is_409_and_does_not_spend_the_code() {
-    let (_tx, rx) = watch::channel(View::default());
+    let (_tx, rx) = watch::channel(Views::default());
     let state = new_state(rx);
     for _ in 0..crate::pairing::MAX_DEVICES {
         state.devices.lock().unwrap().add(
@@ -657,7 +657,7 @@ async fn full_device_list_is_409_and_does_not_spend_the_code() {
 
 #[tokio::test]
 async fn browsers_check_every_file_before_reusing_it() {
-    let (_tx, views) = watch::channel(flight_view(1));
+    let (_tx, views) = watch::channel(flight_view(1).into());
     let app = router(new_state(views));
 
     // A missing file too: a kept 404 would leave the page unstyled after the next build.

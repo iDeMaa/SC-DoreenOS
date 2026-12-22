@@ -198,15 +198,21 @@ main { flex: 1; min-width: 0; height: 100%; overflow-y: auto; padding: 20px 24px
 .node[data-refused="true"] { border-color: var(--dos-color-danger); color: var(--dos-color-danger); }
 .wire { flex: 64 1 0; height: 2px; background: var(--dos-color-good); }
 .wire[data-on="false"] { background: repeating-linear-gradient(to right, var(--dos-label) 0 6px, transparent 6px 11px); }
-.pair-of { flex: 1 1 184px; min-height: 200px; max-height: 420px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.pair-of .panel { display: flex; flex-direction: column; min-height: 0; }
-.pair-of .btn { margin-top: auto; }
-.pair-of p { flex: none; white-space: pre-wrap; }
-.screen-page { margin: 17px 0 7px; white-space: nowrap; }
-.pair-of p { line-height: 24px; }
-.home-devices { flex: 1; min-height: 0; margin: 10px 0 12px; }
-.home-devices .row { height: 44px; gap: 12px; }
+.on-screen { flex: 1 1 184px; min-height: 184px; max-height: 560px; display: flex; flex-direction: column; padding-top: 10px; }
+.on-screen > * { flex: none; }
+.on-screen-head { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 18px; }
+.on-screen-head h2 { flex: none; }
+.on-screen .now { white-space: pre; line-height: 18px; }
+.on-screen > .danger { margin-bottom: 10px; }
+.on-screen .actions { gap: 16px; }
+.on-screen .btn { flex: 1; }
+.on-screen .home-devices { flex: 1 1 0; min-height: 0; margin: 10px 0 12px; }
+.home-devices .row { display: grid; grid-template-columns: 20px minmax(0, 236fr) 130px 63px minmax(0, 51fr) 120px; gap: 12px; height: 44px; }
 .home-devices .row + .row { height: 45px; }
+.home-devices .state { grid-column: 6; justify-self: end; white-space: nowrap; }
+.page-name { white-space: nowrap; }
+.page-tag { display: inline-flex; align-items: center; height: 20px; }
+.page-tag.pinned { height: 22px; padding: 0 8px; border: 1px solid var(--dos-color-holo); color: var(--dos-color-text); }
 .last { height: 56px; padding-block: 0; }
 
 /* Home, first start */
@@ -236,6 +242,10 @@ main { flex: 1; min-width: 0; height: 100%; overflow-y: auto; padding: 20px 24px
 .device-list input { width: 300px; max-width: 100%; height: 38px; padding: 0 12px; }
 .device-list .mono-xs { margin-top: 3px; }
 .device-list .state .mono-xs { margin: 0; }
+/* The page a connected device shows. */
+.device-page { flex: none; width: 120px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.device-page > .mono-s { max-width: 100%; }
+.device-list .page-tag { margin: 0; }
 .device-facts { display: flex; align-items: center; gap: 14px; margin-top: 3px; }
 .device-facts .mono-xs { margin: 0; white-space: nowrap; }
 .empty { padding: 16px 0; color: var(--dos-label); }

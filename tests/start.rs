@@ -206,7 +206,7 @@ async fn start_plays_the_mock_flight_into_the_views() {
     let changed = tokio::time::timeout(Duration::from_secs(10), views.changed()).await;
 
     assert!(changed.is_ok(), "no page change within 10 s");
-    assert!(views.borrow().rev > 0);
+    assert!(views.borrow().auto.rev > 0);
 }
 
 #[tokio::test]
@@ -259,7 +259,7 @@ async fn a_whole_flight_without_taps_fires_no_action() {
 
     assert!(played.is_ok(), "the mock flight didn't finish");
     assert!(
-        running.views.borrow().rev > 5,
+        running.views.borrow().auto.rev > 5,
         "the session didn't follow the flight"
     );
     assert_eq!(running.mock_trigger_calls().unwrap(), Vec::<String>::new());
@@ -383,12 +383,12 @@ async fn eva_steps(running: &mut Running, wanted: impl Fn(&[String]) -> bool) ->
     };
     let view = tokio::time::timeout(
         Duration::from_secs(20),
-        running.views.wait_for(|view| wanted(&steps(view))),
+        running.views.wait_for(|view| wanted(&steps(&view.auto))),
     )
     .await
     .expect("the checklist never showed")
     .unwrap();
-    steps(&view)
+    steps(&view.auto)
 }
 
 #[tokio::test]

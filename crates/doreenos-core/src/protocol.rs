@@ -1,14 +1,16 @@
 use crate::context::Context;
+use crate::derive::Whereabouts;
 use crate::logbook::{LogbookAsk, LogbookReply};
 use crate::resolver::Connection;
 use crate::view::{Critical, PageView};
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 
 /// The protocol version the PC sends in `Hello`. Bump it when a message changes shape,
 /// and update `web/src/protocol.ts` to match.
 pub const PROTOCOL_VERSION: u32 = 8;
 
-/// What the device should show right now. The PC sends a new one each time it changes.
+/// What one device should show right now. The PC sends a new one each time it changes.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct View {
     /// Goes up by one each time the view changes, so the device can skip one it already drew.
@@ -17,6 +19,10 @@ pub struct View {
     pub page: Context,
     /// True when the player picked this page by hand and auto-switching is paused.
     pub pinned: bool,
+    /// The page the player pinned on this device, also while an urgent page such as
+    /// Downed covers it. Left out without one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pin: Option<Context>,
     /// The page the PC would pick by itself. Differs from `page` only while pinned.
     pub auto: Context,
     /// Whether the PC is connected to the game.
@@ -43,6 +49,7 @@ impl Default for View {
             rev: 0,
             page: Context::Offline,
             pinned: false,
+            pin: None,
             auto: Context::Offline,
             game: Connection::NotConnected,
             traveling: false,
@@ -50,6 +57,34 @@ impl Default for View {
             critical: Vec::new(),
             // Offline still draws the header (its ATC button), so start from an empty build.
             content: crate::builder::build(None, None),
+        }
+    }
+}
+
+/// What every device should show right now. Stays on the PC: each device gets only its own view.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Views {
+    /// The view of every device that has no page of its own.
+    pub auto: View,
+    /// The view of each device that pinned a page since the start, by device id.
+    pub devices: BTreeMap<u32, View>,
+    /// The ship and the place, for the PC app.
+    pub whereabouts: Whereabouts,
+}
+
+impl Views {
+    /// The view `device` should show.
+    pub fn of(&self, device: u32) -> &View {
+        self.devices.get(&device).unwrap_or(&self.auto)
+    }
+}
+
+impl From<View> for Views {
+    /// The same view on every device.
+    fn from(auto: View) -> Views {
+        Views {
+            auto,
+            ..Views::default()
         }
     }
 }

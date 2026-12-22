@@ -333,7 +333,7 @@ function display(): string {
 
 function pages(): string {
   const p = prefs();
-  const pinned = !!view?.pinned;
+  const pin = view?.pin;
   return (
     `<h2 class="set-title" id="set-title"><b>//</b> PAGES</h2>` +
     `<p class="set-text">DoreenOS picks the page from what you do in game. Pick one by hand from the page name.</p>` +
@@ -341,8 +341,8 @@ function pages(): string {
     row("SWIPE BETWEEN PAGES", "Left for the next page, right for the previous one.", toggle("swipe", p.swipe)) +
     row(
       "PINNED PAGE",
-      pinned ? `${(view?.page ?? "").replace(/_/g, " ").toUpperCase()} is pinned until you leave the seat.` : "Nothing pinned: auto is in charge.",
-      pinned ? btn("follow", "FOLLOW AUTO") : `<span class="set-field dim">AUTO</span>`,
+      pin ? `${pin.replace(/_/g, " ").toUpperCase()} is pinned on this device.` : "Nothing pinned: auto is in charge.",
+      pin ? btn("follow", "FOLLOW AUTO") : `<span class="set-field dim">AUTO</span>`,
       "follow",
     )
   );

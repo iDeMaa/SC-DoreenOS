@@ -6,6 +6,7 @@ fn approach_view() -> View {
         rev: 7,
         page: Context::Approach,
         pinned: false,
+        pin: None,
         auto: Context::Approach,
         game: Connection::Connected,
         traveling: false,

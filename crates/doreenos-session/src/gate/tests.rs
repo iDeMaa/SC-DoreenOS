@@ -4,6 +4,7 @@ use doreenos_core::context::Context;
 use doreenos_core::frames::FrameBuilder;
 use doreenos_core::layout::Layouts;
 use doreenos_core::resolver::ModeResolver;
+use doreenos_link::input::PageChoice;
 use sc_telemetry_client::Passphrase;
 use sc_telemetry_client::stream::{self, GameTask};
 use sc_telemetry_mock::MockServer;
@@ -16,8 +17,9 @@ struct Rig {
     mock: Option<MockServer>,
     stream: GameTask,
     tasks: Vec<JoinHandle<()>>,
-    views: watch::Receiver<View>,
+    views: watch::Receiver<Views>,
     presses: mpsc::Sender<Press>,
+    choices: mpsc::Sender<PageChoice>,
     log: ActivityLog,
 }
 
@@ -72,13 +74,14 @@ async fn rig(
         },
         senders,
     );
-    let (tx, views) = watch::channel(View::default());
+    let (tx, views) = watch::channel(Views::default());
+    let (choices, choices_rx) = mpsc::channel(8);
     let session = tokio::spawn(run(
         receivers,
         ModeResolver::default(),
         watch::channel(Layouts::built_in()).1,
         tx,
-        watch::channel(None).1,
+        choices_rx,
         crate::JournalStore::none(),
     ));
     let (presses, gate_rx) = mpsc::channel(8);
@@ -90,6 +93,7 @@ async fn rig(
         tasks: vec![session, gate],
         views,
         presses,
+        choices,
         log,
     }
 }
@@ -99,7 +103,8 @@ async fn wait_until(rig: &mut Rig, page: Context, lights_pressable: bool) {
     timeout(Duration::from_secs(10), async {
         loop {
             {
-                let view = rig.views.borrow_and_update();
+                let views = rig.views.borrow_and_update();
+                let view = &views.auto;
                 if view.page == page && is_pressable(&view.content, "lights") == lights_pressable {
                     return;
                 }
@@ -112,7 +117,11 @@ async fn wait_until(rig: &mut Rig, page: Context, lights_pressable: bool) {
 }
 
 async fn press(rig: &Rig, page: Context, item: &str) -> PressOutcome {
-    let (press, outcome) = Press::for_test(1, page, item);
+    press_on(rig, 1, page, item).await
+}
+
+async fn press_on(rig: &Rig, device: u32, page: Context, item: &str) -> PressOutcome {
+    let (press, outcome) = Press::for_test(device, page, item);
     rig.presses.send(press).await.unwrap();
     timeout(Duration::from_secs(5), outcome)
         .await
@@ -168,7 +177,7 @@ async fn actions_the_game_ignores_are_not_pressable() {
     let mut rig = rig(Some(flying()), &["v_lights", "v_ifcs_toggle_esp"], |b| b).await;
     wait_until(&mut rig, Context::Flight, true).await;
 
-    assert!(!is_pressable(&rig.views.borrow().content, "ifcs_esp"));
+    assert!(!is_pressable(&rig.views.borrow().auto.content, "ifcs_esp"));
     assert_eq!(
         press(&rig, Context::Flight, "ifcs_esp").await,
         PressOutcome::NotAllowed
@@ -186,6 +195,34 @@ async fn a_press_from_a_page_the_pc_left_is_refused() {
         PressOutcome::StalePage
     );
     assert!(fired(&rig).is_empty());
+}
+
+#[tokio::test]
+async fn a_press_counts_on_the_page_of_its_own_device() {
+    let mut rig = rig(Some(flying()), &["v_atc_request"], |b| b).await;
+    wait_until(&mut rig, Context::Flight, false).await;
+    let choice = PageChoice {
+        device: 2,
+        page: Some(Context::Quantum),
+    };
+    rig.choices.send(choice).await.unwrap();
+    let pinned = rig.views.wait_for(|views| {
+        views.of(2).page == Context::Quantum && views.auto.content.header[0].pressable
+    });
+    timeout(Duration::from_secs(5), pinned)
+        .await
+        .unwrap()
+        .unwrap();
+
+    // ATC is on every page.
+    let on = async |device, page| press_on(&rig, device, page, "atc").await;
+    assert_eq!(on(1, Context::Quantum).await, PressOutcome::StalePage);
+    assert_eq!(on(2, Context::Flight).await, PressOutcome::StalePage);
+    assert_eq!(on(1, Context::Flight).await, PressOutcome::Sent);
+    // The same action from two devices at once still counts once.
+    assert_eq!(on(2, Context::Quantum).await, PressOutcome::TooFast);
+    tokio::time::sleep(MIN_GAP).await;
+    assert_eq!(on(2, Context::Quantum).await, PressOutcome::Sent);
 }
 
 #[tokio::test]

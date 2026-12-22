@@ -3468,6 +3468,7 @@
     "rev": 1,
     "page": "flight",
     "pinned": true,
+    "pin": "flight",
     "auto": "landed",
     "game": "not_connected",
     "annunciators": [],

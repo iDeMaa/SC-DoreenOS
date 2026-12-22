@@ -6,15 +6,16 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use doreenos_core::context::Context;
-use doreenos_core::protocol::View;
+use doreenos_core::protocol::{View, Views};
 use doreenos_core::resolver::Connection;
+use doreenos_link::input::PageChoice;
 use doreenos_link::server::{LinkState, bind, serve};
 use doreenos_link::store::MemoryStore;
 use futures_util::{SinkExt, StreamExt};
 use serde_json::Value;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
-use tokio::sync::watch;
+use tokio::sync::{mpsc, watch};
 use tokio::time::timeout;
 use tokio_tungstenite::tungstenite::Message;
 use tokio_tungstenite::tungstenite::client::IntoClientRequest;
@@ -38,22 +39,22 @@ fn view(rev: u64, page: Context) -> View {
 struct Link {
     addr: SocketAddr,
     /// The game session's side of the view channel.
-    tx: watch::Sender<View>,
+    tx: watch::Sender<Views>,
     /// A clone of the server's state, to forget devices.
     state: LinkState,
     /// `dos_device=<token>`, ready for a `Cookie` header.
     cookie: String,
     /// The session's side of the page choice channel.
-    pins: watch::Receiver<Option<Context>>,
+    choices: mpsc::Receiver<PageChoice>,
 }
 
 /// Starts the link on 127.0.0.1 with a free port and pairs one device through `POST /pair`.
 async fn start_link(first: View) -> Link {
-    let (tx, rx) = watch::channel(first);
-    let (pins_tx, pins) = watch::channel(None);
+    let (tx, rx) = watch::channel(first.into());
+    let (choices_tx, choices) = mpsc::channel(4);
     let state = LinkState::new(rx, Arc::new(MemoryStore::default()))
         .unwrap()
-        .with_pins(pins_tx);
+        .with_page_choices(choices_tx);
     let listener = bind("127.0.0.1:0".parse().unwrap()).await.unwrap();
     let addr = listener.local_addr().unwrap();
     tokio::spawn(serve(listener, state.clone()));
@@ -65,7 +66,7 @@ async fn start_link(first: View) -> Link {
         tx,
         state,
         cookie: cookie.expect("a Set-Cookie header"),
-        pins,
+        choices,
     }
 }
 
@@ -171,7 +172,7 @@ async fn a_change_reaches_the_client() {
     let link = start_link(view(1, Context::Landed)).await;
     let mut client = connect_and_greet(&link).await;
 
-    link.tx.send(view(2, Context::Flight)).unwrap();
+    link.tx.send(view(2, Context::Flight).into()).unwrap();
 
     let msg = next(&mut client).await;
     assert_eq!(msg["type"], "view");
@@ -186,9 +187,9 @@ async fn slow_client_gets_only_the_newest_view() {
 
     // Three changes before the server task gets a chance to run
     // (a #[tokio::test] runs everything on one thread).
-    link.tx.send(view(2, Context::Approach)).unwrap();
-    link.tx.send(view(3, Context::Flight)).unwrap();
-    link.tx.send(view(4, Context::Quantum)).unwrap();
+    link.tx.send(view(2, Context::Approach).into()).unwrap();
+    link.tx.send(view(3, Context::Flight).into()).unwrap();
+    link.tx.send(view(4, Context::Quantum).into()).unwrap();
 
     let msg = next(&mut client).await;
     assert_eq!(msg["rev"], 4, "expected only the newest view, got {msg}");
@@ -220,7 +221,7 @@ async fn client_messages_do_not_break_the_link() {
         .await
         .unwrap();
     client.send(Message::Text("not json".into())).await.unwrap();
-    link.tx.send(view(2, Context::Flight)).unwrap();
+    link.tx.send(view(2, Context::Flight).into()).unwrap();
 
     assert_eq!(next(&mut client).await["page"], "flight");
 }
@@ -233,7 +234,7 @@ async fn one_client_leaving_does_not_affect_others() {
 
     leaving.close(None).await.unwrap();
     drop(leaving);
-    link.tx.send(view(2, Context::Flight)).unwrap();
+    link.tx.send(view(2, Context::Flight).into()).unwrap();
 
     assert_eq!(next(&mut staying).await["page"], "flight");
     // And a new client can still connect and is greeted with the current view.
@@ -288,7 +289,7 @@ async fn forgetting_another_device_keeps_the_socket_open() {
     let mut client = connect_and_greet(&link).await;
 
     assert!(!link.state.forget(99)); // nobody has id 99
-    link.tx.send(view(2, Context::Flight)).unwrap();
+    link.tx.send(view(2, Context::Flight).into()).unwrap();
 
     assert_eq!(next(&mut client).await["page"], "flight");
 }
@@ -335,7 +336,7 @@ async fn a_forgotten_device_stops_counting_as_connected() {
 async fn start_link_with_gate(
     outcome: doreenos_core::protocol::PressOutcome,
 ) -> (Link, tokio::sync::mpsc::Receiver<(u32, Context, String)>) {
-    let (tx, rx) = watch::channel(view(1, Context::Flight));
+    let (tx, rx) = watch::channel(view(1, Context::Flight).into());
     let (gate_tx, mut gate_rx) = tokio::sync::mpsc::channel::<doreenos_link::input::Press>(8);
     let (seen_tx, seen_rx) = tokio::sync::mpsc::channel(8);
     tokio::spawn(async move {
@@ -360,7 +361,7 @@ async fn start_link_with_gate(
         tx,
         state,
         cookie: cookie.unwrap(),
-        pins: watch::channel(None).1,
+        choices: mpsc::channel(1).1,
     };
     (link, seen_rx)
 }
@@ -424,7 +425,7 @@ async fn a_message_the_pc_does_not_understand_is_ignored() {
         .send(Message::Text(r#"{"type":"press","seq":1}"#.into()))
         .await
         .unwrap();
-    link.tx.send(view(2, Context::Landed)).unwrap();
+    link.tx.send(view(2, Context::Landed).into()).unwrap();
 
     // Still connected: the next view arrives.
     let next_view = loop {
@@ -436,30 +437,63 @@ async fn a_message_the_pc_does_not_understand_is_ignored() {
     assert_eq!(next_view["page"], "landed");
 }
 
+/// The next page choice the session gets.
+async fn next_choice(link: &mut Link) -> PageChoice {
+    timeout(Duration::from_secs(5), link.choices.recv())
+        .await
+        .expect("a page choice within 5 s")
+        .unwrap()
+}
+
 #[tokio::test]
-async fn pin_and_follow_auto_reach_the_session() {
+async fn pin_and_follow_auto_reach_the_session_with_the_device() {
     let mut link = start_link(view(1, Context::Landed)).await;
     let mut client = connect_and_greet(&link).await;
+    let device = link.state.devices()[0].id;
 
-    client
-        .send(Message::Text(r#"{"type":"pin","page":"quantum"}"#.into()))
-        .await
-        .unwrap();
-    timeout(Duration::from_secs(5), link.pins.changed())
-        .await
-        .unwrap()
-        .unwrap();
-    assert_eq!(*link.pins.borrow_and_update(), Some(Context::Quantum));
+    for (message, page) in [
+        (r#"{"type":"pin","page":"quantum"}"#, Some(Context::Quantum)),
+        (r#"{"type":"follow_auto"}"#, None),
+    ] {
+        client.send(Message::Text(message.into())).await.unwrap();
+        assert_eq!(next_choice(&mut link).await, PageChoice { device, page });
+    }
+}
 
-    client
-        .send(Message::Text(r#"{"type":"follow_auto"}"#.into()))
-        .await
-        .unwrap();
-    timeout(Duration::from_secs(5), link.pins.changed())
-        .await
-        .unwrap()
-        .unwrap();
-    assert_eq!(*link.pins.borrow_and_update(), None);
+#[tokio::test]
+async fn each_device_gets_only_its_own_view() {
+    let mut link = start_link(view(1, Context::Flight)).await;
+    let mut first = connect_and_greet(&link).await;
+    let code = link.state.start_pairing();
+    let (_, cookie) = post_pair(link.addr, code.as_str()).await;
+    link.cookie = cookie.unwrap();
+    let mut second = connect_and_greet(&link).await;
+    let second_id = link.state.devices()[1].id;
+
+    // The second device pins Quantum: the first one hears nothing.
+    let mut views = Views::from(view(1, Context::Flight));
+    views.devices.insert(second_id, view(2, Context::Quantum));
+    link.tx.send(views.clone()).unwrap();
+    assert_eq!(next(&mut second).await["page"], "quantum");
+    assert_eq!(
+        next_within(&mut first, Duration::from_millis(300)).await,
+        None
+    );
+
+    // Auto moves on: only the first one follows.
+    views.auto = view(2, Context::Landed);
+    link.tx.send(views).unwrap();
+    assert_eq!(next(&mut first).await["page"], "landed");
+    assert_eq!(
+        next_within(&mut second, Duration::from_millis(300)).await,
+        None
+    );
+
+    // A device that comes back is on its own page at once.
+    drop(second);
+    let mut back = connect(&link).await;
+    assert_eq!(next(&mut back).await["type"], "hello");
+    assert_eq!(next(&mut back).await["page"], "quantum");
 }
 
 #[tokio::test]
@@ -495,7 +529,7 @@ async fn next_logbook(client: &mut Client) -> Value {
 async fn a_logbook_ask_is_answered_only_to_the_device_that_asked() {
     use doreenos_core::logbook::{LogbookAsk, LogbookReply};
     use doreenos_link::input::LogbookRequest;
-    let (_tx, rx) = watch::channel(view(1, Context::Landed));
+    let (_tx, rx) = watch::channel(view(1, Context::Landed).into());
     let (asks, mut asked) = tokio::sync::mpsc::channel::<LogbookRequest>(8);
     tokio::spawn(async move {
         while let Some(request) = asked.recv().await {

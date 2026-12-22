@@ -14,7 +14,7 @@ use std::time::Duration;
 use anyhow::Context;
 use checklists::ChecklistStore;
 use doreenos_core::builder::action_of;
-use doreenos_core::protocol::{PressOutcome, UpdateCheck, View};
+use doreenos_core::protocol::{PressOutcome, UpdateCheck, Views};
 use doreenos_core::resolver::ModeResolver;
 use doreenos_core::scenarios;
 use doreenos_link::input::LogbookRequest;
@@ -111,8 +111,8 @@ impl Game {
 pub struct Running {
     /// The link server's state: start pairing, list and forget devices.
     pub state: LinkState,
-    /// The newest view, for anyone who wants to watch page changes.
-    pub views: watch::Receiver<View>,
+    /// The newest view of every device, for the PC app and anyone who wants to watch page changes.
+    pub views: watch::Receiver<Views>,
     /// The newest presses and what happened to them, newest last.
     pub activity: ActivityLog,
     /// The game link's state, for the tray app's status line.
@@ -269,11 +269,11 @@ pub async fn start_with_mock_interval(
     // Hot reload: a saved file shows on the devices within a second or so.
     let reload = tokio::spawn(watch_layouts(checklists.clone()));
 
-    // The session reads the SDK channels and publishes a new View whenever what the device
+    // The session reads the SDK channels and publishes new Views whenever what a device
     // shows changes.
-    let (tx, rx) = watch::channel(View::default());
-    // The player's page choice (pin or follow auto), set from the device.
-    let (pins, pins_rx) = watch::channel(None);
+    let (tx, rx) = watch::channel(Views::default());
+    // The player's page choices (pin or follow auto), each for the device it was made on.
+    let (choices, choices_rx) = mpsc::channel(32);
     // "Clear session log" from Settings: drop the session and the logbook before they load.
     let marker = journal_dir.join(CLEAR_MARKER);
     if marker.exists() {
@@ -291,7 +291,7 @@ pub async fn start_with_mock_interval(
         ModeResolver::default(),
         layouts,
         tx,
-        pins_rx,
+        choices_rx,
         journal_store,
     ));
 
@@ -319,7 +319,7 @@ pub async fn start_with_mock_interval(
     let (update, update_rx) = watch::channel(UpdateCheck::Off);
     let state = LinkState::new(rx.clone(), store.clone())?
         .with_presses(presses)
-        .with_pins(pins)
+        .with_page_choices(choices)
         .with_settings(asks)
         .with_logbook(logbook);
     let settings_task = tokio::spawn(device_settings::run(

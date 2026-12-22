@@ -512,3 +512,23 @@ fn grades_compare_best_first() {
     assert!(better("HARD", ""));
     assert!(!better("HARD", "ROUGH"));
 }
+
+#[test]
+fn the_pc_app_knows_the_ship_and_place_on_any_page() {
+    let texts = |frame: FrameBuilder| {
+        let known = Whereabouts::of(&frame.build());
+        (known.ship, known.place, known.system)
+    };
+    let ship = FrameBuilder::in_ship("Cutlass Black", "Drake")
+        .location("Stanton", "Area18", "ArcCorp", true);
+    assert_eq!(
+        texts(ship),
+        ("Cutlass Black".into(), "Area18".into(), "Stanton".into())
+    );
+    // Out of a ship, and only the star system is known: named once.
+    let space = FrameBuilder::on_foot().location("Stanton", "Stanton", "UEE", false);
+    assert_eq!(
+        texts(space),
+        (String::new(), "Stanton".into(), String::new())
+    );
+}

@@ -12,37 +12,41 @@ pub use store::JournalStore;
 
 use doreenos_core::builder::{IGNORED_BY_GAME, build_with, contract};
 use doreenos_core::context::Context;
-use doreenos_core::derive::Deriver;
+use doreenos_core::derive::{Deriver, Whereabouts};
+use doreenos_core::device_page::DevicePage;
 use doreenos_core::downed::{DownedTracker, Life};
 use doreenos_core::journal::Journal;
 use doreenos_core::layout::Layouts;
-use doreenos_core::protocol::View;
+use doreenos_core::protocol::{View, Views};
 use doreenos_core::resolver::{Connection, ModeResolver, ResolverInput};
 use doreenos_core::snapshot::{QuantumState, Snapshot};
 use doreenos_core::takeover::{Takeover, TakeoverTracker};
 use doreenos_core::view::{PageView, Panel};
+use doreenos_link::input::PageChoice;
 use sc_telemetry_client::{ConnectionStatus, LifeEvent, Receivers};
 use sc_telemetry_proto::v1::TriggerableAction;
+use std::collections::{BTreeMap, HashMap};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
-use tokio::sync::watch;
+use tokio::sync::{mpsc, watch};
 use tokio::task::JoinHandle;
 use tracing::info;
 
 /// Runs the game loop: every 50 ms (20 Hz) it reads the SDK channels, asks the resolver which
-/// page fits, fills that page from its layout, and publishes a new [`View`] only when something
-/// the device shows changed: page, pin, game state or any formatted text (`rev` goes up by one).
+/// page fits, fills every page a device shows from its layout, and publishes new [`Views`] only
+/// when something a device shows changed: page, pin, game state or any formatted text (that view's
+/// `rev` goes up by one).
 ///
-/// `pins` carries the player's page choice from the device: `Some(page)` pins that page, `None`
-/// follows the automatic pick. Only a new value counts, so the resolver's own unpin (on foot,
-/// EVA) sticks until the player pins again.
+/// `choices` carries what the player picks on a device: a page to pin there, or auto. It changes
+/// only that device (see [`DevicePage`]) and holds until the session ends, also while the device
+/// is away.
 ///
 /// Stops when every receiver of `views` is gone.
 pub async fn run(
     receivers: Receivers,
     mut resolver: ModeResolver,
     layouts: watch::Receiver<Layouts>,
-    views: watch::Sender<View>,
-    mut pins: watch::Receiver<Option<Context>>,
+    views: watch::Sender<Views>,
+    mut choices: mpsc::Receiver<PageChoice>,
     store: JournalStore,
 ) {
     let mut tick = tokio::time::interval(Duration::from_millis(50));
@@ -57,6 +61,8 @@ pub async fn run(
     let mut signs_logged = 0;
     let mut takeovers = TakeoverTracker::default();
     let mut takeover = Takeover::default();
+    // Every device that pinned a page since the start. The others follow auto.
+    let mut own_pages: BTreeMap<u32, DevicePage> = BTreeMap::new();
     // Only events from now on: an old death must not mark a new session as downed.
     let mut life_seq = receivers.life.borrow().seq;
 
@@ -87,13 +93,13 @@ pub async fn run(
             downed,
             snapshot: &snapshot,
         };
-        if pins.has_changed().unwrap_or(false) {
-            match *pins.borrow_and_update() {
-                Some(page) => resolver.pin(page),
-                None => resolver.unpin(),
-            }
+        while let Ok(choice) = choices.try_recv() {
+            own_pages
+                .entry(choice.device)
+                .or_default()
+                .choose(choice.page);
         }
-        let shown = resolver.update(&input, now);
+        let auto = resolver.update(&input, now);
         // What opened Combat, once per kind and fight: the way to see which signals a ship sends.
         let signs = resolver.fight_signs();
         if signs.len() != signs_logged {
@@ -102,8 +108,6 @@ pub async fn run(
                 info!(?signs, "fight");
             }
         }
-        let pinned = resolver.is_pinned();
-        let auto = resolver.current();
         let live = connection == Connection::Connected;
         let live_frame = frame.as_ref().filter(|_| live);
         let wall = unix_ms();
@@ -112,26 +116,57 @@ pub async fn run(
             deriver.note_downed(downed, &place(live_frame), wall);
             deriver.note_eva(auto == Context::Eva, wall);
         }
-        // The newest layouts: a saved override shows on the next tick (hot reload).
         let derived = deriver.values();
-        let mut content = build_with(live_frame, layouts.borrow().get(shown), &derived);
         let before = takeover;
         takeover = takeovers.update(&input, live_frame, &resolver, &derived, now, wall);
         log_takeover(&before, &takeover);
-        content.summary = deriver.summary(wall);
+        let contract = receivers
+            .contract
+            .borrow()
+            .current()
+            .filter(|_| live)
+            .and_then(|c| c.details.as_deref())
+            .map(contract);
         if live {
-            mark_pressable(&mut content, receivers.actions.borrow().as_deref());
-            content.contract = receivers
-                .contract
-                .borrow()
-                .current()
-                .and_then(|c| c.details.as_deref())
-                .map(contract);
+            deriver.note_contract(contract.as_ref(), wall);
         }
 
-        if live {
-            deriver.note_contract(content.contract.as_ref(), wall);
-        }
+        let quantum = snapshot.vehicle.as_ref().and_then(|v| v.quantum);
+        let traveling = live && quantum == Some(QuantumState::Traveling);
+        // Each page is filled once, however many devices show it.
+        let mut filled: HashMap<Context, PageView> = HashMap::new();
+        let mut view_for = |own: DevicePage| {
+            let page = own.shown(auto);
+            let content = filled.entry(page).or_insert_with(|| {
+                // The newest layouts: a saved override shows on the next tick (hot reload).
+                let mut content = build_with(live_frame, layouts.borrow().get(page), &derived);
+                content.summary = deriver.summary(wall);
+                content.contract.clone_from(&contract);
+                if live {
+                    mark_pressable(&mut content, receivers.actions.borrow().as_deref());
+                }
+                content
+            });
+            View {
+                rev: 0, // `show` counts it
+                page,
+                pinned: own.is_pinned(auto),
+                pin: own.pin(),
+                auto,
+                game: connection,
+                traveling,
+                missile: takeover.missile,
+                critical: takeover.critical_on(page).to_vec(),
+                content: content.clone(),
+            }
+        };
+        let auto_view = view_for(DevicePage::default());
+        let own_views: Vec<(u32, View)> = own_pages
+            .iter()
+            .map(|(device, own)| (*device, view_for(*own)))
+            .collect();
+        let whereabouts = live_frame.map(Whereabouts::of).unwrap_or_default();
+
         // Save at once when something was logged, else every 30 s while the game is up
         // (totals tick all the time). One save at a time, so an older one never lands last.
         let due = live && now.duration_since(last_save) >= SAVE_EVERY;
@@ -143,34 +178,31 @@ pub async fn run(
             saving = Some(tokio::task::spawn_blocking(move || store.save(&journal)));
         }
 
-        let quantum = snapshot.vehicle.as_ref().and_then(|v| v.quantum);
-        let traveling = live && quantum == Some(QuantumState::Traveling);
-
-        views.send_if_modified(|view| {
-            if view.page == shown
-                && view.pinned == pinned
-                && view.auto == auto
-                && view.game == connection
-                && view.traveling == traveling
-                && view.missile == takeover.missile
-                && view.critical == takeover.critical
-                && view.content == content
-            {
-                return false;
+        views.send_if_modified(|views| {
+            let mut changed = views.whereabouts != whereabouts;
+            views.whereabouts = whereabouts;
+            for (device, view) in own_views {
+                // A device's first own view counts on from the one it saw until now.
+                let shown = views.devices.entry(device);
+                changed |= show(shown.or_insert_with(|| views.auto.clone()), view);
             }
-
-            view.rev += 1;
-            view.page = shown;
-            view.pinned = pinned;
-            view.auto = auto;
-            view.game = connection;
-            view.traveling = traveling;
-            view.missile = takeover.missile;
-            view.critical.clone_from(&takeover.critical);
-            view.content = content;
-            true
+            changed | show(&mut views.auto, auto_view)
         });
     }
+}
+
+/// Puts `next` in place of `view` and counts `rev` up, if a device would see a difference.
+fn show(view: &mut View, next: View) -> bool {
+    let next = View {
+        rev: view.rev,
+        ..next
+    };
+    if *view == next {
+        return false;
+    }
+    *view = next;
+    view.rev += 1;
+    true
 }
 
 /// Logs each new warning once: the way to see in the game how the missile lamp and the oxygen

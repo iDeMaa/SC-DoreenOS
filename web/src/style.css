@@ -1880,6 +1880,8 @@ body[data-frozen="true"] .atc { opacity: 0.5; pointer-events: none; }
   display: flex; align-items: center; gap: 8px;
   font: 400 13px "Share Tech Mono", monospace; color: var(--dos-label);
 }
+/* Out of a ship (a pinned ship page on foot) every panel is empty: the header and the dashes say it. */
+body[data-ship="false"] .panel > .nodata-tag { display: none; }
 .nodata-tag em { font-style: normal; margin-left: -8px; }
 .panel[data-id="assists"] .nodata-tag em { display: none; }
 .panel[data-nodata="true"] .segs, .panel[data-nodata="true"] .bar { opacity: 0.35; }

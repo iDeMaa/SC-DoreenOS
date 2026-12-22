@@ -80,6 +80,15 @@ impl Press {
     }
 }
 
+/// The page the player picked on a device. It changes only that device.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PageChoice {
+    /// The paired device's id.
+    pub device: u32,
+    /// `Some` pins that page, `None` follows auto.
+    pub page: Option<Context>,
+}
+
 /// One ask from a paired device, on its way to whoever can answer it.
 #[derive(Debug)]
 pub struct DeviceRequest<Ask, Reply> {

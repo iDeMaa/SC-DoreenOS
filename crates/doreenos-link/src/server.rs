@@ -1,4 +1,4 @@
-use crate::input::Press;
+use crate::input::{PageChoice, Press};
 use crate::lan_guard::lan_only;
 use crate::pairing::{
     Device, DeviceRegistry, DeviceToken, PairError, Pairing, PairingCode, PairingStatus,
@@ -18,8 +18,7 @@ use axum::routing::post;
 use axum::{Json, Router, middleware};
 use axum_extra::extract::cookie::{Cookie, CookieJar, SameSite};
 use axum_server::tls_rustls::RustlsConfig;
-use doreenos_core::context::Context;
-use doreenos_core::protocol::View;
+use doreenos_core::protocol::{View, Views};
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, OnceLock};
@@ -67,8 +66,8 @@ fn find_web_dir(cwd: &Path, exe: &Path) -> PathBuf {
 /// What every request handler can reach. axum gives each request its own clone.
 #[derive(Clone)]
 pub struct LinkState {
-    /// The newest view from the game session. Cloning it is cheap: all clones read the same channel.
-    pub views: watch::Receiver<View>,
+    /// The newest view of every device, from the game session. Cloning it is cheap: all clones read the same channel.
+    pub views: watch::Receiver<Views>,
     /// The active pairing code and the wrong-code lockout.
     pairing: Arc<Mutex<Pairing>>,
     /// Every paired device.
@@ -91,7 +90,7 @@ const DEVICE_COOKIE: &str = "dos_device";
 impl LinkState {
     /// New state with no pairing code, and the devices paired earlier loaded from `store`.
     pub fn new(
-        views: watch::Receiver<View>,
+        views: watch::Receiver<Views>,
         store: Arc<dyn SecretStore>,
     ) -> Result<Self, StoreError> {
         let devices = DeviceRegistry::load(store.as_ref())?;
@@ -114,10 +113,10 @@ impl LinkState {
         self
     }
 
-    /// Sends the page a device picks (`Some` pins it, `None` follows auto) to the session.
-    /// Without it, page choices are ignored.
-    pub fn with_pins(mut self, pins: watch::Sender<Option<Context>>) -> Self {
-        self.inputs.pins = Some(pins);
+    /// Sends the page a player picks on a device to the session. Without it, page choices are
+    /// ignored.
+    pub fn with_page_choices(mut self, choices: mpsc::Sender<PageChoice>) -> Self {
+        self.inputs.pages = Some(choices);
         self
     }
 
@@ -343,9 +342,12 @@ async fn health() -> &'static str {
     "ok"
 }
 
-/// Returns the current view as JSON, the same shape the WebSocket sends.
-async fn current_view(State(state): State<LinkState>) -> Json<View> {
-    Json(state.views.borrow().clone())
+/// Returns the device's current view as JSON, the same shape the WebSocket sends.
+async fn current_view(
+    Extension(device): Extension<u32>,
+    State(state): State<LinkState>,
+) -> Json<View> {
+    Json(state.views.borrow().of(device).clone())
 }
 
 /// Switches the request to a WebSocket and hands it to its own task, which pushes views.

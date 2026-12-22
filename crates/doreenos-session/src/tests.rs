@@ -62,11 +62,11 @@ fn hold(frame: TelemetryStreamResponse, seconds: f32) -> Vec<TelemetryStreamResp
 
 /// Everything a test keeps alive: dropping the mock stops the fake game.
 struct Running {
-    pins: watch::Sender<Option<Context>>,
+    choices: mpsc::Sender<PageChoice>,
     _mock: Option<MockServer>,
     stream: GameTask,
     session: JoinHandle<()>,
-    views: watch::Receiver<View>,
+    views: watch::Receiver<Views>,
 }
 
 impl Drop for Running {
@@ -104,18 +104,18 @@ async fn start(frames: Option<Vec<TelemetryStreamResponse>>) -> Running {
         },
         senders,
     );
-    let (tx, views) = watch::channel(View::default());
-    let (pins, pins_rx) = watch::channel(None);
+    let (tx, views) = watch::channel(Views::default());
+    let (choices, choices_rx) = mpsc::channel(8);
     let session = tokio::spawn(run(
         receivers,
         ModeResolver::default(),
         watch::channel(Layouts::built_in()).1,
         tx,
-        pins_rx,
+        choices_rx,
         JournalStore::none(),
     ));
     Running {
-        pins,
+        choices,
         _mock: mock,
         stream,
         session,
@@ -124,12 +124,12 @@ async fn start(frames: Option<Vec<TelemetryStreamResponse>>) -> Running {
 }
 
 /// Waits up to 10 s for the view to show `page`, and returns every view seen on the way.
-async fn wait_for(views: &mut watch::Receiver<View>, page: Context) -> Vec<View> {
-    let mut seen = vec![views.borrow_and_update().clone()];
+async fn wait_for(views: &mut watch::Receiver<Views>, page: Context) -> Vec<View> {
+    let mut seen = vec![views.borrow_and_update().auto.clone()];
     timeout(Duration::from_secs(10), async {
         while seen.last().unwrap().page != page {
             views.changed().await.expect("session still running");
-            seen.push(views.borrow_and_update().clone());
+            seen.push(views.borrow_and_update().auto.clone());
         }
     })
     .await
@@ -182,7 +182,7 @@ async fn rev_stays_put_while_nothing_changes() {
     sleep(Duration::from_millis(600)).await;
 
     assert!(!running.views.has_changed().unwrap(), "readers were woken");
-    assert_eq!(running.views.borrow().rev, rev);
+    assert_eq!(running.views.borrow().auto.rev, rev);
 }
 
 #[tokio::test]
@@ -191,7 +191,7 @@ async fn no_game_stays_offline_at_rev_0() {
 
     sleep(Duration::from_millis(400)).await;
 
-    let view = running.views.borrow().clone();
+    let view = running.views.borrow().auto.clone();
     // The header's ATC button is drawn on every page; offline it is never pressable.
     assert!(view.content.header.iter().all(|t| !t.pressable));
     assert_eq!(view, View::default());
@@ -200,13 +200,13 @@ async fn no_game_stays_offline_at_rev_0() {
 #[tokio::test]
 async fn session_stops_when_every_receiver_is_gone() {
     let (_senders, receivers) = stream::channels();
-    let (tx, rx) = watch::channel(View::default());
+    let (tx, rx) = watch::channel(Views::default());
     let session = tokio::spawn(run(
         receivers,
         ModeResolver::default(),
         watch::channel(Layouts::built_in()).1,
         tx,
-        watch::channel(None).1,
+        mpsc::channel(1).1,
         JournalStore::none(),
     ));
 
@@ -236,7 +236,7 @@ async fn a_new_value_on_the_same_page_is_sent() {
         _ => String::new(),
     };
     timeout(Duration::from_secs(10), async {
-        while speed_shown(&running.views.borrow_and_update()) != "150.0" {
+        while speed_shown(&running.views.borrow_and_update().auto) != "150.0" {
             running
                 .views
                 .changed()
@@ -246,29 +246,72 @@ async fn a_new_value_on_the_same_page_is_sent() {
     })
     .await
     .expect("the new speed never reached the view");
-    assert_eq!(running.views.borrow().page, Context::Flight);
+    assert_eq!(running.views.borrow().auto.page, Context::Flight);
+}
+
+/// Picks a page on `device`, as the link server passes it on.
+async fn choose(running: &Running, device: u32, page: Option<Context>) {
+    let choice = PageChoice { device, page };
+    running.choices.send(choice).await.unwrap();
+}
+
+/// Waits up to 10 s until `device` shows `page` and returns that view.
+async fn device_shows(running: &mut Running, device: u32, page: Context) -> View {
+    let shown = running
+        .views
+        .wait_for(|views| views.of(device).page == page);
+    let views = timeout(Duration::from_secs(10), shown)
+        .await
+        .unwrap_or_else(|_| panic!("device {device} never showed {page:?}"))
+        .unwrap();
+    views.of(device).clone()
 }
 
 #[tokio::test]
-async fn a_pinned_page_stays_until_follow_auto() {
+async fn a_pin_changes_only_its_device_until_follow_auto() {
     let mut running = start(Some(hold(pilot(true), 1.0))).await;
-    wait_for(&mut running.views, Context::Landed).await;
+    let before = device_shows(&mut running, 1, Context::Landed).await;
 
-    running.pins.send(Some(Context::Quantum)).unwrap();
-    let pinned = wait_for(&mut running.views, Context::Quantum).await;
-    let view = pinned.last().unwrap();
-    assert!(view.pinned);
+    choose(&running, 1, Some(Context::Quantum)).await;
+    choose(&running, 2, Some(Context::Flight)).await;
+    let first = device_shows(&mut running, 1, Context::Quantum).await;
+    let second = device_shows(&mut running, 2, Context::Flight).await;
+
+    assert!(first.pinned && second.pinned);
     assert_eq!(
-        view.auto,
-        Context::Landed,
-        "auto still names the page the PC would pick"
+        (first.pin, first.auto),
+        (Some(Context::Quantum), Context::Landed)
     );
+    assert!(first.rev > before.rev, "the device would skip its new page");
+    let third = running.views.borrow().of(3).clone();
+    assert_eq!((third.page, third.pinned), (Context::Landed, false));
 
-    running.pins.send(None).unwrap();
-    let back = wait_for(&mut running.views, Context::Landed).await;
-    let view = back.last().unwrap();
-    assert!(!view.pinned);
-    assert_eq!(view.auto, Context::Landed);
+    choose(&running, 1, None).await;
+    let back = device_shows(&mut running, 1, Context::Landed).await;
+    assert!(!back.pinned && back.pin.is_none());
+    assert!(
+        back.rev > first.rev,
+        "the device would skip the page it goes back to"
+    );
+    assert_eq!(running.views.borrow().of(2).page, Context::Flight);
+}
+
+#[tokio::test]
+async fn a_pin_stays_when_the_player_leaves_the_seat() {
+    use doreenos_core::frames::FrameBuilder;
+
+    let mut frames = hold(pilot(false), 2.0);
+    frames.extend(hold(FrameBuilder::on_foot().build(), 1.0));
+    let mut running = start(Some(frames)).await;
+    device_shows(&mut running, 2, Context::Flight).await;
+    choose(&running, 1, Some(Context::Quantum)).await;
+    device_shows(&mut running, 1, Context::Quantum).await;
+
+    // The device on auto goes on foot, the pinned one stays.
+    device_shows(&mut running, 2, Context::OnFoot).await;
+    let view = running.views.borrow().of(1).clone();
+    assert_eq!((view.page, view.pinned), (Context::Quantum, true));
+    assert_eq!(view.auto, Context::OnFoot);
 }
 
 #[test]
@@ -360,19 +403,14 @@ async fn every_page_knows_when_the_ship_travels() {
     let mut frames = hold(ship(QuantumTravelState::Aligning), 2.0);
     frames.extend(hold(ship(QuantumTravelState::Traveling), 2.0));
     let mut running = start(Some(frames)).await;
-    running.pins.send(Some(Context::Flight)).unwrap();
-    wait_for(&mut running.views, Context::Flight).await;
+    choose(&running, 1, Some(Context::Flight)).await;
+    device_shows(&mut running, 1, Context::Flight).await;
 
-    timeout(Duration::from_secs(10), async {
-        while !running.views.borrow_and_update().traveling {
-            running
-                .views
-                .changed()
-                .await
-                .expect("session still running");
-        }
-    })
-    .await
-    .expect("traveling never showed");
-    assert_eq!(running.views.borrow().page, Context::Flight);
+    let traveling = running.views.wait_for(|views| views.of(1).traveling);
+    let views = timeout(Duration::from_secs(10), traveling)
+        .await
+        .expect("traveling never showed")
+        .unwrap();
+    assert_eq!(views.of(1).page, Context::Flight);
+    assert!(views.auto.traveling);
 }

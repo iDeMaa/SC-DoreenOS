@@ -5,7 +5,7 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 
 use doreenos_core::context::Context;
-use doreenos_core::protocol::View;
+use doreenos_core::protocol::{View, Views};
 use doreenos_core::resolver::Connection;
 use doreenos_link::server::{LinkState, bind, serve_tls};
 use doreenos_link::store::MemoryStore;
@@ -29,7 +29,7 @@ struct Link {
     addr: SocketAddr,
     state: LinkState,
     ca_pem: String,
-    _tx: watch::Sender<View>,
+    _tx: watch::Sender<Views>,
     _dir: tempfile::TempDir,
 }
 
@@ -39,13 +39,13 @@ async fn start_https() -> Link {
     let listener = bind("127.0.0.1:0".parse().unwrap()).await.unwrap();
     let addr = listener.local_addr().unwrap();
     let cert = ca.server_cert(addr.ip()).unwrap();
-    let (tx, rx) = watch::channel(View {
+    let (tx, rx) = watch::channel(Views::from(View {
         rev: 3,
         page: Context::Landed,
         pinned: false,
         game: Connection::Connected,
         ..View::default()
-    });
+    }));
     let state = LinkState::new(rx, Arc::new(MemoryStore::default())).unwrap();
     tokio::spawn(serve_tls(listener, state.clone(), cert));
     Link {

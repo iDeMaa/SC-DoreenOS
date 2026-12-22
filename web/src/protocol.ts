@@ -145,6 +145,8 @@ export interface View {
   rev: number;
   page: Page;
   pinned: boolean;
+  /** The page pinned on this device, also while Downed or Offline covers it. */
+  pin?: Page;
   /** The page the PC would pick by itself; differs from `page` only while pinned. */
   auto: Page;
   game: Game;

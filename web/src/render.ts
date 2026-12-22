@@ -75,6 +75,7 @@ export function renderView(view: View): void {
   bootView(view);
   document.body.dataset.fig = String(FIGMA_PAGES.has(view.page));
   document.body.dataset.page = view.page;
+  document.body.dataset.ship = String(!!view.ship);
   onViewForPresses(view);
   renderHeader(view);
   renderAlerts(view);
@@ -84,10 +85,10 @@ export function renderView(view: View): void {
 
 function renderHeader(view: View): void {
   const ship = view.ship;
-  // Not in a vehicle: the player (Figma On foot, EVA, Downed): "UEE", handle, CITIZEN · state.
+  // Not in a vehicle, also under a pinned ship page: the player (Figma On foot, EVA, Downed): "UEE", handle, CITIZEN · state.
   const player = view.player && !/^[-—]+$/.test(view.player) ? view.player : "";
   const state =
-    view.page === "downed" ? "INCAPACITATED" : view.page === "eva" ? "EVA" : armistice(view) ? "ARMISTICE" : "ON FOOT";
+    view.auto === "downed" ? "INCAPACITATED" : view.auto === "eva" ? "EVA" : armistice(view) ? "ARMISTICE" : "ON FOOT";
   renderMaker(ship?.maker);
   $("ship-name").textContent = ship?.name || player.toUpperCase() || "NO SHIP";
   $("ship-sub").textContent = ship

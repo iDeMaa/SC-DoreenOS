@@ -1,51 +1,68 @@
 use super::*;
-use doreenos_core::view::{Severity, Size};
+use doreenos_core::derive::Whereabouts;
+use doreenos_core::protocol::View;
 
-fn readout(id: &str, text: &str) -> Readout {
-    Readout {
-        id: id.to_owned(),
-        label: String::new(),
-        text: text.to_owned(),
-        unit: String::new(),
-        severity: Severity::Normal,
-        size: Size::M,
-        bar: None,
-        at: None,
-        since: None,
+fn on(page: Context) -> View {
+    View {
+        page,
+        ..View::default()
     }
 }
 
-fn location(place: &str, system: &str) -> Vec<Panel> {
-    vec![Panel::Readouts {
-        id: "location".to_owned(),
-        title: String::new(),
-        items: vec![
-            readout("location", place),
-            readout("location_system", system),
-        ],
-    }]
+fn row(id: u32) -> DeviceRow {
+    DeviceRow {
+        id,
+        name: "Test".to_owned(),
+        paired_at: 0,
+    }
 }
 
 #[test]
-fn a_place_names_its_star_system_once() {
-    assert_eq!(place(&location("Area18", "Stanton")), "Area18, Stanton");
-    assert_eq!(place(&location("Stanton", "Stanton")), "Stanton");
+fn each_connected_device_has_its_own_page() {
+    let mut views = Views::from(on(Context::Flight));
+    let quantum = View {
+        pinned: true,
+        ..on(Context::Quantum)
+    };
+    views.devices.insert(2, quantum);
+
+    let follows = device_state(row(1), true, &views);
+    let pinned = device_state(row(2), true, &views);
+    let away = device_state(row(2), false, &views);
+
+    assert_eq!(
+        (follows.page, follows.pinned),
+        (Some(Context::Flight), false)
+    );
+    assert_eq!((pinned.page, pinned.pinned), (Some(Context::Quantum), true));
+    assert_eq!((away.page, away.pinned), (None, false));
 }
 
 #[test]
-fn an_unknown_place_is_left_out() {
-    assert_eq!(place(&location("—", "Stanton")), "Stanton");
-    assert_eq!(place(&location("—", "—")), "");
-    assert_eq!(place(&[]), "");
+fn before_the_game_there_is_no_ship_or_place() {
+    let now = Now::from(&Views::default());
+
+    assert!(!now.in_game);
+    assert_eq!((now.ship.as_str(), now.place.as_str()), ("", ""));
 }
 
 #[test]
-fn before_the_game_the_screen_has_no_ship_or_place() {
-    let screen = Screen::from(&View::default());
+fn in_the_game_the_ship_and_place_show_on_any_page() {
+    let mut views = Views::from(on(Context::Combat));
+    views.whereabouts = Whereabouts {
+        ship: "Cutlass Black".to_owned(),
+        place: "Area18".to_owned(),
+        system: "Stanton".to_owned(),
+    };
 
-    assert_eq!(screen.page, Context::Offline);
-    assert_eq!(screen.ship, "");
-    assert_eq!(screen.place, "");
+    let now = Now::from(&views);
+
+    assert!(now.in_game);
+    assert_eq!(now.ship, "Cutlass Black");
+    assert_eq!(
+        (now.place.as_str(), now.system.as_str()),
+        ("Area18", "Stanton")
+    );
 }
 
 #[test]

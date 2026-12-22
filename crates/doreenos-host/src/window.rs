@@ -7,8 +7,7 @@ use std::path::{Path, PathBuf};
 
 use doreenos::checklists::{ChecklistStore, ChecklistsPage, Edit};
 use doreenos_core::context::Context;
-use doreenos_core::protocol::View;
-use doreenos_core::view::{Panel, Readout};
+use doreenos_core::protocol::Views;
 use doreenos_link::pairing::{MAX_DEVICES, PairingStatus};
 use tauri::window::Color;
 use tauri::{Emitter, Theme};
@@ -80,7 +79,7 @@ impl StartChoice {
 pub struct WindowState {
     version: String,
     game: GameState,
-    screen: Screen,
+    now: Now,
     devices: Vec<DeviceState>,
     max_devices: usize,
     pairing: PairingStatus,
@@ -123,51 +122,27 @@ impl From<&ConnectionStatus> for Link {
     }
 }
 
-/// What every device shows right now. The texts are empty when unknown.
+/// What the player is flying and where. The texts are empty when unknown.
 #[derive(Debug, PartialEq, Serialize)]
-struct Screen {
-    page: Context,
+struct Now {
+    /// The player is in the universe, not in the menus or loading.
+    in_game: bool,
     ship: String,
-    /// Such as "Area18, Stanton".
+    /// Such as "Area18".
     place: String,
+    /// Such as "Stanton". Empty when `place` already says it.
+    system: String,
 }
 
-impl From<&View> for Screen {
-    fn from(view: &View) -> Screen {
-        Screen {
-            page: view.page,
-            ship: view
-                .content
-                .ship
-                .as_ref()
-                .map(|ship| ship.name.clone())
-                .unwrap_or_default(),
-            place: place(&view.content.panels),
+impl From<&Views> for Now {
+    fn from(views: &Views) -> Now {
+        let known = views.whereabouts.clone();
+        Now {
+            in_game: !matches!(views.auto.page, Context::Offline | Context::NotInGame),
+            ship: known.ship,
+            place: known.place,
+            system: known.system,
         }
-    }
-}
-
-/// The place and the star system from the page's Location panel. Pages without one give an
-/// empty text.
-fn place(panels: &[Panel]) -> String {
-    let location: &[Readout] = panels
-        .iter()
-        .find_map(|panel| match panel {
-            Panel::Readouts { id, items, .. } if id == "location" => Some(items.as_slice()),
-            _ => None,
-        })
-        .unwrap_or_default();
-    let text = |id: &str| {
-        location
-            .iter()
-            .find(|item| item.id == id)
-            .map(|item| item.text.as_str())
-            .filter(|text| !text.is_empty() && *text != "—")
-    };
-    match (text("location"), text("location_system")) {
-        (Some(place), Some(system)) if place != system => format!("{place}, {system}"),
-        (Some(one), _) | (None, Some(one)) => one.to_owned(),
-        (None, None) => String::new(),
     }
 }
 
@@ -177,6 +152,20 @@ struct DeviceState {
     row: DeviceRow,
     /// It has DoreenOS open right now.
     connected: bool,
+    /// The page it shows. `None` while it isn't connected.
+    page: Option<Context>,
+    /// That page is pinned on the device, so it doesn't follow auto.
+    pinned: bool,
+}
+
+fn device_state(row: DeviceRow, connected: bool, views: &Views) -> DeviceState {
+    let view = views.of(row.id);
+    DeviceState {
+        connected,
+        page: connected.then_some(view.page),
+        pinned: connected && view.pinned,
+        row,
+    }
 }
 
 #[derive(Serialize)]
@@ -196,32 +185,35 @@ pub fn window_state(app: AppHandle, host: State<'_, Host>) -> Result<WindowState
     let saved = passphrase_saved();
     let updates = app.state::<Updates>();
     let last_check = updates.last_check();
-    host.with(|running| WindowState {
-        version: app.package_info().version.to_string(),
-        game: GameState {
-            link: Link::from(&*running.game_status.borrow()),
-            actions: running.game_actions.borrow().as_ref().map(|all| all.len()),
-            saved,
-        },
-        screen: Screen::from(&*running.views.borrow()),
-        devices: device_rows(running)
-            .into_iter()
-            .map(|row| DeviceState {
-                connected: running.state.is_connected(row.id),
-                row,
-            })
-            .collect(),
-        max_devices: MAX_DEVICES,
-        pairing: running.state.pairing_status(),
-        presses: press_rows(running),
-        updates: UpdatesState {
-            enabled: updates.enabled(),
-            checked_at: last_check.map(|check| seconds_since_1970(check.at)),
-            failed: last_check.is_some_and(|check| !check.worked),
-            available: available_update(&app),
-        },
-        start_with_windows: app.autolaunch().is_enabled().unwrap_or(false),
-        start_chosen: app.state::<StartChoice>().made(),
+    host.with(|running| {
+        let views = running.views.borrow().clone();
+        WindowState {
+            version: app.package_info().version.to_string(),
+            game: GameState {
+                link: Link::from(&*running.game_status.borrow()),
+                actions: running.game_actions.borrow().as_ref().map(|all| all.len()),
+                saved,
+            },
+            now: Now::from(&views),
+            devices: device_rows(running)
+                .into_iter()
+                .map(|row| {
+                    let connected = running.state.is_connected(row.id);
+                    device_state(row, connected, &views)
+                })
+                .collect(),
+            max_devices: MAX_DEVICES,
+            pairing: running.state.pairing_status(),
+            presses: press_rows(running),
+            updates: UpdatesState {
+                enabled: updates.enabled(),
+                checked_at: last_check.map(|check| seconds_since_1970(check.at)),
+                failed: last_check.is_some_and(|check| !check.worked),
+                available: available_update(&app),
+            },
+            start_with_windows: app.autolaunch().is_enabled().unwrap_or(false),
+            start_chosen: app.state::<StartChoice>().made(),
+        }
     })
 }
 

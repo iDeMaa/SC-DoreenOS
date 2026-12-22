@@ -1256,9 +1256,41 @@ impl Deriver {
     }
 }
 
+/// What the player is flying and where, for the PC app. The texts are empty when unknown.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Whereabouts {
+    /// Such as "Cutlass Black". Empty out of a vehicle.
+    pub ship: String,
+    /// Such as "Area18", or the star system when only that is known.
+    pub place: String,
+    /// Such as "Stanton". Empty when `place` already says it.
+    pub system: String,
+}
+
+impl Whereabouts {
+    /// Reads them from a frame, whatever page the devices show.
+    pub fn of(frame: &Frame) -> Whereabouts {
+        let mut place = known(frame, "location");
+        let mut system = known(frame, "location_system");
+        if place.is_empty() || place == system {
+            place = std::mem::take(&mut system);
+        }
+        Whereabouts {
+            ship: known(frame, "veh_name"),
+            place,
+            system,
+        }
+    }
+}
+
 /// Where the player is, as the location row reads ("Area18").
 fn place_of(frame: &Frame) -> String {
-    let w = word(frame, "location");
+    known(frame, "location")
+}
+
+/// A field's text, or nothing when the game doesn't know it.
+fn known(frame: &Frame, id: &str) -> String {
+    let w = word(frame, id);
     if w.trim_matches(['-', '—', ' ']).is_empty() {
         String::new()
     } else {

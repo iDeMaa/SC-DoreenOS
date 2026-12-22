@@ -170,18 +170,15 @@ pub fn classify(input: &ResolverInput, current: Context, fighting: bool) -> Cont
     }
 }
 
-/// Turns a stream of inputs into a stable page: a new context must hold for its enter time before
-/// the page switches to it
+/// Turns a stream of inputs into a stable automatic pick: a new context must hold for its enter time
+/// before the pick switches to it. Pins are per device, see [`crate::device_page::DevicePage`].
 #[derive(Debug, Clone)]
 pub struct ModeResolver {
-    /// The context on screen
+    /// The context picked now
     current: Context,
 
     /// A different context that wants to take over, and when it first appeared
     candidate: Option<(Context, Instant)>,
-
-    /// The pinned context on screen
-    pinned: Option<Context>,
 
     /// Whether the player is in a fight
     fight: FightTracker,
@@ -192,7 +189,6 @@ impl Default for ModeResolver {
         ModeResolver {
             current: Context::Offline,
             candidate: None,
-            pinned: None,
             fight: FightTracker::default(),
         }
     }
@@ -209,19 +205,19 @@ impl ModeResolver {
         self.fight.signs()
     }
 
-    /// Whether a fight is on, also while a pinned page hides Combat
+    /// Whether a fight is on, also when no device shows Combat
     pub fn is_fighting(&self) -> bool {
         !self.fight.signs().is_empty()
     }
 
-    /// Feeds one input taken at `now` and returns the context to show
+    /// Feeds one input taken at `now` and returns the context it picks
     pub fn update(&mut self, input: &ResolverInput, now: Instant) -> Context {
         let fighting = self.fight.update(input, now);
         let wanted = classify(input, self.current, fighting);
 
         if wanted == self.current {
             self.candidate = None;
-            return self.shown();
+            return self.current;
         }
 
         let since = match self.candidate {
@@ -239,40 +235,11 @@ impl ModeResolver {
         };
 
         if now.duration_since(since) >= delay {
-            if matches!(wanted, Context::OnFoot | Context::Eva) {
-                self.unpin();
-            }
-
             self.current = wanted;
             self.candidate = None;
-
-            return self.shown();
         }
 
-        self.shown()
-    }
-
-    /// Shows `page` until unpinned, whatever the resolver picks (urgent picks still win)
-    pub fn pin(&mut self, page: Context) {
-        self.pinned = Some(page);
-    }
-
-    /// Goes back to automatic page switching
-    pub fn unpin(&mut self) {
-        self.pinned = None;
-    }
-
-    /// The page to draw: the pinned page, unless the resolver's context is urgent
-    pub fn shown(&self) -> Context {
-        match self.pinned {
-            Some(page) if !self.current.is_urgent() => page,
-            _ => self.current,
-        }
-    }
-
-    /// Returns if a page is pinned by the user
-    pub fn is_pinned(&self) -> bool {
-        self.pinned.is_some() && !self.current.is_urgent()
+        self.current
     }
 }
 

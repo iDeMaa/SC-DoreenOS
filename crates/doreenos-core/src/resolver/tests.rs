@@ -635,7 +635,7 @@ fn offline_switches_at_once_from_any_page() {
     assert_eq!(resolver.update(&lost, start), Context::Offline);
 }
 
-// --- Quantum exit delay and the pin ---
+// --- Quantum exit delay ---
 
 /// A seated pilot whose quantum drive is in the given state.
 fn pilot_with_quantum(state: QuantumState) -> Snapshot {
@@ -674,95 +674,6 @@ fn losing_the_game_during_quantum_is_immediate() {
     };
 
     assert_eq!(resolver.update(&lost, start), Context::Offline);
-}
-
-#[test]
-fn pinned_page_shows_instead_of_auto() {
-    let start = Instant::now();
-    let at = |ms: u64| start + Duration::from_millis(ms);
-    let mut resolver = flying_resolver(start);
-    let flight = pilot_in(flying(2000.0, 200.0));
-
-    resolver.pin(Context::Mining);
-
-    assert_eq!(resolver.shown(), Context::Mining);
-    assert_eq!(resolver.current(), Context::Flight);
-    // `update` must return the page to draw, also when nothing changed.
-    assert_eq!(resolver.update(&input(&flight), at(100)), Context::Mining);
-}
-
-#[test]
-fn any_page_can_be_pinned() {
-    let start = Instant::now();
-    let mut resolver = flying_resolver(start);
-
-    resolver.pin(Context::Approach);
-
-    assert_eq!(resolver.shown(), Context::Approach);
-}
-
-#[test]
-fn auto_keeps_tracking_under_a_pin() {
-    let start = Instant::now();
-    let at = |ms: u64| start + Duration::from_millis(ms);
-    let mut resolver = flying_resolver(start);
-    let landed = pilot_in(VehicleSnapshot {
-        is_landed: true,
-        ..VehicleSnapshot::default()
-    });
-
-    resolver.pin(Context::Mining);
-    resolver.update(&input(&landed), at(0));
-    let drawn = resolver.update(&input(&landed), at(1000));
-
-    assert_eq!(resolver.current(), Context::Landed);
-    assert_eq!(drawn, Context::Mining);
-}
-
-#[test]
-fn urgent_page_beats_the_pin_and_the_pin_returns() {
-    let start = Instant::now();
-    let at = |ms: u64| start + Duration::from_millis(ms);
-    let mut resolver = flying_resolver(start);
-    let flight = pilot_in(flying(2000.0, 200.0));
-    let lost = ResolverInput {
-        connection: Connection::NotConnected,
-        downed: false,
-        snapshot: &flight,
-    };
-
-    resolver.pin(Context::Mining);
-
-    assert_eq!(resolver.update(&lost, at(100)), Context::Offline);
-    assert_eq!(resolver.update(&input(&flight), at(200)), Context::Mining);
-}
-
-#[test]
-fn unpin_returns_to_auto() {
-    let start = Instant::now();
-    let mut resolver = flying_resolver(start);
-
-    resolver.pin(Context::Mining);
-    resolver.unpin();
-
-    assert_eq!(resolver.shown(), Context::Flight);
-}
-
-#[test]
-fn leaving_the_seat_clears_the_pin() {
-    let start = Instant::now();
-    let at = |ms: u64| start + Duration::from_millis(ms);
-    let mut resolver = flying_resolver(start);
-    let walking = Snapshot {
-        locomotion: Some(Locomotion::OnFoot),
-        ..in_game()
-    };
-
-    resolver.pin(Context::Mining);
-    resolver.update(&input(&walking), at(0));
-
-    assert_eq!(resolver.update(&input(&walking), at(500)), Context::OnFoot);
-    assert_eq!(resolver.shown(), Context::OnFoot);
 }
 
 // --- Property tests: the page never flickers ---

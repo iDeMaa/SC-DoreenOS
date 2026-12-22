@@ -215,17 +215,16 @@ fn a_fight_holds_the_full_screen_back_until_it_is_over() {
 }
 
 #[test]
-fn a_fight_holds_it_back_also_while_another_page_is_pinned() {
-    let mut player = Player::new();
-    player.hold(6.0, fly(60.0));
-    player.resolver.pin(Context::Flight);
-    assert!(player.hold(1.0, fly(9.0).firing()).critical.is_empty());
-
-    // And no full screen over a Combat page the player pinned.
+fn it_never_covers_combat_or_turret_but_shows_on_other_devices() {
     let mut player = Player::new();
     player.hold(1.0, fly(60.0));
-    player.resolver.pin(Context::Combat);
-    assert!(player.hold(2.0, fly(9.0)).critical.is_empty());
+    let low = player.hold(2.0, fly(9.0));
+
+    assert_eq!(low.critical_on(Context::Flight).len(), 1);
+    assert_eq!(low.critical_on(Context::Quantum).len(), 1);
+    for page in [Context::Combat, Context::Missiles, Context::Turret] {
+        assert!(low.critical_on(page).is_empty(), "{page:?}");
+    }
 }
 
 #[test]

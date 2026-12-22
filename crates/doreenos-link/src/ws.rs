@@ -1,9 +1,9 @@
-use crate::input::{DeviceRequest, LogbookRequest, Press, SettingsRequest};
+use crate::input::{DeviceRequest, LogbookRequest, PageChoice, Press, SettingsRequest};
 use axum::extract::ws::{Message, WebSocket};
 use doreenos_core::context::Context;
 use doreenos_core::logbook::LogbookReply;
 use doreenos_core::protocol::{
-    ClientMessage, PROTOCOL_VERSION, PressOutcome, ServerMessage, SettingsReply, View,
+    ClientMessage, PROTOCOL_VERSION, PressOutcome, ServerMessage, SettingsReply, Views,
 };
 use std::net::SocketAddr;
 use std::time::Duration;
@@ -15,8 +15,8 @@ use tracing::{debug, info};
 pub(crate) struct Inputs {
     /// The action gate. `None` refuses every press.
     pub(crate) presses: Option<mpsc::Sender<Press>>,
-    /// The page choice: `Some(page)` pins, `None` follows auto. `None` here ignores choices.
-    pub(crate) pins: Option<watch::Sender<Option<Context>>>,
+    /// The session's page choices. `None` ignores them.
+    pub(crate) pages: Option<mpsc::Sender<PageChoice>>,
     /// The PC's settings. `None` refuses every Settings ask.
     pub(crate) settings: Option<mpsc::Sender<SettingsRequest>>,
     /// The logbook. `None` refuses every Logbook ask.
@@ -24,11 +24,10 @@ pub(crate) struct Inputs {
 }
 
 impl Inputs {
-    /// Passes a page choice on. `send` (not `send_if_modified`) so pinning the same page again
-    /// after the PC dropped the pin still counts.
-    fn choose_page(&self, page: Option<Context>) {
-        if let Some(pins) = &self.pins {
-            let _ = pins.send(page);
+    /// Passes a page choice on. The session takes them in within 50 ms, so this hardly waits.
+    async fn choose_page(&self, device: u32, page: Option<Context>) {
+        if let Some(pages) = &self.pages {
+            let _ = pages.send(PageChoice { device, page }).await;
         }
     }
 }
@@ -39,7 +38,7 @@ pub(crate) async fn handle_socket(
     socket: WebSocket,
     addr: SocketAddr,
     device: u32,
-    views: watch::Receiver<View>,
+    views: watch::Receiver<Views>,
     revoked: broadcast::Receiver<u32>,
     inputs: Inputs,
 ) {
@@ -48,13 +47,13 @@ pub(crate) async fn handle_socket(
     info!(%addr, "device left");
 }
 
-/// Sends hello and the current view, then every change and a heartbeat every 2 s,
+/// Sends hello and the device's current view, then every change of it and a heartbeat every 2 s,
 /// until the device goes away or the game session ends. Passes the device's presses to the
 /// gate and sends each outcome back.
 async fn push_views(
     mut socket: WebSocket,
     device: u32,
-    mut views: watch::Receiver<View>,
+    mut views: watch::Receiver<Views>,
     mut revoked: broadcast::Receiver<u32>,
     inputs: Inputs,
 ) {
@@ -75,7 +74,8 @@ async fn push_views(
         return;
     }
 
-    let view = views.borrow_and_update().clone();
+    let view = views.borrow_and_update().of(device).clone();
+    let mut sent = view.rev;
     if send(&mut socket, &ServerMessage::View(view)).await.is_err() {
         return;
     }
@@ -85,7 +85,7 @@ async fn push_views(
     loop {
         tokio::select! {
             _ = heartbeat.tick() => {
-                let rev = views.borrow().rev;
+                let rev = views.borrow().of(device).rev;
                 if send(&mut socket, &ServerMessage::Heartbeat { rev }).await.is_err() {
                     break;
                 }
@@ -95,7 +95,11 @@ async fn push_views(
                     break;
                 }
 
-                let view = views.borrow_and_update().clone();
+                let view = views.borrow_and_update().of(device).clone();
+                if view.rev == sent {
+                    continue; // only another device's page changed
+                }
+                sent = view.rev;
                 if send(&mut socket, &ServerMessage::View(view)).await.is_err() {
                     break;
                 }
@@ -135,11 +139,11 @@ async fn push_views(
                             }
                             Ok(ClientMessage::Pin { page }) => {
                                 info!(device, ?page, "page pinned");
-                                inputs.choose_page(Some(page));
+                                inputs.choose_page(device, Some(page)).await;
                             }
                             Ok(ClientMessage::FollowAuto) => {
                                 info!(device, "following auto");
-                                inputs.choose_page(None);
+                                inputs.choose_page(device, None).await;
                             }
                             Ok(ClientMessage::Settings { seq, ask }) => {
                                 let refused = |text: &str| SettingsReply {

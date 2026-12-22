@@ -1,6 +1,7 @@
-// Devices: every paired device with Rename and Forget, and the newest button presses.
+// Devices: every paired device with the page it shows, Rename and Forget, and the newest button presses.
 
 import { button, el, head, icon, onChange, panel, state as stateMark } from "../dom.js";
+import { pageName, pageTag } from "./home.js";
 
 /** How long Forget waits for its second click. */
 const ARMED_MS = 3000;
@@ -20,6 +21,7 @@ export function open(app, options) {
   presses.dataset.tone = "off";
 
   let devices = [];
+  let shown = []; // the page of each device, which changes far more often
   let renaming = options.rename; // the device whose name is being edited
   let armed; // the device whose Forget waits for a second click
   let disarm;
@@ -28,9 +30,19 @@ export function open(app, options) {
     rows.replaceChildren(...(devices.length
       ? devices.map((device) => (device.id === renaming ? renameRow(device) : row(device)))
       : [el("p", { class: "empty" }, "No devices paired yet.")]));
+    fillPages();
     if (armed !== undefined) arm(undefined);
     rows.querySelector("input")?.select();
   };
+
+  /** Changes only the page names, so a new page doesn't disturb a click or a name being typed. */
+  function fillPages() {
+    for (const slot of rows.querySelectorAll(".device-page")) {
+      const { page, pinned } = shown.find((device) => device.id === Number(slot.dataset.device)) ?? {};
+      slot.hidden = !page;
+      slot.replaceChildren(...(page ? [el("div", { class: "mono-s cut" }, pageName(page)), pageTag(pinned)] : []));
+    }
+  }
 
   /** Changes only the Forget buttons, so a name being typed in another row stays. */
   function arm(id) {
@@ -66,7 +78,7 @@ export function open(app, options) {
         el("div", { class: "device-facts" },
           device.connected ? stateMark("good", "CONNECTED") : stateMark("off", "NOT CONNECTED"),
           el("span", { class: "mono-xs" }, `PAIRED ${day(device.paired_at)}`))),
-      rename, forget);
+      el("div", { class: "device-page", "data-device": device.id }), rename, forget);
   }
 
   function renameRow(device) {
@@ -105,6 +117,10 @@ export function open(app, options) {
     // draws the newest list.
     if (renaming === undefined || !rows.querySelector("input")) drawRows();
   });
+  const drawPages = onChange((newest) => {
+    shown = newest;
+    fillPages();
+  });
   const drawPresses = onChange((all) => {
     pressRows.replaceChildren(...(all.length
       ? all.map((press) => el("div", { class: "press" },
@@ -121,7 +137,8 @@ export function open(app, options) {
       const full = state.devices.length >= state.max_devices;
       title.set("Devices", `${state.devices.length} of ${state.max_devices} paired${full ? ". Forget one to pair another." : ""}`);
       pairButton.disabled = full;
-      drawList(state.devices);
+      drawPages(state.devices.map(({ id, page, pinned }) => ({ id, page, pinned })));
+      drawList(state.devices.map(({ id, name, paired_at, connected }) => ({ id, name, paired_at, connected })));
       drawPresses(state.presses);
     },
     close: () => clearTimeout(disarm),

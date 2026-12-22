@@ -12,6 +12,9 @@ const PAGE_NAMES = {
 /** A page's name as devices show it. */
 export const pageName = (page) => PAGE_NAMES[page] ?? page.toUpperCase();
 
+/** Whether a device's page is pinned there or follows auto. */
+export const pageTag = (pinned) => el("span", { class: `mono-xs page-tag ${pinned ? "pinned" : ""}` }, pinned ? "PINNED" : "AUTO");
+
 export function open(app) {
   const node = el("div", { class: "scroll-page" });
   let view;
@@ -48,8 +51,7 @@ function status(app) {
   const chain = el("div", { class: "chain" });
   const link = panel("link", el("h2", {}, "Link"), chain);
 
-  const screenPage = el("div", { class: "mono-m screen-page" });
-  const screenLine = el("p", { class: "dim cut" });
+  const now = el("p", { class: "now dim cut" });
   const problem = el("p", { class: "danger", hidden: true });
   const openHere = button("Open on this PC", async () => {
     try {
@@ -60,11 +62,10 @@ function status(app) {
       problem.hidden = false;
     }
   }, "wide");
-  const screen = panel("", el("h2", {}, "On screen"), screenPage, screenLine, el("p", { class: "dim" }, "Every device shows the same page."), problem, openHere);
-
   const list = el("div", { class: "home-devices rows scroll" });
   const pairButton = button("Pair a device", () => app.show("pair"), "primary wide");
-  const devices = panel("", el("h2", {}, "Devices"), list, pairButton);
+  const devices = panel("on-screen", el("div", { class: "on-screen-head" }, el("h2", {}, "Devices"), now), list, problem,
+    el("div", { class: "actions" }, openHere, pairButton));
 
   const last = panel("last row");
   last.dataset.tone = "off";
@@ -86,14 +87,10 @@ function status(app) {
       station("device", count, connected ? stateMark("good", "CONNECTED") : stateMark("off", "NOT CONNECTED"), connected > 0),
     );
   });
-  const drawScreen = onChange(({ screen: { page, ship, place }, linked }) => {
-    const inGame = page !== "offline" && page !== "not_in_game";
-    screenPage.textContent = pageName(page);
-    screenPage.classList.toggle("dim", !inGame);
-    screenLine.textContent = inGame
-      ? [ship, place].filter(Boolean).join("  ·  ")
+  const drawNow = onChange(({ now: { in_game, ship, place, system }, linked }) => {
+    now.textContent = in_game
+      ? [ship, [place, system].filter(Boolean).join(", ")].filter(Boolean).join("  ·  ")
       : linked ? "The page changes when you enter the universe." : "The page changes when the game starts.";
-    screenLine.hidden = !screenLine.textContent;
   });
   const drawDevices = onChange((all) => {
     // Connected ones first; the rest keep their order.
@@ -101,7 +98,9 @@ function status(app) {
     list.replaceChildren(...sorted.map((device) =>
       el("div", { class: `row ${device.connected ? "" : "dim"}` },
         icon("device", 20),
-        el("span", { class: "label grow cut" }, device.name),
+        el("span", { class: "label cut" }, device.name),
+        el("span", { class: `mono-s page-name ${inGame(device.page) ? "" : "dim"}` }, device.page ? pageName(device.page) : ""),
+        el("span", {}, device.page ? pageTag(device.pinned) : ""),
         device.connected ? stateMark("good", "CONNECTED") : stateMark("off", "NOT CONNECTED"))));
   });
   const drawLast = onChange((press) => {
@@ -118,17 +117,19 @@ function status(app) {
   });
 
   return {
-    node: el("div", { class: "page home" }, title.node, link, el("div", { class: "pair-of" }, screen, devices), last),
+    node: el("div", { class: "page home" }, title.node, link, devices, last),
     update(state) {
       const connected = state.devices.filter((device) => device.connected).length;
       drawLink({ game: state.game, connected });
-      drawScreen({ screen: state.screen, linked: state.game.link === "linked" });
-      drawDevices(state.devices.map(({ id, name, connected: on }) => ({ id, name, connected: on })));
+      drawNow({ now: state.now, linked: state.game.link === "linked" });
+      drawDevices(state.devices);
       drawLast(state.presses[0] ?? null);
       pairButton.disabled = state.devices.length >= state.max_devices;
     },
   };
 }
+
+const inGame = (page) => page !== "offline" && page !== "not_in_game";
 
 function headline(link, connected) {
   if (link === "refused") return ["The game refused the passphrase", "Copy it again from the game and paste it under Game link."];

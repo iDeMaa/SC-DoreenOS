@@ -22,7 +22,7 @@ const CONFIRM: Duration = Duration::from_millis(500);
 const LAMP_OUT: Duration = Duration::from_secs(1);
 
 /// Decides which warnings go beyond the banner: the red frame for a missile, and the full screen
-/// for low oxygen and fuel. Every device draws what this says.
+/// for low oxygen and fuel. [`Takeover::critical_on`] says what a device's page lets through.
 #[derive(Debug, Clone, Default)]
 pub struct TakeoverTracker {
     oxygen: Level,
@@ -49,6 +49,17 @@ pub struct Takeover {
     pub missile: Option<i64>,
     /// What is critically low, the most important first.
     pub critical: Vec<Critical>,
+}
+
+impl Takeover {
+    /// What takes over the screen of a device that shows `page`. Nothing may cover the buttons
+    /// of Combat and Turret; what is still low shows once the device leaves them.
+    pub fn critical_on(&self, page: Context) -> &[Critical] {
+        match page {
+            Context::Combat | Context::Missiles | Context::Turret => &[],
+            _ => &self.critical,
+        }
+    }
 }
 
 impl TakeoverTracker {
@@ -82,22 +93,18 @@ impl TakeoverTracker {
         self.qt.update(read("qt_fuel"), &FUEL_LEVELS, now, wall_ms);
 
         // Offline, the menus and Downed have their own message.
-        let page = resolver.current();
-        if input.connection == Connection::NotConnected || input.downed || page.is_urgent() {
+        if input.connection == Connection::NotConnected
+            || input.downed
+            || resolver.current().is_urgent()
+        {
             self.missile = None;
             return Takeover::default();
         }
         let seated = input.snapshot.locomotion == Some(Locomotion::Seated);
         let missile = self.missile(vehicle.filter(|_| seated), now, wall_ms);
 
-        // Nothing may cover the buttons in a fight; what is still low afterwards shows then.
-        let fight_page =
-            |page| matches!(page, Context::Combat | Context::Missiles | Context::Turret);
-        let critical = if missile.is_some()
-            || resolver.is_fighting()
-            || fight_page(page)
-            || fight_page(resolver.shown())
-        {
+        // No full screen on any device in a fight; what is still low afterwards shows then.
+        let critical = if missile.is_some() || resolver.is_fighting() {
             Vec::new()
         } else {
             self.critical(vehicle, derived)
