@@ -1,0 +1,66 @@
+# Crew page (Figma 1:126): the ship read-only with its annunciators, the quantum journey, you,
+# location and recent. Where the jump started is worked out by DoreenOS itself.
+
+[[panel]]
+id = "summary"
+kind = "readouts"
+items = [
+  { field = "shields" },
+  { field = "hull" },
+  { field = "h2_fuel", label = "H2" },
+  { field = "qt_state", label = "QT" },
+  { field = "health", percent = true },
+  { field = "oxygen", label = "O2" },
+]
+
+[[panel]]
+id = "shields"
+kind = "readouts"
+title = "Ship · read-only"
+items = [
+  { field = "shields" },
+  { field = "shield_front", label = "FRONT" },
+  { field = "shield_back", label = "BACK" },
+  { field = "shield_left", label = "LEFT" },
+  { field = "shield_right", label = "RIGHT" },
+  { field = "hull", bar = true },
+]
+
+[[panel]]
+id = "journey"
+kind = "readouts"
+title = "Journey"
+items = [
+  { field = "qt_state", label = "QUANTUM" },
+  { derived = "qt_from", label = "FROM" },
+  { field = "qt_dest", label = "TO" },
+  { field = "qt_dist", label = "LEFT" },
+  { field = "qt_eta", label = "ETA" },
+]
+
+[[panel]]
+id = "you"
+kind = "readouts"
+title = "You"
+items = [
+  { field = "seat_name", label = "SEAT" },
+  { field = "crew_role", label = "ROLE" },
+  { field = "health", bar = true, percent = true },
+  { field = "oxygen", label = "O2", bar = true },
+]
+
+[[panel]]
+id = "location"
+kind = "readouts"
+items = [
+  { field = "location" },
+  { field = "location_system" },
+  { field = "jurisdiction" },
+  { field = "armistice_zone" },
+]
+
+[[panel]]
+id = "recent"
+kind = "log"
+title = "Recent"
+limit = 4

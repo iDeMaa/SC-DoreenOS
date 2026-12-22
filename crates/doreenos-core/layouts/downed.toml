@@ -1,0 +1,70 @@
+# Downed page (Figma 1:100): vitals and time down, the downed check, what to read out to a
+# rescuer, location, recent. The tablet counts "downed for" itself.
+
+[[panel]]
+id = "summary"
+kind = "readouts"
+items = [
+  { field = "health", percent = true },
+  { field = "oxygen" },
+  { field = "heart_rate", label = "HR" },
+  { field = "body_temp", label = "BODY" },
+  { derived = "downed_for", label = "DOWNED" },
+]
+
+[[panel]]
+id = "vitals"
+kind = "readouts"
+title = "Vitals"
+items = [
+  { field = "health", size = "xl", percent = true },
+  { field = "oxygen", bar = true },
+  { derived = "note_oxygen" },
+  { field = "heart_rate", label = "HEART", bar = true, bar_min = 0, bar_max = 200 },
+  { derived = "note_heart_rate" },
+  { field = "body_temp", label = "BODY", bar = true, bar_min = 30, bar_max = 42 },
+  { derived = "note_body_temp" },
+  { derived = "downed_for", label = "DOWNED FOR", size = "xl" },
+]
+
+[[panel]]
+id = "procedure"
+kind = "procedure"
+title = "Downed"
+code = "PROC 08"
+rows = [
+  { text = "Call your crew on comms", check = true },
+  { text = "Send a rescue beacon", check = true },
+  { text = "Read out your location", check = true },
+  { text = "Wait for a medic, stay calm", check = true },
+]
+
+[[panel]]
+id = "read_out"
+kind = "readouts"
+title = "Read this out"
+items = [
+  { field = "location" },
+  { field = "location_system", label = "SYSTEM" },
+  { field = "jurisdiction", label = "LAW" },
+  { field = "armistice_zone", label = "ARM ZONE" },
+  { field = "ext_temp", label = "EXT TEMP" },
+  { field = "breathable", label = "BREATHABLE" },
+]
+
+[[panel]]
+id = "location"
+kind = "readouts"
+items = [
+  { field = "location" },
+  { field = "location_system" },
+  { field = "jurisdiction" },
+  { field = "armistice_zone" },
+  { field = "crime_stat", label = "CRIMESTAT" },
+]
+
+[[panel]]
+id = "recent"
+kind = "log"
+title = "Recent"
+limit = 4

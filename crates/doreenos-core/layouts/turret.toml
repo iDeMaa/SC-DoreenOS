@@ -1,0 +1,69 @@
+# Turret page (Figma 1:116): the ship read-only, threats and turret guns, the gunner's seat,
+# location and the turret buttons. No per-gun list in the game, so only the ready count.
+# RECENTER stays inert: the game allowlist has no turret recenter action.
+
+[[panel]]
+id = "summary"
+kind = "readouts"
+items = [
+  { field = "shields" },
+  { field = "hull" },
+  { field = "turret_light_amp", label = "LIGHT AMP" },
+  { field = "seat_name", label = "SEAT" },
+  { field = "crew_role", label = "ROLE" },
+]
+
+[[panel]]
+id = "shields"
+kind = "readouts"
+title = "Ship · read-only"
+items = [
+  { field = "shields" },
+  { field = "shield_front", label = "FRONT" },
+  { field = "shield_back", label = "BACK" },
+  { field = "shield_left", label = "LEFT" },
+  { field = "shield_right", label = "RIGHT" },
+  { field = "hull", bar = true },
+]
+
+[[panel]]
+id = "threats"
+kind = "readouts"
+title = "Threats"
+items = [
+  { field = "wpn_ready_count", label = "READY", size = "xl" },
+  { field = "wpn_total_count", label = "FITTED" },
+]
+
+[[panel]]
+id = "gunner"
+kind = "readouts"
+title = "Gunner"
+items = [
+  { field = "seat_name", label = "SEAT" },
+  { field = "crew_role", label = "ROLE" },
+  { field = "turret_light_amp", label = "LIGHT AMP" },
+  { field = "speed", label = "SHIP SPEED" },
+  { field = "master_mode", label = "MODE" },
+]
+
+[[panel]]
+id = "location"
+kind = "readouts"
+items = [
+  { field = "location" },
+  { field = "location_system" },
+  { field = "jurisdiction" },
+  { field = "armistice_zone" },
+  { field = "crime_stat", label = "CRIMESTAT" },
+]
+
+[[panel]]
+id = "buttons"
+kind = "toggles"
+items = [
+  { field = "turret_light_amp", action = "v_light_amplification_toggle", button = "LIGHT AMP" },
+  { field = "wpn_gimbal", button = "GIMBAL" },
+  { field = "wpn_stagger", button = "STAGGER" },
+  { button = "RECENTER" },
+]

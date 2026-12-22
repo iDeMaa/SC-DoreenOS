@@ -1,0 +1,100 @@
+# Combat page (Figma 1:114), also shown for missiles: shields by face and hull, threats,
+# countermeasures and flight, weapons, a readiness row and the combat buttons.
+# The game sends no per-weapon list, so only the ready count is shown (by design).
+# No DECOY, NOISE or STEALTH buttons: the game has no action for them (by design).
+
+[[panel]]
+id = "summary"
+kind = "readouts"
+items = [
+  { field = "shields" },
+  { field = "hull" },
+  { field = "boost_reserves", label = "BOOST" },
+  { field = "wpn_decoys", label = "DECOYS" },
+  { field = "wpn_noise", label = "NOISE" },
+  { field = "wpn_preset_name", label = "PRESET" },
+]
+
+[[panel]]
+id = "shields"
+kind = "readouts"
+title = "Shields & hull"
+items = [
+  { field = "shields" },
+  { field = "shield_front", label = "FRONT" },
+  { field = "shield_back", label = "BACK" },
+  { field = "shield_left", label = "LEFT" },
+  { field = "shield_right", label = "RIGHT" },
+  { field = "hull", bar = true },
+]
+
+[[panel]]
+id = "threats"
+kind = "readouts"
+title = "Threats"
+items = [
+  { field = "wpn_decoys", label = "DECOYS", size = "l" },
+  { field = "wpn_noise", label = "NOISE", size = "l" },
+  { field = "speed", label = "SPEED", size = "l" },
+  { field = "g_current", label = "G", size = "l" },
+  { field = "g_max", label = "MAX" },
+  { field = "boost_reserves", label = "BOOST", bar = true },
+]
+
+[[panel]]
+id = "flight_chips"
+kind = "toggles"
+items = [
+  { field = "ifcs_g_safe", button = "G-SAFE" },
+  { field = "ifcs_esp", button = "ESP" },
+  { field = "ifcs_coupled", button = "COUPLED" },
+  { field = "master_spooled", button = "SPOOLED" },
+]
+
+[[panel]]
+id = "weapons"
+kind = "readouts"
+title = "Weapons"
+items = [
+  { field = "wpn_ready_count", label = "READY", size = "xl" },
+  { field = "wpn_total_count", label = "FITTED" },
+  { field = "wpn_preset_name", label = "PRESET" },
+]
+
+[[panel]]
+id = "weapon_chips"
+kind = "toggles"
+title = "Weapon settings"
+items = [
+  { field = "wpn_gimbal", button = "GIMBAL LOCK" },
+  { field = "wpn_stagger", button = "STAGGER" },
+  { field = "wpn_lag_pip", button = "LAG PIP" },
+  { field = "wpn_single_pip", button = "SINGLE PIP" },
+  { field = "wpn_pip_fade", button = "PIP FADE" },
+  { field = "wpn_prec_lines", button = "PREC LINES" },
+  { field = "wpn_magnified", button = "MAGNIFIED" },
+]
+
+[[panel]]
+id = "readiness"
+kind = "procedure"
+title = "Readiness"
+rows = [
+  { text = "Shields powered", when = { field = "pwr_shields", is = "on" } },
+  { text = "Weapons powered", when = { field = "pwr_weapons", is = "on" } },
+  { text = "1+ weapon ready", when = { field = "wpn_ready_count", above = 0 } },
+  { text = "Preset set", when = { field = "wpn_preset_name", not = "" } },
+  { text = "SCM spooled", when = { field = "master_spooled", is = "on" } },
+  { text = "CM above 2", when = { field = "wpn_decoys", above = 2 } },
+]
+
+[[panel]]
+id = "buttons"
+kind = "toggles"
+items = [
+  { field = "wpn_gimbal", button = "GIMBAL" },
+  { field = "wpn_stagger", button = "STAGGER" },
+  { field = "ifcs_esp", button = "ESP" },
+  { field = "ifcs_g_safe", button = "G-SAFE" },
+  { field = "ifcs_coupled", button = "DECOUPLE", invert = true },
+]

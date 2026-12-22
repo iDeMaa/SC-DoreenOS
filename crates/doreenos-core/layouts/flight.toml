@@ -1,0 +1,99 @@
+# Flight page. Panel ids place panels on the device; see crates/doreenos-core/src/layout.rs.
+
+[[panel]]
+id = "summary"
+kind = "readouts"
+items = [
+  { field = "speed" },
+  { field = "alt" },
+  { field = "h2_fuel", label = "H2" },
+  { field = "qt_fuel" },
+  { field = "hull" },
+  { field = "shields" },
+]
+
+[[panel]]
+id = "fuel"
+kind = "readouts"
+title = "Fuel & range"
+items = [
+  { field = "h2_fuel", size = "l", bar = true },
+  { field = "qt_fuel", size = "l", bar = true },
+  { derived = "burn_rate", label = "BURN", unit = "%/min" },
+  { derived = "time_to_empty", label = "TO EMPTY" },
+  { derived = "range", label = "RANGE" },
+  { derived = "qt_per_jump", label = "PER JUMP" },
+  { derived = "qt_jumps_left", label = "JUMPS LEFT" },
+]
+
+[[panel]]
+id = "session"
+kind = "readouts"
+title = "This session"
+items = [
+  { derived = "session_time", label = "IN FLIGHT" },
+  { derived = "session_distance", label = "DISTANCE" },
+  { derived = "session_jumps", label = "JUMPS" },
+  { derived = "uec_session", label = "aUEC" },
+  { derived = "session_peak_g", label = "PEAK G" },
+  { derived = "session_scm_time", label = "TIME IN SCM" },
+]
+
+[[panel]]
+id = "log"
+kind = "log"
+title = "Travel log"
+limit = 4
+
+[[panel]]
+id = "assists"
+kind = "toggles"
+title = "Flight assists · one tap each"
+items = [
+  { field = "ifcs_coupled", label = "Coupled flight", button = "COUPLED" },
+  { field = "ifcs_g_safe", label = "G-Safe" },
+  { field = "ifcs_esp", label = "Precision (ESP)" },
+  { field = "ifcs_cruise", label = "Cruise control" },
+  { field = "ifcs_speed_limiter", label = "Speed limiter" },
+  { field = "ifcs_gravity_comp", label = "Gravity comp", button = "GRAV" },
+  { field = "ifcs_prox_assist", label = "Proximity assist" },
+  { field = "ifcs_stability", label = "Stability assist" },
+  { field = "ifcs_wind_comp", label = "Wind comp", button = "WIND" },
+]
+
+[[panel]]
+id = "procedure"
+kind = "procedure"
+title = "Cruise checks"
+code = "PROC 04"
+rows = [
+  { text = "Landing gear up", when = { field = "gear", is = "RETRACTED" }, value = "gear" },
+  { text = "Hydrogen above 20 %", when = { field = "h2_fuel", above = 20 }, value = "h2_fuel" },
+  { text = "Quantum fuel above 20 %", when = { field = "qt_fuel", above = 20 }, value = "qt_fuel" },
+  { text = "Shields powered", when = { field = "pwr_shields", is = "on" }, value = "pwr_shields", press = "pwr_shields" },
+  { text = "Hull above 75 %", when = { field = "hull", above = 75 }, value = "hull" },
+  { text = "Route confirmed with crew", check = true },
+]
+
+[[panel]]
+id = "location"
+kind = "readouts"
+items = [
+  { field = "location" },
+  { field = "location_system" },
+  { field = "jurisdiction" },
+  { field = "armistice_zone" },
+]
+
+[[panel]]
+id = "systems"
+kind = "toggles"
+title = "Power & systems"
+items = [
+  { field = "pwr_engines", button = "ENGINES" },
+  { field = "pwr_shields", button = "SHIELDS" },
+  { field = "pwr_weapons", button = "WEAPONS" },
+  { field = "lights" },
+  { field = "doors_open" },
+  { field = "doors_lock", button = "LOCKS" },
+]

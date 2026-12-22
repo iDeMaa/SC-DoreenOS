@@ -1,0 +1,44 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "DoreenOS",
+  "version": "0.3.0",
+  "identifier": "com.doreen.doreenos",
+  "build": {
+    "frontendDist": "ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self'; img-src 'self' data:"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "publisher": "DeMaa",
+    "copyright": "Copyright (c) 2026 DeMaa",
+    "homepage": "https://github.com/iDeMaa/SC-DoreenOS",
+    "shortDescription": "Unofficial second screen for Star Citizen",
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/icon.ico",
+      "icons/icon.png"
+    ],
+    "resources": {
+      "../../web/dist/": "web/",
+      "../../LICENSE": "LICENSE.txt",
+      "../../LICENSES/": "LICENSES/",
+      "../../PRIVACY.md": "PRIVACY.md",
+      "../../THIRD_PARTY_NOTICES.txt": "THIRD_PARTY_NOTICES.txt"
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    }
+  }
+}

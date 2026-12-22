@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Pair new device</title>
+  <link rel="stylesheet" href="ui.css">
+  <script src="pair.js" defer></script>
+</head>
+<body>
+  <p class="label">DoreenOS · pair new device</p>
+  <h1>Scan or type</h1>
+  <section class="panel" id="waiting">
+    <div class="qr" id="qr"></div>
+    <p class="label">Code</p>
+    <p class="code" id="code">------</p>
+    <div class="row">
+      <span class="label">Expires in <span id="left">5:00</span></span>
+      <button id="again">New code</button>
+    </div>
+    <p class="label">Or open</p>
+    <p class="mono" id="url"></p>
+    <p class="label">First time on this device? Install the certificate first:</p>
+    <p class="mono" id="setup"></p>
+  </section>
+  <section class="panel" id="done" hidden>
+    <p class="label">Paired</p>
+    <h1 class="good" id="paired-name"></h1>
+    <p>You can close this window.</p>
+  </section>
+</body>
+</html>

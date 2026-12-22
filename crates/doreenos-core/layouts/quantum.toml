@@ -1,0 +1,123 @@
+# Quantum page. Arrival in travel and cooldown, pre-jump otherwise (also with the drive off).
+
+[[panel]]
+id = "summary"
+kind = "readouts"
+items = [
+  { field = "h2_fuel", label = "H2" },
+  { field = "qt_fuel" },
+  { field = "hull" },
+  { field = "shields" },
+  { field = "qt_eta", label = "ETA" },
+  { derived = "qt_arrival_clock", label = "ARRIVE" },
+]
+
+[[panel]]
+id = "prejump"
+kind = "procedure"
+title = "Quantum pre-jump"
+code = "PROC 05"
+show_when = { field = "qt_state", not = ["TRAVELING", "COOLDOWN"] }
+rows = [
+  { text = "Destination set", when = { field = "qt_dest", not = "" }, value = "qt_dest" },
+  { text = "Quantum fuel above 20 %", when = { field = "qt_fuel", above = 20 }, value = "qt_fuel" },
+  { text = "Landing gear up", when = { field = "gear", is = "RETRACTED" }, value = "gear", press = "gear" },
+  { text = "Drive spooled", when = { field = "qt_spool", above = 99 }, value = "qt_spool" },
+  { text = "Calibrated", when = { field = "qt_calib", above = 99 }, value = "qt_calib" },
+  { text = "Crew seated for the jump", check = true },
+]
+
+[[panel]]
+id = "arrival"
+kind = "procedure"
+title = "Quantum arrival"
+code = "PROC 06"
+show_when = { field = "qt_state", is = ["TRAVELING", "COOLDOWN"] }
+rows = [
+  { text = "Landing gear up until approach", when = { field = "gear", is = "RETRACTED" }, value = "gear", press = "gear" },
+  { text = "Exterior lights on", when = { field = "lights", is = "on" }, value = "lights", press = "lights" },
+  { text = "Q fuel for the return trip", when = { field = "qt_fuel", above = 20 }, value = "qt_fuel" },
+  { text = "Crew seated for drop-out", check = true },
+  { text = "Destination hailed", check = true },
+  { text = "Approach briefed", check = true },
+]
+
+[[panel]]
+id = "jump"
+kind = "readouts"
+title = "Jump"
+items = [
+  { derived = "jump_from", label = "FROM" },
+  { field = "qt_dest", label = "TO" },
+  { derived = "jump_progress", label = "PROGRESS" },
+  { field = "qt_dist", label = "DISTANCE" },
+  { derived = "jump_length", label = "OF" },
+  { field = "qt_eta", label = "ETA" },
+  { derived = "qt_arrival_clock", label = "ARRIVES" },
+]
+
+[[panel]]
+id = "phases"
+kind = "phases"
+field = "qt_state"
+steps = ["IDLE", "ALIGNING", "TRAVELING", "COOLDOWN"]
+
+[[panel]]
+id = "drive"
+kind = "readouts"
+title = "Drive"
+items = [
+  { field = "qt_spool", label = "SPOOL", bar = true },
+  { field = "qt_calib", label = "CALIB", bar = true },
+  { derived = "qt_speed", label = "QT SPEED", unit = "Mm/s" },
+  { derived = "last_jump", label = "LAST JUMP" },
+  { field = "qt_state", label = "STATE" },
+]
+
+[[panel]]
+id = "fuel"
+kind = "readouts"
+title = "Fuel plan"
+items = [
+  { field = "qt_fuel", label = "QT NOW", bar = true },
+  { field = "h2_fuel", label = "H2", bar = true },
+  { derived = "qt_fuel_at_arrival", label = "AT ARRIVAL", unit = "%" },
+  { derived = "qt_jumps_left", label = "JUMPS LEFT" },
+]
+
+# Shields and weapons stay out: the game locks them in NAV mode.
+[[panel]]
+id = "dropout"
+kind = "toggles"
+title = "Drop-out"
+items = [
+  { field = "gear" },
+  { field = "lights" },
+  { field = "doors_lock", button = "LOCKS" },
+]
+
+[[panel]]
+id = "location"
+kind = "readouts"
+items = [
+  { field = "location" },
+  { field = "location_system" },
+  { field = "jurisdiction" },
+  { field = "armistice_zone" },
+]
+
+[[panel]]
+id = "log"
+kind = "log"
+title = "Jump log · this session"
+only = ["jump"]
+limit = 3
+
+# The session's jump totals, at the end of the jump log.
+[[panel]]
+id = "jump_total"
+kind = "readouts"
+items = [
+  { derived = "session_jumps", label = "JUMPS" },
+  { derived = "jump_total", label = "TOTAL" },
+]

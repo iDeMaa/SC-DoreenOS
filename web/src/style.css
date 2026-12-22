@@ -1,0 +1,2271 @@
+/* DoreenOS tablet styles.
+ *
+ * Colours come in three layers, so themes can be added later without touching any rule below:
+ *   1. Theme  (:root[data-theme="..."]) sets every base colour. "steel" is the default.
+ *   2. Skin   ([data-skin="..."]) overrides only the accent, for brackets and title slashes.
+ *             Values and states (good, warning, danger) never change with the skin.
+ *   3. Rules  use only the --dos-* variables, never raw colours.
+ * Variable names match the Figma tokens (WEB code syntax), so design and code stay in step.
+ */
+/* Fonts ship with the app (src/fonts, SIL Open Font License), so they work without internet. */
+@font-face {
+  font-family: "Rajdhani";
+  font-weight: 500;
+  font-display: swap;
+  src: url("./fonts/rajdhani-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Rajdhani";
+  font-weight: 600;
+  font-display: swap;
+  src: url("./fonts/rajdhani-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Rajdhani";
+  font-weight: 700;
+  font-display: swap;
+  src: url("./fonts/rajdhani-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Share Tech Mono";
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/share-tech-mono-latin-400-normal.woff2") format("woff2");
+}
+
+/* ---- 1. Themes ---- */
+
+/* Steel white: monochrome and clinical. Default, set on <html data-theme="steel">. */
+:root[data-theme="steel"] {
+  --dos-color-void: #08090b;
+  --dos-color-glass: #11141894;
+  --dos-color-off: #1c2229;
+  --dos-color-holo: #dde6f0;
+  --dos-color-holo-dim: #4a5868;
+  --dos-color-text: #ffffff;
+  --dos-label: #8d9aaa;
+  --dos-color-good: #4cffb0;
+  --dos-color-warning: #ffb347;
+  --dos-color-danger: #ff3b3b;
+  --dos-tint-holo-10: #dde6f01a;
+  --dos-tint-holo-14: #dde6f024;
+  --dos-glow-holo: #dde6f07a;
+  --dos-color-grid: #15191e;
+  /* MFD glass background (Figma BG/MFD glass): line strengths as in the component. */
+  --dos-scanline: #dde6f012; /* holo at 7 % */
+  --dos-hatch: #dde6f024;    /* holo at 14 % */
+  --dos-tint-holo-25: #dde6f040;
+  --dos-tint-good-40: #4cffb066;
+  --dos-tint-warning-12: #ffb3471f;
+  --dos-tint-danger-14: #ff3b3b24;
+  --dos-glow-good: #4cffb08c;
+  --dos-glow-warning: #ffb3478c;
+  /* The accent follows the theme until a skin overrides it. */
+  --dos-color-accent: var(--dos-color-holo);
+  --dos-color-accent-dim: var(--dos-color-holo-dim);
+}
+
+/* A future theme is just another block with the same variables, for example:
+ * :root[data-theme="origin-gold"] { --dos-color-holo: ...; ... }
+ */
+
+/* ---- 2. Manufacturer skins: accent only ---- */
+
+/* From the makers' own logos. Anvil and MISC are lightened: their logo
+   colors are too dark for thin lines. */
+:root[data-theme][data-skin="drake"] { --dos-color-accent: #f2d13a; }
+:root[data-theme][data-skin="aegis"] { --dos-color-accent: #c22323; }
+:root[data-theme][data-skin="anvil"] { --dos-color-accent: #a9ad8c; }
+:root[data-theme][data-skin="origin"] { --dos-color-accent: #ffffff; }
+:root[data-theme][data-skin="rsi"] { --dos-color-accent: #f7941d; }
+:root[data-theme][data-skin="misc"] { --dos-color-accent: #4f9fc9; }
+:root[data-theme][data-skin="crusader"] { --dos-color-accent: #1772d5; }
+:root[data-theme][data-skin="argo"] { --dos-color-accent: #c85520; }
+:root[data-theme][data-skin] { --dos-color-accent-dim: color-mix(in srgb, var(--dos-color-accent) 45%, var(--dos-color-void)); }
+
+/* ---- 3. Rules ---- */
+
+/* Which screen shows: the live app, or one of the setup screens (see setup.ts). */
+body:not([data-screen="app"]) #app { display: none; }
+body[data-screen="app"] #setup { display: none; }
+body:not([data-screen="code"]) #screen-code,
+body:not([data-screen="problem"]) #screen-problem,
+body:not([data-screen="paired"]) #screen-paired { display: none; }
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  color: var(--dos-color-holo);
+  font-family: "Rajdhani", system-ui, sans-serif;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* The live app (header, strip, panels) is styled in the "Live app" section at the end. */
+
+#app { height: 100%; }
+
+
+/* ---- Background: MFD glass (Figma BG/MFD glass, node 153:561) ----
+   Shared by the setup screens and the live app. Layers, top to bottom:
+   scanlines, top bloom, centre glow, vignette, void. The hatched corners
+   are two fixed pseudo-elements behind the content (they never take taps). */
+
+html {
+  background:
+    radial-gradient(ellipse 75% 22% at 50% 0%, var(--dos-tint-holo-10) 0%, transparent 100%),
+    radial-gradient(ellipse 38% 42% at 50% 50%, var(--dos-tint-holo-10) 0%, transparent 100%),
+    radial-gradient(ellipse at center, transparent 50%, #00000099 100%),
+    var(--dos-color-void);
+  background-attachment: fixed;
+}
+html::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, var(--dos-scanline) 0 1px, transparent 1px 3px);
+}
+
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  /* 455 x 200 on a 1280 px screen, smaller on phones. */
+  width: min(455px, 36vw);
+  aspect-ratio: 455 / 200;
+  background: repeating-linear-gradient(45deg, var(--dos-hatch) 0 1px, transparent 1px 5px);
+}
+/* Top left: cut edge on the right, lines fade out towards the screen edge. */
+body::before {
+  top: 0;
+  left: 0;
+  clip-path: polygon(0 0, 57% 0, 100% 100%, 0 100%);
+  mask-image: linear-gradient(to right, #0000004d, #000);
+}
+/* Bottom right: cut edge on the left, mirrored. */
+body::after {
+  right: 0;
+  bottom: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 43% 100%);
+  mask-image: linear-gradient(to left, #0000004d, #000);
+}
+
+/* The same scanlines with a tiny shake (src/motion.ts); they replace the still ones while the
+   ambient motion is on. */
+#lines { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; color: var(--dos-scanline); }
+html:not([data-ambient="on"]) #lines, html[data-contrast="true"] #lines, html[data-ambient="on"]::before { display: none; }
+
+/* ---- Setup screens (Figma: Setup/phone 390x844, Setup/tablet 1280x800) ---- */
+
+#setup {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+/* Setup screens may be taller than a phone in landscape: let them scroll. */
+html:has(body:not([data-screen="app"])),
+body:not([data-screen="app"]) { overflow: auto; }
+
+.setup-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 62px;
+  flex: none;
+  padding: 0 20px;
+  background: #00000080;
+  border-bottom: 1px solid var(--dos-color-grid);
+}
+.emblem { width: 30px; height: 34px; }
+.emblem polygon { fill: none; stroke: var(--dos-color-holo); stroke-width: 1.5; }
+.emblem text {
+  fill: var(--dos-color-text);
+  font: 700 17px "Rajdhani", sans-serif;
+  text-anchor: middle;
+}
+.wordmark {
+  font: 700 22px "Rajdhani", sans-serif;
+  letter-spacing: 0.16em;
+  color: var(--dos-color-text);
+}
+.head-status {
+  margin-left: auto;
+  font: 13px "Share Tech Mono", monospace;
+  letter-spacing: 0.14em;
+  color: var(--dos-label);
+}
+
+.setup-screen {
+  flex: 1;
+  width: 100%;
+  max-width: 390px;
+  margin: 0 auto;
+  padding: 36px 24px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.setup-title {
+  margin: 0;
+  font: 700 34px/1.1 "Rajdhani", sans-serif;
+  letter-spacing: 0.06em;
+  color: var(--dos-color-text);
+}
+.setup-text {
+  margin: 8px 0 0;
+  font: 500 17px/1.35 "Rajdhani", sans-serif;
+  color: var(--dos-color-holo);
+}
+.setup-foot {
+  margin: 28px 0 0;
+  font: 13px/1.6 "Share Tech Mono", monospace;
+  letter-spacing: 0.08em;
+  color: var(--dos-label);
+}
+
+/* Code boxes: 44 x 60, 8 px apart, a wider gap after the third. */
+.code-boxes {
+  display: flex;
+  gap: 8px;
+  margin-top: 40px;
+}
+.code-gap { width: 8px; }
+.digit {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 60px;
+  border: 1px solid var(--dos-color-grid);
+  background: var(--dos-color-glass);
+  font: 500 44px/1 "Share Tech Mono", monospace;
+  color: var(--dos-color-text);
+}
+.digit.filled { border-color: var(--dos-color-holo); background: var(--dos-tint-holo-25); }
+.digit.active { border-color: var(--dos-color-holo); }
+/* The blinking caret in the box you type into next. */
+.digit.active::after {
+  content: "";
+  width: 2px;
+  height: 30px;
+  background: var(--dos-color-holo);
+  animation: caret 1s steps(1) infinite;
+}
+@keyframes caret { 50% { opacity: 0; } }
+
+.code-boxes.wrong .digit { border-color: var(--dos-color-danger); background: var(--dos-tint-danger-14); }
+.code-boxes.wrong .digit::after { display: none; }
+.code-boxes.wrong { animation: shake 0.35s; }
+@keyframes shake {
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+.code-msg {
+  min-height: 14px;
+  margin: 16px 0 0;
+  font: 13px "Share Tech Mono", monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dos-color-warning);
+}
+.code-msg[data-tone="danger"] { color: var(--dos-color-danger); }
+/* PC's pairing state under the message line: countdown, no code yet, expired. */
+.code-timer {
+  min-height: 14px;
+  margin: 6px 0 0;
+  font: 13px "Share Tech Mono", monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dos-label);
+  font-variant-numeric: tabular-nums;
+}
+.code-timer[data-tone="warning"] { color: var(--dos-color-warning); }
+
+/* Number pad: 3 columns of 108 x 60 keys, 9 px apart. */
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+  width: 100%;
+  margin-top: 30px;
+}
+.keypad button {
+  height: 60px;
+  border: 1px solid var(--dos-color-grid);
+  background: var(--dos-tint-holo-14);
+  color: var(--dos-color-text);
+  font: 500 30px "Share Tech Mono", monospace;
+  cursor: pointer;
+  touch-action: manipulation; /* no double-tap zoom on fast typing */
+}
+.keypad .key-word {
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dos-label);
+}
+.keypad button:active { background: var(--dos-tint-holo-25); border-color: var(--dos-color-holo-dim); }
+
+/* HUD frame: chamfered top-left and bottom-right corners, a dim outline, bright corner
+ * brackets and a small tab on top. Used by the big buttons and the tip panel. */
+.hud-button,
+.hud-panel {
+  --cut: 10px;
+  --corner: 24px;
+  position: relative;
+  width: 100%;
+  border: none;
+  background:
+    linear-gradient(var(--dos-color-holo), var(--dos-color-holo)) calc(var(--cut) + 2px) 0 / var(--corner) 1.5px no-repeat,
+    linear-gradient(var(--dos-color-holo), var(--dos-color-holo)) 0 calc(var(--cut) + 2px) / 1.5px var(--corner) no-repeat,
+    linear-gradient(var(--dos-color-holo), var(--dos-color-holo)) right calc(var(--cut) + 2px) bottom 0 / var(--corner) 1.5px no-repeat,
+    linear-gradient(var(--dos-color-holo), var(--dos-color-holo)) right 0 bottom calc(var(--cut) + 2px) / 1.5px var(--corner) no-repeat,
+    linear-gradient(var(--dos-color-holo-dim), var(--dos-color-holo-dim)) 50% 0 / 44px 2px no-repeat,
+    var(--dos-color-holo-dim);
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+}
+/* The fill, 1 px inside, leaving the outline. */
+.hud-button::before,
+.hud-panel::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  background: var(--dos-color-void);
+  clip-path: inherit;
+}
+.hud-button,
+.hud-panel { isolation: isolate; }
+
+.hud-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 64px;
+  margin-top: 32px;
+  padding: 0 32px;
+  color: var(--dos-color-text);
+  font: 700 15px "Rajdhani", sans-serif;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.hud-button:active::before { background: var(--dos-color-off); }
+.hud-button:disabled { opacity: 0.4; cursor: default; }
+.hud-button:disabled:active::before { background: var(--dos-color-void); }
+
+.hud-panel {
+  margin-top: 56px;
+  padding: 22px 20px 30px;
+  text-align: left;
+}
+.tip-title {
+  margin: 0;
+  font: 14px "Share Tech Mono", monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dos-color-text);
+}
+.tip-text {
+  margin: 14px 0 0;
+  font: 500 17px/1.35 "Rajdhani", sans-serif;
+  color: var(--dos-color-holo);
+}
+
+/* Problem screen: amber icon box, glowing title, NOT PAIRED, then TRY AGAIN at the bottom. */
+.problem-icon {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  margin-top: 12px;
+  border: 1.5px solid var(--dos-color-warning);
+  background: var(--dos-tint-warning-12);
+}
+.problem-icon svg {
+  width: 48px;
+  height: 48px;
+  fill: none;
+  stroke: var(--dos-color-warning);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.problem-title {
+  margin-top: 26px;
+  color: var(--dos-color-warning);
+  text-shadow: 0 0 14px var(--dos-glow-warning);
+}
+.problem-text { margin-top: 20px; color: var(--dos-color-text); }
+.not-paired {
+  margin: 44px 0 0;
+  font: 600 16px "Rajdhani", sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dos-color-warning);
+}
+/* Figma places TRY AGAIN about 225 px under NOT PAIRED; shorter screens get less gap. */
+#screen-problem .hud-button { margin-top: clamp(48px, calc(100dvh - 620px), 225px); }
+#screen-paired .hud-button { margin-top: 90px; }
+
+/* Paired screen: green hexagon with a tick, glowing title, tip, OPEN DOREENOS. */
+.paired-badge { width: 106px; height: 114px; margin-top: 12px; }
+.paired-badge polygon { fill: var(--dos-tint-good-40); stroke: var(--dos-color-good); stroke-width: 2; }
+.paired-badge path {
+  fill: none;
+  stroke: var(--dos-color-good);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.paired-title {
+  margin-top: 8px;
+  color: var(--dos-color-good);
+  text-shadow: 0 0 14px var(--dos-glow-good);
+}
+#screen-paired .setup-text { margin-top: 22px; color: var(--dos-color-text); }
+.wide-only { display: none; }
+
+/* Tablets and other wide screens: the same screens, centred, with a wider paired layout. */
+@media (min-width: 900px) {
+  #screen-paired { max-width: 720px; }
+  #screen-paired .hud-panel { max-width: 600px; margin-top: 40px; }
+  #screen-paired .hud-button { width: 300px; }
+  .wide-only { display: inline; }
+}
+
+/* Keyboard users see where they are; touch taps don't leave a ring. */
+#setup button:focus-visible { outline: 2px solid var(--dos-color-holo); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .code-boxes.wrong { animation: none; }
+  .digit.active::after { animation: none; }
+}
+
+/* ---- Live app (Figma 01 Pages: Flight 1:106 and friends, 1280 x 800) ---- */
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  /* Full screen reaches into a camera cutout or status bar strip: keep content out of it. */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+#app .k {
+  font: 600 13px "Rajdhani", sans-serif;
+  letter-spacing: 0.14em;
+  color: var(--dos-label);
+  text-transform: uppercase;
+}
+[data-sev="warning"] { --sev: var(--dos-color-warning); }
+[data-sev="danger"], [data-sev="critical"] { --sev: var(--dos-color-danger); }
+[data-sev="good"] { --sev: var(--dos-color-good); }
+[data-sev="no_data"], [data-sev="off"] { --sev: var(--dos-label); }
+[data-sev="critical"] .v { animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0.3; } }
+
+/* Header */
+.app-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  flex: none;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--dos-color-grid);
+  background: #00000080;
+}
+.maker-code {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px dashed var(--dos-color-accent-dim);
+  font: 400 13px "Share Tech Mono", monospace;
+  color: var(--dos-color-accent);
+}
+/* With a logo: the maker's mark without the placeholder border. Every logo is the same steel white;
+   the maker's color stays on the brackets and the "//" of the titles. */
+.maker-code[data-logo="true"] { border: 0; color: var(--dos-color-holo); }
+.maker-code[data-wide="true"] { width: 76px; }
+.maker-code i { width: 100%; height: 100%; background: currentColor; mask: var(--logo) center / contain no-repeat; }
+.ship-name {
+  font: 700 22px/1 "Rajdhani", sans-serif;
+  letter-spacing: 0.08em;
+  color: var(--dos-color-text);
+  text-transform: uppercase;
+}
+.ship-sub {
+  margin-top: 4px;
+  font: 400 13px "Share Tech Mono", monospace;
+  letter-spacing: 0.1em;
+  color: var(--dos-label);
+  text-transform: uppercase;
+}
+.page-title {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  height: 100%;
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0 34px;
+  font: 600 20px "Rajdhani", sans-serif;
+  letter-spacing: 0.24em;
+  color: var(--dos-color-text);
+  text-shadow: 0 0 12px var(--dos-glow-holo);
+  border-bottom: 2px solid var(--dos-color-accent);
+}
+.head-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.mode { display: flex; align-items: center; gap: 10px; }
+.mode[hidden] { display: none; }
+.mode > div { display: flex; flex-direction: column; line-height: 1.1; }
+.mode .k { font-size: 13px; }
+#mode-name { font: 400 15px "Share Tech Mono", monospace; color: var(--dos-color-text); }
+.spool {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--dos-color-holo);
+}
+.mode[data-spooled="false"] .spool {
+  border-style: dashed;
+  border-color: var(--dos-color-warning);
+  animation: spin 2s linear infinite;
+}
+@keyframes spin { to { rotate: 1turn; } }
+.link-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 400 13px "Share Tech Mono", monospace;
+  letter-spacing: 0.1em;
+  color: var(--dos-label);
+}
+.link-chip i, .lamp i, .tstate i, .arm i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+}
+body[data-link="live"] .link-chip { color: var(--dos-color-good); }
+body[data-link="lost"] .link-chip { color: var(--dos-color-danger); }
+.chip {
+  padding: 6px 12px;
+  border: 1px solid var(--dos-color-holo-dim);
+  font: 400 13px "Share Tech Mono", monospace;
+  letter-spacing: 0.12em;
+  color: var(--dos-label);
+}
+.chip[data-on="true"] { color: var(--dos-color-warning); border-color: var(--dos-color-warning); }
+button.chip { background: none; cursor: pointer; }
+.page-title { cursor: pointer; }
+.clock {
+  font: 400 22px "Share Tech Mono", monospace;
+  color: var(--dos-color-text);
+}
+
+/* Summary strip */
+.strip {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 44px;
+  flex: none;
+  margin: 8px 14px 0;
+  padding: 0 20px;
+  border: 1px solid var(--dos-color-grid);
+  background: var(--dos-color-glass);
+}
+.strip { position: relative; }
+.summary { display: flex; flex: 1; justify-content: space-between; gap: 18px; }
+.sum { display: flex; align-items: baseline; gap: 10px; }
+.sum .v, .cell .v, .barrow .v {
+  font: 400 18px "Share Tech Mono", monospace;
+  color: var(--sev, var(--dos-color-text));
+}
+.u { margin-left: 0.35em; font-size: 0.85em; }
+.lamps { display: flex; gap: 14px; margin-left: auto; padding-left: 14px; }
+.lamp {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 14px "Rajdhani", sans-serif;
+  letter-spacing: 0.14em;
+  color: var(--sev);
+  white-space: nowrap;
+}
+.lamp[data-flash="true"] i { animation: blink 0.8s steps(2) infinite; }
+
+/* Panels */
+.panels {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: auto;
+  gap: 8px;
+  padding: 8px 14px 10px;
+}
+.panels[data-page="flight"] { grid-template-rows: auto minmax(0, 1fr) auto auto; }
+.panels[data-page="approach"] { grid-template-rows: minmax(0, 1.25fr) minmax(0, 1fr) auto auto; }
+.panels[data-page="landed"] { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto auto; }
+.panels[data-page="quantum"] { grid-template-rows: min-content min-content minmax(min-content, 1fr) min-content min-content; }
+.panels[data-page="on_foot"],
+.panels[data-page="eva"] { grid-template-rows: auto minmax(0, 1fr) auto; }
+.panels[data-page="downed"] { grid-template-rows: minmax(0, 1fr) auto; }
+.panels[data-page="combat"],
+.panels[data-page="missiles"],
+.panels[data-page="mining"],
+.panels[data-page="salvage"],
+.panels[data-page="scanning"],
+.panels[data-page="refuel"] { grid-template-rows: minmax(0, 1fr) auto auto; }
+.panels[data-page="turret"] { grid-template-rows: auto minmax(0, 1fr) auto; }
+.panels[data-page="crew"] { grid-template-rows: minmax(0, 1fr) auto; }
+.no-layout {
+  grid-column: 1 / -1;
+  align-self: center;
+  text-align: center;
+  font: 500 18px "Rajdhani", sans-serif;
+  letter-spacing: 0.1em;
+  color: var(--dos-label);
+}
+/* Panel frame (Figma HUD/Panel): a thin border with all four corners cut, drawn 4 px inside
+   the panel box, and two bright corner brackets (top left, bottom right) just outside it.
+   The frame is two pseudo-elements behind the content; the brackets are <i class="bracket">
+   elements that render.ts adds to every panel. */
+.panel {
+  --cut: 14px;
+  position: relative;
+  isolation: isolate;
+  min-height: 0;
+  overflow: hidden;
+  padding: 15px 20px;
+}
+.panel::before,
+.panel::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  z-index: -1;
+  pointer-events: none;
+}
+/* The border: the frame shape with the same shape 1 px smaller cut out of it. */
+.panel::before {
+  background: var(--dos-color-holo-dim);
+  clip-path: polygon(evenodd,
+    var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut),
+    var(--cut) 0,
+    calc(var(--cut) + 0.4px) 1px, 1px calc(var(--cut) + 0.4px), 1px calc(100% - var(--cut) - 0.4px),
+    calc(var(--cut) + 0.4px) calc(100% - 1px), calc(100% - var(--cut) - 0.4px) calc(100% - 1px),
+    calc(100% - 1px) calc(100% - var(--cut) - 0.4px), calc(100% - 1px) calc(var(--cut) + 0.4px),
+    calc(100% - var(--cut) - 0.4px) 1px, calc(var(--cut) + 0.4px) 1px);
+}
+/* The glass fill inside the border. */
+.panel::after {
+  inset: 5px;
+  background: var(--dos-color-glass);
+  clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+}
+/* Corner brackets: a symmetrical L over the border's cut corner (top left, bottom right). */
+.bracket {
+  position: absolute;
+  width: 36px;
+  /* On a low panel the leg stops before the border's other cut corner. */
+  height: min(36px, 100% - 26px);
+  background: var(--dos-color-accent);
+  pointer-events: none;
+  /* Inner edge on the border's inner edge (border line 4-5 px, cut 14 px), 2 px thick outwards: covers the gray line and sticks out past it. */
+  clip-path: polygon(0 100%, 0 14.57px, 14.57px 0, 100% 0, 100% 2px, 15.4px 2px, 2px 15.4px, 2px 100%);
+}
+.bracket.tl { top: 3px; left: 3px; }
+.bracket.br { right: 3px; bottom: 3px; rotate: 180deg; }
+.ptitle {
+  margin: 0 0 12px;
+  font: 700 13px "Rajdhani", sans-serif;
+  letter-spacing: 0.16em;
+  color: var(--dos-color-holo);
+}
+.ptitle b, .contract .k b { font-weight: inherit; color: var(--dos-color-accent); }
+.empty { margin: 0; font: 400 13px "Share Tech Mono", monospace; color: var(--dos-label); }
+
+/* Readouts */
+.cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 12px 16px;
+}
+.cell { display: flex; flex-direction: column; gap: 2px; }
+.cell .k { font-size: 13px; }
+.cell.size-l .v { font-size: 24px; }
+.cell.size-xl .v { font-size: 34px; }
+.barrow {
+  display: grid;
+  grid-template-columns: 70px 1fr 70px;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.barrow .v { text-align: right; }
+.segs { display: flex; gap: 2px; height: 14px; }
+.segs i { flex: 1; background: var(--dos-color-off); }
+.segs i.lit { background: var(--sev, var(--dos-color-holo)); }
+.barrow .k { color: var(--sev, var(--dos-label)); font-size: 15px; }
+
+/* Toggles */
+.panel-toggles:not(.rail) { display: flex; flex-direction: column; }
+.trows { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--dos-color-holo-dim) transparent; }
+.trow {
+  display: grid;
+  grid-template-columns: 1fr 58%;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--dos-color-grid);
+}
+.trow:last-child { border-bottom: 0; }
+.tlabel { display: flex; flex-direction: column; gap: 4px; }
+.tname { font: 500 15px "Rajdhani", sans-serif; color: var(--dos-color-text); }
+.tstate {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 400 13px "Share Tech Mono", monospace;
+  color: var(--dos-label);
+}
+.tstate i { background: none; border: 1.5px solid currentColor; }
+.tstate[data-on="true"] { color: var(--dos-color-good); }
+.tstate[data-on="true"] i { background: currentColor; }
+.tstate[data-sev="no_data"] { color: var(--dos-label); }
+.tbtn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 4px 14px;
+  --btn-border: var(--dos-color-holo-dim);
+  background: var(--dos-color-off);
+  font: 700 19px "Rajdhani", sans-serif;
+  letter-spacing: 0.14em;
+  color: var(--dos-color-text);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+/* The 1 px border, cut corners included: the button shape with the same shape 1 px smaller
+   cut out of it (a CSS border would stop where clip-path cuts the corners). */
+.tbtn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--btn-border);
+  pointer-events: none;
+  clip-path: polygon(evenodd,
+    10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px, 10px 0,
+    10.4px 1px, 1px 10.4px, 1px calc(100% - 1px), calc(100% - 10.4px) calc(100% - 1px),
+    calc(100% - 1px) calc(100% - 10.4px), calc(100% - 1px) 1px, 10.4px 1px);
+}
+/* A lit bar on top says the setting is on. */
+.tbtn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 30%;
+  right: 30%;
+  height: 3px;
+  background: var(--dos-color-holo-dim);
+}
+.tbtn[data-on="true"]::before { background: var(--dos-color-good); box-shadow: 0 0 8px var(--dos-glow-good); }
+/* Presses (presses.ts). A button the game won't take right now is dimmed and ignores taps. */
+.tbtn[data-pressable="true"] { cursor: pointer; touch-action: manipulation; }
+.tbtn[data-pressable="true"]:active { background: var(--dos-tint-holo-25); filter: brightness(1.35); }
+.tbtn[data-pressable="false"] { opacity: 0.4; }
+.tbtn[data-press="armed"] { --btn-border: var(--dos-color-warning); color: var(--dos-color-warning); animation: dos-armed 0.8s ease-in-out infinite; }
+.tbtn[data-press="sending"], .tbtn[data-press="waiting"] { --btn-border: var(--dos-color-holo); animation: dos-armed 0.5s ease-in-out infinite; }
+.tbtn[data-press="refused"], .tbtn[data-press="noeffect"] { --btn-border: var(--dos-color-danger); }
+.tbtn[data-press="armed"] small, .tstate[data-press="armed"] { color: var(--dos-color-warning); }
+.tbtn[data-press="sending"] small, .tbtn[data-press="waiting"] small,
+.tstate[data-press="sending"], .tstate[data-press="waiting"] { color: var(--dos-color-holo); }
+.tbtn[data-press="refused"] small, .tbtn[data-press="noeffect"] small,
+.tstate[data-press="refused"], .tstate[data-press="noeffect"] { color: var(--dos-color-danger); }
+.tstate[data-press="armed"] i, .tstate[data-press="refused"] i, .tstate[data-press="noeffect"] i { background: currentColor; }
+@keyframes dos-armed { 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .tbtn[data-press] { animation: none; } }
+.rail { padding-bottom: 12px; }
+.rail .ptitle { margin-bottom: 8px; }
+.rail-row { display: flex; gap: 8px; }
+.rail-row .tbtn { flex: 1; min-height: 58px; gap: 0; line-height: 1.1; }
+.rail-row .tbtn small { font: 400 13px "Share Tech Mono", monospace; letter-spacing: 0.1em; color: var(--dos-label); }
+
+/* Procedure */
+.phead { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+.code { font: 400 13px "Share Tech Mono", monospace; letter-spacing: 0.1em; color: var(--dos-label); }
+.pname { margin: 2px 0 0; font: 700 20px "Rajdhani", sans-serif; letter-spacing: 0.14em; color: var(--dos-color-text); }
+.count { font: 400 28px "Share Tech Mono", monospace; color: var(--dos-color-text); }
+.panel-procedure { display: flex; flex-direction: column; overflow: hidden; }
+.prows { list-style: none; margin: 0; padding: 0; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--dos-color-holo-dim) transparent; }
+.prow { touch-action: pan-y; }
+.prow {
+  display: grid;
+  grid-template-columns: 26px 22px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 30px;
+  border-bottom: 1px solid var(--dos-color-grid);
+  font: 500 15px "Rajdhani", sans-serif;
+  color: var(--dos-color-text);
+}
+.prow:last-child { border-bottom: 0; }
+.prow .n { font: 400 13px "Share Tech Mono", monospace; color: var(--dos-label); }
+.prow .val { font: 400 13px "Share Tech Mono", monospace; letter-spacing: 0.08em; color: var(--dos-label); }
+.prow .icon { width: 13px; height: 13px; justify-self: center; }
+.prow[data-state="done"] .icon { border-radius: 50%; background: var(--dos-color-good); }
+.prow[data-state="done"] .val { color: var(--dos-color-good); }
+.prow[data-state="open"] { color: var(--dos-color-warning); }
+.prow[data-state="open"] .val { color: var(--dos-color-warning); }
+.prow[data-state="open"] .icon {
+  background: var(--dos-color-warning);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.prow[data-check] { cursor: pointer; }
+.prow[data-state="check"] .icon,
+.prow[data-state="ticked"] .icon { border: 1.5px solid var(--dos-color-holo); }
+.prow[data-state="ticked"] .icon {
+  background: var(--dos-color-holo);
+  box-shadow: inset 0 0 0 2px var(--dos-color-void);
+}
+
+/* Location row */
+/* Always one line: a second line would push the panels below it down when a place name changes.
+   Long names end in "…" instead. */
+.panel[data-id="location"] { display: flex; align-items: center; gap: 24px; padding: 14px 24px; }
+.panel[data-id="location"] > .arm, .panel[data-id="location"] > .c-time { flex: none; }
+.loc { display: flex; flex-direction: column; min-width: 0; }
+.loc > * { overflow: hidden; text-overflow: ellipsis; }
+.loc .k { font-size: 13px; }
+.place, .law { font: 700 22px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.08em; color: var(--dos-color-text); }
+.place, .law, .arm, .sys { white-space: nowrap; }
+.sys { font: 400 13px "Share Tech Mono", monospace; color: var(--dos-label); }
+.sys .k { margin-right: 6px; }
+.arm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 1px solid var(--dos-color-holo-dim);
+  font: 400 13px "Share Tech Mono", monospace;
+  letter-spacing: 0.1em;
+  color: var(--dos-label);
+}
+.arm i { background: none; border: 1.5px solid currentColor; }
+.arm[data-on="true"] { color: var(--dos-color-good); border-color: var(--dos-tint-good-40); }
+.arm[data-on="true"] i { background: currentColor; }
+.contract {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 190px;
+  min-width: 190px;
+  margin-left: auto;
+  padding-left: 24px;
+  border-left: 1px solid var(--dos-color-holo-dim);
+}
+.contract .k { font-size: 13px; }
+.c-title { font: 600 18px/1.15 "Rajdhani", sans-serif; letter-spacing: 0.06em; color: var(--dos-color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c-obj { font: 400 13px "Share Tech Mono", monospace; color: var(--dos-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c-time .law { font-family: "Share Tech Mono", monospace; }
+
+/* Boot / waiting / menus: no game data to show. */
+.status-page {
+  grid-column: 1 / -1;
+  align-self: center;
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 560px;
+  text-align: center;
+}
+.status-emblem { width: 72px; height: 82px; fill: none; stroke: var(--dos-color-holo); stroke-width: 1.2; }
+.status-emblem text { fill: var(--dos-color-holo); stroke: none; font: 700 14px "Rajdhani", sans-serif; text-anchor: middle; }
+.status-head { margin: 8px 0 0; font: 600 24px "Rajdhani", sans-serif; letter-spacing: 0.24em; color: var(--dos-color-text); }
+.status-text { margin: 0; font: 400 16px "Rajdhani", sans-serif; color: var(--dos-label); }
+.status-steps { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.status-steps li { display: flex; align-items: center; gap: 10px; font: 400 14px "Share Tech Mono", monospace; letter-spacing: 0.08em; color: var(--dos-label); }
+.status-steps i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid currentColor; }
+.status-steps li[data-ok="true"] { color: var(--dos-color-good); }
+.status-steps li[data-ok="true"] i { background: currentColor; }
+.status-steps li[data-ok="false"]:first-of-type,
+.status-steps li[data-ok="true"] + li[data-ok="false"] { color: var(--dos-color-warning); }
+.status-steps li[data-ok="true"] + li[data-ok="false"] i { animation: blink 1s steps(2) infinite; }
+
+/* Phases ribbon */
+.phases { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
+.phases li {
+  flex: 1;
+  padding: 8px 0;
+  text-align: center;
+  border-top: 3px solid var(--dos-color-off);
+  font: 600 13px "Rajdhani", sans-serif;
+  letter-spacing: 0.12em;
+  color: var(--dos-label);
+}
+.phases li[data-state="past"] { border-color: var(--dos-color-holo-dim); }
+.phases li[data-state="now"] { border-color: var(--dos-color-accent); color: var(--dos-color-text); }
+.prow[data-state="no_data"] { color: var(--dos-label); }
+.prow[data-state="no_data"] .icon { height: 2px; background: var(--dos-color-holo-dim); }
+
+/* Rails that wrap into a grid of buttons */
+.panel[data-id="power"] .rail-row,
+.panel[data-id="dropout"] .rail-row { flex-wrap: wrap; }
+.panel[data-id="power"] .tbtn,
+.panel[data-id="dropout"] .tbtn { flex: 1 1 40%; }
+
+/* Logs and debriefs stay one line high until they fill */
+.panel[data-id="log"] .empty { padding-bottom: 2px; }
+.panel[data-id="debrief"] .cells { grid-template-columns: repeat(6, 1fr); }
+
+/* VSI gauge (Approach) */
+.vsi { display: flex; justify-content: space-between; gap: 8px; height: calc(100% - 28px); }
+.vsi-read { display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+/* "-12.4 m/s" fits on one line next to the gauge. */
+.vsi-read .v { font: 400 76px/1 "Share Tech Mono", monospace; letter-spacing: -0.1em; color: var(--sev, var(--dos-color-text)); white-space: nowrap; }
+.vsi-read .u { margin-left: 14px; font-size: 22px; letter-spacing: 0; }
+.verdict { display: flex; align-items: center; gap: 10px; font: 400 19px "Share Tech Mono", monospace; color: var(--sev); }
+.verdict i { width: 12px; height: 12px; border-radius: 50%; background: currentColor; }
+.vsi-scale { position: relative; display: flex; min-height: 120px; padding: 6px 0 6px 14px; }
+.bands { position: relative; display: flex; flex-direction: column; width: 18px; }
+.bands b { flex: 2; }
+.bands b:nth-child(1) { background: color-mix(in srgb, var(--dos-color-good) 55%, transparent); }
+.bands b:nth-child(2) { background: color-mix(in srgb, var(--dos-color-warning) 55%, transparent); }
+.bands b:nth-child(3) { background: color-mix(in srgb, var(--dos-color-danger) 55%, transparent); }
+.pointer {
+  position: absolute;
+  left: -16px;
+  width: 12px;
+  height: 12px;
+  translate: 0 -50%;
+  background: var(--dos-color-text);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.ticks { position: relative; width: 22px; margin-left: 11px; }
+.zones { position: relative; width: 52px; }
+.zones span { position: absolute; right: 0; translate: 0 -50%; font: 400 13px "Share Tech Mono", monospace; color: var(--sev); }
+.ticks span { position: absolute; margin-top: -6px; font: 400 13px/12px "Share Tech Mono", monospace; color: var(--dos-label); white-space: nowrap; }
+/* Each tick line runs from 2 px before its label across the bar and stops at the bar's left
+   edge (gap 11 px + bar 18 px - 2 px). A 1 px border and no translate (margin centres the label), so it snaps to one
+   pixel row and is as thin as the label's minus sign. */
+.ticks span::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 2px);
+  width: 27px;
+  border-top: 1px solid var(--dos-label);
+}
+
+/* ---- Phone portrait (Figma phone Flight 94:11158, Approach 94:12547) ----
+   One scrolling column: the page's key panel, the checklist, then the buttons. */
+@media (min-width: 701px) {
+  .panel[data-id="assists"] .trow { padding: 2px 0; }
+  .panel[data-id="assists"] .tbtn { min-height: 38px; font-size: 17px; }
+  .panel[data-id="assists"] .tlabel { gap: 1px; }
+  .panel[data-id="assists"] .tname { font-size: 14px; }
+  .panel-procedure .phead { margin-bottom: 4px; }
+  .panel-procedure .prow { min-height: 28px; }
+}
+
+/* Scrolling lists keep their text clear of the scrollbar. */
+.prows, .trows { scrollbar-gutter: stable; padding-right: 10px; }
+
+
+/* ---- Page picker, Settings sheet, pinned toast (src/picker.ts) ---- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #08090bcc;
+}
+.overlay[hidden] { display: none; }
+.sheet {
+  display: flex;
+  flex-direction: column;
+  width: min(980px, 100%);
+  height: 480px;
+  padding: 15px 20px 28px;
+}
+.sheet::after { background: #0d1013; }
+.sheet .ptitle { margin: 0 0 22px; font: 600 15px/19px "Rajdhani", sans-serif; letter-spacing: 0.1em; color: var(--dos-color-text); }
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px 7.5px;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 112px;
+  border: 1px solid transparent;
+  background: #dde6f01a;
+  color: var(--dos-color-text);
+  cursor: pointer;
+}
+.tile .t-note:empty { display: none; }
+.tile:active { background: var(--dos-color-holo-dim); }
+.t-label { font: 600 16px "Rajdhani", sans-serif; letter-spacing: 0.16em; }
+.t-note { font: 400 13px "Share Tech Mono", monospace; letter-spacing: 0.12em; color: var(--dos-label); min-height: 1em; }
+.tile[data-state="auto"] { border-color: var(--dos-color-good); }
+.tile[data-state="auto"] .t-note { color: var(--dos-color-good); }
+.tile[data-state="pinned"] { border-color: var(--dos-color-holo); background: var(--dos-color-holo-dim); }
+.tile[data-state="pinned"] .t-note { color: var(--dos-color-text); }
+.sheet-actions {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+}
+.sheet-actions .hud-button { width: 260px; margin-top: 0; }
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 12px 28px;
+  margin: 14px 0 22px;
+}
+.facts dt { font: 400 13px "Share Tech Mono", monospace; letter-spacing: 0.12em; color: var(--dos-label); }
+.facts dd { margin: 0; font: 400 16px "Share Tech Mono", monospace; color: var(--dos-color-text); }
+.about { font-size: 13px; margin: 0; }
+
+.pin-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 120px;
+  translate: -50% 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 12px 10px 18px;
+  border: 1px solid var(--dos-color-good);
+  background: var(--dos-color-void);
+  box-shadow: 0 0 18px #00000099;
+}
+.pin-toast[hidden] { display: none; }
+.t-main { font: 600 15px "Rajdhani", sans-serif; letter-spacing: 0.14em; color: var(--dos-color-text); }
+.t-sub { font: 400 13px "Share Tech Mono", monospace; color: var(--dos-label); }
+.t-btn {
+  padding: 8px 16px;
+  border: 1px solid var(--dos-color-holo);
+  background: var(--dos-color-off);
+  color: var(--dos-color-text);
+  font: 600 14px "Rajdhani", sans-serif;
+  letter-spacing: 0.16em;
+  cursor: pointer;
+}
+
+/* Helmet / outside panel (On foot, EVA): a verdict box, then dotted rows. */
+.air-verdict {
+  --sev: var(--dos-color-holo);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--sev);
+  background: color-mix(in srgb, var(--sev) 10%, transparent);
+  font: 600 19px "Rajdhani", sans-serif;
+  letter-spacing: 0.12em;
+  color: var(--sev);
+}
+.air-verdict i, .air-row i { width: 9px; height: 9px; border-radius: 50%; background: currentColor; flex: none; }
+.air-verdict[data-sev="good"] { --sev: var(--dos-color-good); }
+.air-verdict[data-sev="warning"] { --sev: var(--dos-color-warning); }
+.air-verdict[data-sev="no_data"] { --sev: var(--dos-label); }
+.air-rows { display: flex; flex-direction: column; }
+.air-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--dos-color-off);
+  color: var(--dos-color-good);
+}
+.air-row .k { flex: 1; font: 400 13px "Share Tech Mono", monospace; letter-spacing: 0.12em; color: var(--dos-label); }
+.air-row .v { font: 400 17px "Share Tech Mono", monospace; color: var(--dos-color-text); }
+.air-row[data-sev="warning"] { color: var(--dos-color-warning); }
+.air-row[data-sev="warning"] .v { color: var(--dos-color-warning); }
+.air-row[data-sev="danger"], .air-row[data-sev="critical"] { color: var(--dos-color-danger); }
+.air-row[data-sev="danger"] .v, .air-row[data-sev="critical"] .v { color: var(--dos-color-danger); }
+.air-row[data-sev="no_data"] { color: var(--dos-label); }
+
+/* ==== Pages drawn from Figma: On foot 1:102, EVA 1:104, Downed 1:100, Combat 1:114,
+   Turret 1:116, Crew 1:126 (see src/pages.ts). Sizes are the frames' own, at 1280 x 800. ==== */
+body[data-fig="true"] .summary { justify-content: flex-start; gap: 0; }
+body[data-fig="true"] .sum { min-width: 180px; gap: 10px; }
+body[data-fig="true"] .sum .k { font: 600 16px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.12em; }
+.fstatus { display: flex; align-items: center; gap: 8px; font: 600 16px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.12em; color: var(--dos-color-text); white-space: nowrap; }
+.fstatus[data-l="warning"] { color: var(--dos-color-warning); }
+.fstatus[data-l="danger"] { color: var(--dos-color-danger); }
+
+.panels[data-page="on_foot"], .panels[data-page="eva"], .panels[data-page="downed"],
+.panels[data-page="combat"], .panels[data-page="missiles"], .panels[data-page="turret"],
+.panels[data-page="crew"] { grid-template-columns: minmax(0, 500fr) minmax(0, 380fr) minmax(0, 352fr); }
+.panels[data-page="on_foot"] { grid-template-rows: minmax(0, 300fr) minmax(0, 172fr) 78px 96px; }
+.panels[data-page="eva"], .panels[data-page="downed"], .panels[data-page="crew"] { grid-template-rows: minmax(0, 1fr) 78px 96px; }
+.panels[data-page="combat"], .panels[data-page="missiles"], .panels[data-page="turret"] { grid-template-rows: minmax(0, 1fr) 78px 88px; }
+
+/* Severity marks (Figma HUD/Severity): ring, filled ring, triangle, square, dashed ring, dash. */
+.sev { flex: none; display: inline-block; width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--dos-color-holo); }
+.sev[data-l="good"] { border-color: var(--dos-color-good); background: var(--dos-color-good); box-shadow: 0 0 6px var(--dos-glow-good); }
+.sev[data-l="warning"] { border: 0; border-radius: 0; background: var(--dos-color-warning); clip-path: polygon(50% 6%, 100% 94%, 0 94%); }
+.sev[data-l="danger"] { border: 0; border-radius: 0; background: var(--dos-color-danger); transform: scale(0.8); }
+.sev[data-l="off"] { border-style: dashed; border-color: var(--dos-label); }
+.sev[data-l="nodata"] { border: 0; border-radius: 0; height: 2px; background: var(--dos-color-holo-dim); }
+
+.panel.fig { display: flex; flex-direction: column; padding: 17px 20px 15px; }
+.panel.fig[data-alert="warning"]::before { background: var(--dos-color-warning); }
+.panel.fig[data-alert="warning"] .bracket { background: var(--dos-color-warning); }
+.ftitle { margin: 0 0 14px; font: 600 16px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.12em; color: var(--dos-color-text); white-space: nowrap; }
+.ftitle b { font-weight: 600; color: var(--dos-color-accent); }
+.fnote { margin: 24px 0 0; padding-top: 0; font: 500 16px/1.15 "Rajdhani", sans-serif; letter-spacing: 0.02em; color: var(--dos-label); }
+.fnote.mono { font: 400 13px/1.1 "Share Tech Mono", monospace; letter-spacing: 0.04em; }
+.rule { width: 100%; height: 1px; margin: 12px 0; border: 0; background: var(--dos-color-grid); }
+#app .fig .k, .fig .k { font: 600 14px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.1em; color: var(--dos-label); text-transform: uppercase; }
+
+/* Vital rows: label 84, 18 segments 7 x 10, value 58, note. */
+.vrows { display: flex; flex-direction: column; gap: 2px; }
+.vrow { display: flex; align-items: center; gap: 12px; height: 30px; }
+.fig .vrow .k { width: 84px; flex: none; font-size: 16px; letter-spacing: 0.12em; }
+.vrow .segs { display: flex; gap: 3px; height: auto; flex: none; }
+.vrow .segs i { flex: none; width: 7px; height: 10px; background: var(--dos-color-off); }
+.vrow .segs i.lit { background: var(--dos-color-holo); }
+.vrow .v { width: 58px; flex: none; font: 400 18px/1.1 "Share Tech Mono", monospace; color: var(--dos-color-text); white-space: nowrap; }
+.vrow .n { flex: 1; min-width: 0; text-align: right; font: 400 13px/1.1 "Share Tech Mono", monospace; letter-spacing: 0.04em; color: var(--dos-label); white-space: nowrap; }
+.vrow[data-l="warning"] .segs i.lit, .vrow[data-l="warning"] .v, .vrow[data-l="warning"] .n { background: none; color: var(--dos-color-warning); }
+.vrow[data-l="warning"] .segs i.lit { background: var(--dos-color-warning); }
+.vrow[data-l="danger"] .v, .vrow[data-l="danger"] .n { color: var(--dos-color-danger); }
+.vrow[data-l="danger"] .segs i.lit { background: var(--dos-color-danger); }
+.vrow .n[data-l="warning"] { color: var(--dos-color-warning); }
+.vrow .n[data-l="danger"] { color: var(--dos-color-danger); }
+.vrow .n[data-l="good"] { color: var(--dos-color-good); }
+
+/* Stats: a label over a value. */
+.stat { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.stat .v { font: 400 28px/1.1 "Share Tech Mono", monospace; color: var(--dos-color-text); white-space: nowrap; }
+.stat .sub { font: 400 13px/1.1 "Share Tech Mono", monospace; letter-spacing: 0.04em; color: var(--dos-label); }
+.stat.big .v, .stat.xl-ish .v { font-size: 44px; }
+.stat.mid .v { font-size: 28px; }
+.stat.xl .v { font-size: 104px; line-height: 1; }
+.stat[data-l="warning"] .v { color: var(--dos-color-warning); }
+.stat[data-l="danger"] .v, .stat.danger .v { color: var(--dos-color-danger); text-shadow: 0 0 10px var(--dos-glow-danger, #ff3b3b80); }
+.minis { display: flex; gap: 0; }
+.minis .stat { flex: 0 0 160px; }
+.hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.hero .stat.big { margin-bottom: 14px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+/* On foot: the heart rate graph takes the room the vitals can spare. */
+.panels[data-page="on_foot"] .panel[data-id="vitals"] .ftitle { margin-bottom: 10px; }
+.panels[data-page="on_foot"] .vrows { gap: 0; }
+.panels[data-page="on_foot"] .vrow { height: 26px; }
+.panels[data-page="on_foot"] .panel[data-id="vitals"] .rule { margin: 8px 0; }
+.panel[data-id="vitals"] .pgraph { flex: none; height: 62px; min-height: 0; grid-template-columns: 34px minmax(0, 1fr); }
+
+/* Rows with a severity mark (Figma env rows): 40 px, rules between. */
+.frows { display: flex; flex-direction: column; }
+.frow { display: flex; align-items: center; gap: 10px; height: 40px; border-bottom: 1px solid var(--dos-color-grid); }
+.frow:last-child { border-bottom: 0; }
+.fig .frow .k { flex: 1; font-size: 16px; letter-spacing: 0.12em; color: var(--dos-color-text); }
+.frow .v { font: 400 18px/1.1 "Share Tech Mono", monospace; color: var(--dos-color-text); white-space: nowrap; text-transform: uppercase; }
+.frow[data-l="warning"] .v { color: var(--dos-color-warning); }
+.frow[data-l="danger"] .v { color: var(--dos-color-danger); }
+.frow[data-l="nodata"] .v { color: var(--dos-label); }
+
+/* Helmet verdict box */
+.verdict-box { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-bottom: 18px; border: 1px solid var(--dos-color-holo-dim); background: var(--dos-tint-holo-10); }
+.verdict-box .sev { width: 24px; height: 24px; }
+.verdict-box > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.vh { font: 700 22px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.1em; color: var(--dos-label); white-space: nowrap; }
+.vs { font: 400 13px/1.1 "Share Tech Mono", monospace; letter-spacing: 0.04em; color: var(--dos-label); }
+.verdict-box[data-l="good"] { border-color: var(--dos-color-good); }
+.verdict-box[data-l="good"] .vh { color: var(--dos-color-good); text-shadow: 0 0 6px #4cffb080; }
+.verdict-box[data-l="warning"] { border-color: var(--dos-color-warning); background: var(--dos-tint-warning-12); }
+.verdict-box[data-l="warning"] .vh { color: var(--dos-color-warning); text-shadow: 0 0 6px #ffb3478c; }
+
+/* Compact procedure header (On foot, EVA, Downed) and rows as in the frames. */
+.fig .phead.compact { align-items: center; margin-bottom: 10px; }
+.fig .phead.compact .pname { margin: 0; font: 600 16px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.12em; }
+.fig .phead.compact .code { margin-right: 4px; font-size: 13px; letter-spacing: 0.04em; }
+.fig .phead.compact .count { font: 400 20px/1.1 "Share Tech Mono", monospace; }
+.fig .prows { flex: none; overflow: visible; }
+.fig .prow { grid-template-columns: 22px 16px 1fr auto; gap: 12px; min-height: 32px; padding: 0 4px; border-bottom-color: var(--dos-color-off); font: 500 16px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.02em; }
+.fig .prow .n, .fig .prow .val { font-size: 13px; letter-spacing: 0.04em; }
+.fig .prow .icon { width: 16px; height: 16px; box-sizing: border-box; }
+.fig .prow[data-state="check"] { color: var(--dos-color-holo); }
+.fig .prow[data-state="check"] .val { color: var(--dos-color-holo); }
+.fig .prow[data-state="ticked"] .icon { background: var(--dos-tint-holo-14); box-shadow: none; position: relative; }
+.fig .prow[data-state="ticked"] .icon::after { content: ""; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px; border: solid var(--dos-color-holo); border-width: 0 1.5px 1.5px 0; rotate: 45deg; }
+.fig .prow[data-state="done"] .icon { border: 0; box-shadow: 0 0 6px var(--dos-glow-good); }
+.sub-panel { margin-top: 18px; display: flex; flex-direction: column; flex: 1; min-height: 0; }
+
+/* Your ship (On foot): hologram, name, maker, then rows. */
+.ship-top { display: flex; align-items: center; gap: 18px; margin-bottom: 14px; }
+.holo { width: 120px; height: 140px; fill: none; stroke: var(--dos-color-holo-dim); stroke-width: 1; }
+.holo text { fill: var(--dos-color-holo-dim); stroke: none; font: 700 13px "Rajdhani", sans-serif; text-anchor: middle; }
+.ship-id { display: flex; flex-direction: column; gap: 6px; }
+.ship-id .name { font: 700 22px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.1em; color: var(--dos-color-text); text-transform: uppercase; }
+.ship-id .maker { font: 600 14px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.1em; color: var(--dos-label); text-transform: uppercase; }
+
+/* Shield ring (Combat 300 px, Turret 300 px, Crew 240 px) */
+.ring { position: relative; width: var(--ring); height: var(--ring); margin: 18px auto 22px; flex: none; }
+.ring svg { width: 100%; height: 100%; overflow: visible; }
+/* Thickness: src/pages.ts sets it per face, from the shield left. */
+.ring path { fill: none; stroke: var(--dos-color-good); filter: drop-shadow(0 0 6px #4cffb080); }
+.ring path[data-l="warning"] { stroke: var(--dos-color-warning); filter: drop-shadow(0 0 6px #ffb3478c); }
+.ring path[data-l="danger"] { stroke: var(--dos-color-danger); filter: none; }
+.ring path[data-l="nodata"] { stroke: var(--dos-color-off); filter: none; }
+.face { position: absolute; font: 400 13px/1.1 "Share Tech Mono", monospace; letter-spacing: 0.04em; color: var(--dos-color-good); white-space: nowrap; }
+.face[data-l="warning"] { color: var(--dos-color-warning); }
+.face[data-l="danger"] { color: var(--dos-color-danger); }
+.face.top { left: 50%; top: -24px; translate: -50% 0; }
+.face.bottom { left: 50%; bottom: -24px; translate: -50% 0; }
+.face.left { right: calc(100% + 18px); top: 50%; translate: 0 -50%; }
+.face.right { left: calc(100% + 18px); top: 50%; translate: 0 -50%; }
+.ring-mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.ring-mid .v { font: 400 44px/1.1 "Share Tech Mono", monospace; color: var(--dos-color-text); }
+.ann-k { margin: 14px 0 8px; }
+
+/* Chips (weapon settings, flight assists, annunciators) */
+.fchips { display: flex; flex-wrap: wrap; gap: 8px; }
+.fchip { padding: 6px 10px; border: 1px solid var(--dos-color-grid); background: var(--dos-tint-holo-10); font: 400 13px/1.1 "Share Tech Mono", monospace; letter-spacing: 0.04em; color: var(--dos-label); white-space: nowrap; }
+.fchip[data-on="true"] { border-color: var(--dos-color-holo); background: #dde6f047; color: var(--dos-color-holo); }
+.fchip[data-sev="warning"] { border-color: var(--dos-color-warning); color: var(--dos-color-warning); background: var(--dos-tint-warning-12); }
+.fchip[data-sev="danger"], .fchip[data-sev="critical"] { border-color: var(--dos-color-danger); color: var(--dos-color-danger); background: var(--dos-tint-danger-14); }
+
+/* Threat lamps */
+.flamps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 22px; }
+.flamp { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 86px; border: 2px solid transparent; background: var(--dos-tint-holo-10); }
+.flamp .top { display: flex; align-items: center; gap: 8px; font: 700 22px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.1em; color: var(--dos-label); }
+.flamp .sub { font: 400 13px/1.1 "Share Tech Mono", monospace; letter-spacing: 0.04em; color: var(--dos-label); }
+.flamp[data-l="warning"] { border-color: var(--dos-color-warning); background: var(--dos-tint-warning-12); }
+.flamp[data-l="warning"] .top, .flamp[data-l="warning"] .sub { color: var(--dos-color-warning); }
+.flamp[data-l="warning"] .top span { text-shadow: 0 0 6px #ffb3478c; }
+.flamp[data-l="danger"] { border-color: var(--dos-color-danger); background: var(--dos-tint-danger-14); }
+.flamp[data-l="danger"] .top, .flamp[data-l="danger"] .sub { color: var(--dos-color-danger); }
+
+/* Crew journey */
+.qstate .v { font-size: 30px; letter-spacing: 0.06em; }
+.route { display: flex; justify-content: space-between; margin: 24px 0 14px; font: 700 18px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.08em; color: var(--dos-color-text); text-transform: uppercase; }
+.route-bar { height: 2px; margin: 0 8px; background: var(--dos-color-holo-dim); }
+.route-bar i { display: block; height: 4px; margin-top: -1px; background: var(--dos-color-holo); }
+.route-pct { margin: 6px 0 24px; text-align: center; font: 400 13px/1.1 "Share Tech Mono", monospace; color: var(--dos-color-text); }
+
+/* Location row (Figma status items) */
+.panel.fig[data-id="location"] { flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 28px; padding: 10px 20px; overflow: hidden; }
+.floc { display: flex; flex-direction: column; gap: 2px; white-space: nowrap; }
+.floc .place { font: 700 22px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.1em; color: var(--dos-color-text); }
+.floc .val { font: 400 18px/1.1 "Share Tech Mono", monospace; color: var(--dos-color-text); }
+.floc .val[data-l="good"] { color: var(--dos-color-good); }
+.floc .val[data-l="warning"] { color: var(--dos-color-warning); }
+.floc .sys { font: 400 13px/1.1 "Share Tech Mono", monospace; letter-spacing: 0.04em; color: var(--dos-label); }
+.vr { flex: none; width: 1px; height: 44px; background: var(--dos-color-grid); }
+.farm { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--dos-color-holo-dim); font: 600 16px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.12em; color: var(--dos-label); white-space: nowrap; }
+.farm[data-on="true"] { border-color: var(--dos-color-good); color: var(--dos-color-good); }
+
+/* Readiness row (Combat) */
+.panel.fig[data-id="readiness"] { flex-direction: row; align-items: center; gap: 28px; padding: 10px 20px; }
+.ready-count { display: flex; flex-direction: column; gap: 2px; }
+.ready-count .v { font: 400 18px/1.1 "Share Tech Mono", monospace; color: var(--dos-color-text); }
+.ready-item { display: flex; align-items: center; gap: 10px; font: 600 16px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.12em; color: var(--dos-color-text); white-space: nowrap; }
+.ready-item[data-l="warning"] { color: var(--dos-color-warning); }
+
+/* Recent row */
+.panel.fig[data-id="recent"] { padding: 12px 20px; }
+.panel.fig[data-id="recent"] .ftitle { margin-bottom: 8px; }
+.recent { display: flex; }
+.recent .entry { flex: 1; display: flex; flex-direction: column; gap: 2px; padding-left: 14px; border-left: 1px solid var(--dos-color-grid); }
+.recent .entry:first-child { padding-left: 0; border-left: 0; }
+.recent .t { font: 500 16px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.02em; color: var(--dos-color-text); }
+.recent .t[data-l="good"] { color: var(--dos-color-good); }
+.recent .t[data-l="warning"] { color: var(--dos-color-warning); }
+.recent .t[data-l="danger"] { color: var(--dos-color-danger); }
+
+/* Button rail without a frame: each button is its own chamfered frame. */
+.panel.fig.rail { padding: 0; }
+.panel.fig.rail::before, .panel.fig.rail::after, .panel.fig.rail .bracket { display: none; }
+.panel.fig.rail .rail-row { height: 100%; }
+.panel.fig.rail .tbtn { min-height: 0; height: 100%; background: var(--dos-color-glass); }
+.panel.fig.rail .tbtn::before { top: 0; left: calc(50% - 22px); right: auto; width: 44px; height: 4px; }
+.un { text-transform: none; }
+.frow .v .un { margin-left: 0; }
+.stat.xl2 { margin-top: 26px; }
+.stat.xl2 .v { font-size: 64px; line-height: 1; }
+.panel.fig[data-alert="danger"]::before { background: var(--dos-color-danger); }
+.panel.fig[data-alert="danger"] .bracket { background: var(--dos-color-danger); }
+.panel.fig[data-alert="danger"] .ftitle b { color: var(--dos-color-danger); }
+.panel.fig[data-alert="warning"] .ftitle b { color: var(--dos-color-warning); }
+.panel.fig .stat.xl + .vrows { margin-top: 10px; }
+.panel.fig .stat.xl-ish { margin-bottom: 18px; }
+body[data-fig="true"] #app .sum .k { font: 600 16px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.12em; }
+.sum[data-sev="danger"] .v, .sum[data-sev="critical"] .v { color: var(--dos-color-danger); }
+.sum[data-sev="warning"] .v { color: var(--dos-color-warning); }
+/* Narrow "You" panel (Crew): shorter bars, no note column. */
+.panel[data-id="you"] .vrow .k { width: 64px; }
+.panel[data-id="you"] .vrow .segs i { width: 5px; }
+.panel[data-id="you"] .vrow .n { display: none; }
+.holo { width: 110px; height: 128px; }
+/* Downed: a red wash over the page, pulsing once a second (still with reduced motion). */
+body[data-page="downed"] #app { background: radial-gradient(ellipse 80% 70% at 50% 50%, transparent 40%, #ff3b3b22 100%); animation: dos-wash 1s ease-in-out infinite alternate; }
+@keyframes dos-wash { from { background-color: #ff3b3b00; } to { background-color: #ff3b3b0d; } }
+@media (prefers-reduced-motion: reduce) { body[data-page="downed"] #app { animation: none; } }
+.cog { display: grid; place-items: center; width: 40px; height: 30px; padding: 0; }
+.cog svg { width: 18px; height: 18px; fill: none; stroke: var(--dos-label); stroke-width: 1.5; }
+.fig .prow[data-state="no_data"] .icon { height: 2px; border: 0; }
+.panel.fig { padding-top: 15px; }
+.fig .ftitle { margin-bottom: 12px; }
+.fig .phead.compact { margin-bottom: 4px; }
+#app .fig .vrow .k { width: 84px; flex: none; font-size: 16px; letter-spacing: 0.12em; color: var(--dos-label); }
+#app .fig .frow .k { flex: 1; font-size: 16px; letter-spacing: 0.12em; color: var(--dos-color-text); }
+#app .panel[data-id="you"] .vrow .k { width: 64px; }
+.holo { width: 140px; height: 182px; }
+.holo { width: 112px; height: 146px; }
+/* Figma HUD/Rail button (no icon, by design): the label and the state under it, centred
+   together (by design; Figma has them at the left), the lamp on the top edge. */
+.panel.fig.rail .tbtn { text-align: center; }
+.panel.fig.rail .tbtn span { font: 700 15px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.1em; color: var(--dos-color-holo); text-shadow: 0 0 4px #dde6f070; }
+.panel.fig.rail .tbtn small { font: 400 13px/1.1 "Share Tech Mono", monospace; letter-spacing: 0.04em; color: var(--dos-color-good); }
+.panel.fig.rail .tbtn[data-on="false"][data-press=""] small { display: none; }
+.panel.fig.rail .tbtn::before { top: 0; height: 4px; }
+body[data-fig="true"] .sum .v { text-transform: uppercase; } body[data-fig="true"] .sum .u { text-transform: none; }
+
+/* Mining, Salvage, Scanning, Refuel (Figma 1:118, 1:120, 1:122, 1:124) */
+.panels[data-page="mining"], .panels[data-page="salvage"],
+.panels[data-page="scanning"], .panels[data-page="refuel"] {
+  grid-template-columns: minmax(0, 500fr) minmax(0, 380fr) minmax(0, 352fr);
+  grid-template-rows: minmax(0, 1fr) 78px 88px;
+}
+.sum[data-sev="good"] .v { color: var(--dos-color-good); text-shadow: 0 0 6px var(--dos-glow-good); }
+.panel.fig .gap { height: 22px; flex: none; }
+.panel.fig .push { margin-top: auto; }
+.panel.fig .after { margin-top: 26px; }
+.panel.fig .push .fnote, .panel.fig .after .fnote { margin-top: 14px; }
+.panel.fig .flamps { gap: 12px; margin-bottom: 18px; }
+.panel.fig .flamps .flamp { height: 84px; }
+.stat[data-l="good"] .v { color: var(--dos-color-good); text-shadow: 0 0 6px var(--dos-glow-good); }
+.stat.small .v { font-size: 18px; letter-spacing: 0.04em; }
+.panel.fig[data-id="hold"] .stat, .panel.fig[data-id="station"] .stat { margin-bottom: 22px; }
+.panel.fig[data-id="session"] .stat { margin-bottom: 14px; }
+.panel.fig[data-id="session"] .stat.big .v { font-size: 44px; }
+.panel.fig[data-id="fuel"] .pair { margin-bottom: 12px; }
+.panel.fig[data-id="signature"] .stat.big { margin-bottom: 18px; }
+.panel.fig[data-id="signature"] .stat.big .v { font-size: 44px; }
+
+/* Panel buttons that only act on the tablet (RESET SESSION, MARK SPOT). */
+.panel.fig .fbtn { flex: none; height: 64px; font: 700 15px/1 "Rajdhani", sans-serif; letter-spacing: 0.1em; }
+
+/* Ping: hold the ring to charge it; the arc fills clockwise from the top. */
+.ping { position: relative; flex: none; width: 240px; height: 240px; margin: 4px auto 22px; touch-action: none; cursor: pointer; }
+.ping[data-ready="false"] { opacity: 0.4; cursor: default; }
+.ping svg { width: 100%; height: 100%; rotate: -90deg; overflow: visible; }
+.ping .disc { fill: #ffffff12; stroke: var(--dos-color-grid); stroke-width: 1; }
+.ping .arc { fill: none; stroke: var(--dos-color-holo); stroke-width: 12; stroke-dasharray: calc(var(--p) * 1) 100; filter: drop-shadow(0 0 6px #dde6f070); }
+.ping-mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.ping-mid .v { font: 700 22px/1 "Rajdhani", sans-serif; letter-spacing: 0.12em; color: var(--dos-color-text); }
+.ping-mid .sub { font: 400 13px/1 "Share Tech Mono", monospace; letter-spacing: 0.04em; color: var(--dos-label); }
+.ping .c, .ping[data-charging] .idle { display: none; }
+.ping[data-charging] .c { display: inline; }
+
+/* Search log marks: mark, name, place, time. */
+.marks { display: flex; flex-direction: column; margin-top: 14px; }
+.marks .frow { height: 37px; border-bottom: 0; }
+.marks .frow .k { flex: 1; font: 600 16px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.12em; color: var(--dos-label); }
+.marks .frow .p { font: 400 13px/1.1 "Share Tech Mono", monospace; letter-spacing: 0.04em; color: var(--dos-label); }
+.marks .frow .v { margin-left: 8px; }
+.panel.fig .tbtn.fbtn { background: var(--dos-color-glass); }
+.panel.fig[data-id="ping"] .stat { margin-top: 34px; }
+.panel.fig[data-id="fuel"] .vrow .segs i { width: 13.5px; }
+.panel.fig[data-id="fuel"] .vrow .k { width: 40px; }
+
+/* Status pages (Figma Offline 1:96, Not in game 69:3619): two columns, no summary strip. */
+body[data-status] .strip { display: none; }
+body[data-status] .panels { opacity: 1; }
+body[data-status] .ship-name { opacity: 0.45; }
+.panels[data-page="offline"], .panels[data-page="not_in_game"] {
+  display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr); grid-template-areas: none; gap: 8px; margin-top: 10px;
+}
+.panels .col { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.col > .panel[data-id="link"], .col > .panel[data-id="game"] { flex: 0 0 200px; }
+.col > .panel[data-id="session"] { flex: 0 0 232px; }
+.col > .panel[data-id="last_known"], .col > .panel[data-id="timeline"] { flex: 1; min-height: 0; }
+.panel.fig[data-id="link"] { --bracket: var(--dos-color-warning); }
+.panel.fig[data-id="link"]::before { background: var(--dos-color-warning); }
+.panel.fig[data-id="link"] .bracket { background: var(--dos-color-warning); }
+.panel.fig[data-id="link"] .ftitle b { color: var(--dos-color-warning); }
+.link-head { display: flex; justify-content: space-between; align-items: flex-start; }
+.link-head .retry { width: 176px; height: 64px; flex: none; }
+.lost-word { font: 700 22px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.1em; color: var(--dos-color-danger); text-shadow: 0 0 8px #ff3b3b80; }
+.lost-word.menu { color: var(--dos-color-text); text-shadow: 0 0 4px #dde6f070; }
+.lost-when { margin: 8px 0 14px; font: 400 18px/1.1 "Share Tech Mono", monospace; color: var(--dos-color-text); }
+.frow.plain { height: 30px; border: 0; }
+.frow.plain .k { font: 500 16px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.02em; color: var(--dos-color-text); }
+.frow.plain.mono .k { font: 400 13px/1.1 "Share Tech Mono", monospace; letter-spacing: 0.04em; color: var(--dos-label); }
+.frow.plain .sev { width: 13px; height: 13px; }
+.stats6 { display: grid; grid-template-columns: repeat(3, 1fr); row-gap: 28px; }
+.timeline .tl { display: flex; gap: 16px; align-items: center; height: 47px; border-bottom: 1px solid var(--dos-color-grid); }
+.timeline .tl:last-child { border-bottom: 0; }
+.timeline .tm { width: 40px; flex: none; font: 400 13px/1.1 "Share Tech Mono", monospace; color: var(--dos-label); }
+.timeline .gl { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--dos-color-text); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.timeline .t { flex: 1; min-width: 0; font: 500 16px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.02em; color: var(--dos-color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.timeline .r { flex: none; max-width: 45%; font: 400 13px/1.1 "Share Tech Mono", monospace; letter-spacing: 0.06em; color: var(--dos-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.timeline .r[data-l="good"] { color: var(--dos-color-good); }
+.timeline .r[data-l="warning"] { color: var(--dos-color-warning); }
+.timeline .r[data-l="danger"] { color: var(--dos-color-danger); }
+.timeline .tl[data-l="danger"] .t { color: var(--dos-color-danger); }
+.known-top { display: flex; gap: 40px; margin: 6px 0 22px; }
+.known-top .holo.big { width: 140px; height: 182px; flex: none; }
+.known-id { display: flex; flex-direction: column; gap: 6px; }
+.known-id .name { font: 700 22px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.1em; color: var(--dos-color-text); }
+.known-id .maker { font: 400 13px/1.1 "Share Tech Mono", monospace; letter-spacing: 0.04em; color: var(--dos-label); }
+.known-id .k { margin-top: 14px; font: 600 14px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.1em; color: var(--dos-label); }
+.known-id .place { font: 600 16px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.12em; color: var(--dos-color-text); }
+.known-trio { display: flex; gap: 28px; margin-top: 14px; }
+.known-trio div { display: flex; flex-direction: column; gap: 4px; }
+.known-trio .k { margin: 0; }
+.known-trio .v { font: 400 18px/1.1 "Share Tech Mono", monospace; color: var(--dos-color-text); }
+.known-contract { display: flex; flex-direction: column; gap: 4px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--dos-color-grid); }
+.known-contract .k { font: 600 14px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.1em; color: var(--dos-label); }
+.known-contract .t { font: 500 16px/1.1 "Rajdhani", sans-serif; color: var(--dos-color-text); }
+.known-contract .sub { font: 400 13px/1.1 "Share Tech Mono", monospace; letter-spacing: 0.04em; color: var(--dos-label); text-transform: uppercase; }
+.panel.fig .fnote.push { margin-top: auto; }
+
+/* Boot (Figma 1:94) */
+#boot { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; background: var(--dos-color-void, #08090b); }
+#boot[hidden] { display: none; }
+.boot-logo { display: flex; flex-direction: column; align-items: center; margin-top: 56px; }
+.boot-emblem { width: 101px; height: 110px; }
+.boot-emblem polyline { fill: none; stroke: var(--dos-color-holo); stroke-width: 16; }
+.boot-emblem polyline.v { stroke: #8f7cff; }
+.boot-emblem polygon { fill: var(--dos-color-holo); }
+.boot-name { margin-top: 10px; font: 700 46px/1 "Rajdhani", sans-serif; letter-spacing: 0.08em; color: var(--dos-color-text); text-shadow: 0 0 4px #dde6f070; }
+.boot-name small { font-size: 34px; }
+.boot-name b { color: #8f7cff; }
+.boot-sub { margin-top: 10px; font: 600 14px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.4em; color: var(--dos-label); }
+.boot-sub small { font-size: 13px; }
+.boot-glyphs { width: 344px; height: 18px; margin-top: 14px; overflow: visible; }
+.boot-glyphs path { fill: none; stroke: var(--dos-label); stroke-width: 1.4; opacity: 0.55; }
+.boot-glyphs path.lit { stroke: var(--dos-color-text); opacity: 1; }
+.boot-panel { width: 600px; margin-top: 10px; padding: 14px 20px 8px; }
+.boot-steps { list-style: none; margin: 0; padding: 0; }
+.boot-steps li { display: flex; align-items: center; gap: 12px; height: 34px; border-bottom: 1px solid var(--dos-color-grid); }
+.boot-steps li:last-child { border-bottom: 0; }
+.boot-steps .n { font: 400 13px/1.1 "Share Tech Mono", monospace; color: var(--dos-label); }
+.boot-steps .t { flex: 1; font: 600 16px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.12em; color: var(--dos-color-text); }
+.boot-steps .v { font: 400 13px/1.1 "Share Tech Mono", monospace; letter-spacing: 0.04em; color: var(--dos-label); }
+.boot-steps li[data-l="good"] .v { color: var(--dos-color-good); }
+.boot-steps li[data-l="nominal"] .v { color: var(--dos-color-holo); }
+.boot-steps li[data-l="off"] .t { color: var(--dos-label); }
+.boot-bar { width: 600px; margin-top: 16px; }
+.boot-head { display: flex; justify-content: space-between; font: 600 16px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.12em; color: var(--dos-color-holo); text-shadow: 0 0 4px #dde6f070; }
+.boot-head span + span { font: 400 13px/1.1 "Share Tech Mono", monospace; color: var(--dos-label); text-shadow: none; }
+.boot-segs { display: flex; gap: 3px; margin-top: 12px; }
+.boot-segs i { flex: 1; height: 8px; background: var(--dos-color-off); }
+.boot-segs i.lit { background: var(--dos-color-holo); }
+.boot-hint { margin: 28px 0 0; font: 400 13px/1.1 "Share Tech Mono", monospace; letter-spacing: 0.04em; color: var(--dos-label); }
+.boot-foot { position: absolute; left: 24px; right: 24px; bottom: 21px; display: flex; justify-content: space-between; font: 400 13px/1.1 "Share Tech Mono", monospace; letter-spacing: 0.04em; color: var(--dos-label); }
+.frow.plain .k { text-transform: none; }
+.frow.plain.mono .k { text-transform: uppercase; }
+
+/* Settings (Figma 1:128): a page under the header, sections left, the chosen one right. */
+.overlay.settings-page[hidden] { display: none; }
+.overlay.settings-page { inset: 56px 0 0; display: grid; grid-template-columns: 240px 1fr; place-items: stretch; gap: 8px; padding: 10px 16px 14px; background: var(--dos-color-void, #08090b); }
+.set-nav { padding: 16px 12px 16px; }
+.set-secs { display: flex; flex-direction: column; gap: 8px; }
+.set-sec { display: flex; align-items: center; height: 52px; padding: 0 20px; border: 1px solid transparent; background: none; font: 600 16px/1 "Rajdhani", sans-serif; letter-spacing: 0.12em; color: var(--dos-color-text); text-align: left; cursor: pointer; }
+.set-sec[data-on="true"] { border-color: var(--dos-color-holo-dim); border-left: 3px solid var(--dos-color-holo); background: #dde6f02e; }
+.set-saved { display: flex; align-items: center; gap: 8px; margin: auto 8px 26px; font: 400 13px/1.1 "Share Tech Mono", monospace; letter-spacing: 0.04em; color: var(--dos-label); }
+.set-saved .sev { width: 12px; height: 12px; }
+.set-nav .fbtn { height: 64px; }
+.set-body { padding: 22px 28px 18px; }
+.set-title { margin: 0 0 12px; font: 700 22px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.1em; color: var(--dos-color-text); }
+.set-title b { font: 600 16px "Rajdhani", sans-serif; color: var(--dos-color-accent); margin-right: 6px; }
+.set-text { margin: 0 0 18px; font: 500 16px/1.2 "Rajdhani", sans-serif; letter-spacing: 0.02em; color: var(--dos-label); max-width: 70ch; }
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 79px; border-bottom: 1px solid var(--dos-color-grid); }
+.set-row:last-child { border-bottom: 0; }
+/* About: the update line and the privacy text. */
+.set-row.update { min-height: 66px; margin: 0 -8px 26px; padding: 10px 8px; border-bottom: 1px solid var(--dos-color-grid); background: #dde6f01a; }
+.set-new { font: 400 18px/1.1 "Share Tech Mono", monospace; color: var(--dos-color-text); }
+.set-sub { margin: 0 0 8px; font: 600 16px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.12em; color: var(--dos-color-text); }
+.set-legal { display: flex; gap: 16px; align-items: flex-start; }
+.set-legal img { flex: none; width: 88px; height: 88px; }
+.set-k { display: flex; flex-direction: column; gap: 4px; }
+.set-k .n { font: 600 16px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.12em; color: var(--dos-color-text); }
+.set-k .h { font: 500 16px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.02em; color: var(--dos-label); }
+.set-v { display: flex; align-items: center; gap: 10px; }
+.set-status { display: flex; align-items: center; gap: 10px; font: 400 18px/1.1 "Share Tech Mono", monospace; color: var(--dos-color-text); }
+.set-status[data-l="good"] { color: var(--dos-color-good); text-shadow: 0 0 6px #4cffb080; }
+.set-status[data-l="warning"] { color: var(--dos-color-warning); }
+.set-status[data-l="danger"] { color: var(--dos-color-danger); }
+.set-status .sev { width: 12px; height: 12px; }
+.set-field { display: flex; align-items: center; height: 40px; padding: 0 12px; border: 1px solid var(--dos-color-grid); background: #ffffff0d; font: 400 18px/1 "Share Tech Mono", monospace; color: var(--dos-color-text); }
+.set-field.dim { color: var(--dos-label); }
+.set-seg { display: flex; align-items: center; height: 38px; padding: 0 18px; border: 1px solid var(--dos-color-grid); font: 600 15px/1 "Rajdhani", sans-serif; letter-spacing: 0.12em; color: var(--dos-color-text); }
+.set-segs { display: flex; }
+.set-segs .set-seg + .set-seg { margin-left: -1px; }
+button.set-seg { background: none; cursor: pointer; }
+.set-seg { height: 40px; padding: 0 17px; }
+.set-seg[data-on="true"] { background: #dde6f02e; border-color: var(--dos-color-holo-dim); }
+.set-body { display: flex; flex-direction: column; }
+.set-foot { margin-top: auto; font: 400 13px/1.1 "Share Tech Mono", monospace; letter-spacing: 0.04em; color: var(--dos-label); }
+
+/* Review round 2026-12-21 */
+.emblem polyline { fill: none; stroke: var(--dos-color-holo); stroke-width: 16; }
+.emblem polyline.v { stroke: #8f7cff; }
+.emblem polygon { fill: var(--dos-color-holo); stroke: none; }
+.emblem { width: 30px; height: 30px; }
+.holo .rotor polyline { fill: none; stroke: var(--dos-color-holo-dim); stroke-width: 12; }
+.holo .rotor polyline.v { stroke: #8f7cff99; }
+.holo .rotor polygon { fill: var(--dos-color-holo-dim); stroke: none; }
+/* On foot: the vitals panel takes the room it needs, the away-team list scrolls below it. */
+.panels[data-page="on_foot"] { grid-template-rows: auto minmax(0, 1fr) 78px 96px; }
+.fig .prows { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+.panel.fig { min-height: 0; overflow: hidden; }
+/* Downed: a stronger red breath. */
+body[data-page="downed"] #app { background: radial-gradient(ellipse 75% 65% at 50% 50%, transparent 25%, #ff3b3b55 100%); animation: dos-wash2 1.2s ease-in-out infinite alternate; }
+@keyframes dos-wash2 { from { background-color: #ff3b3b00; } to { background-color: #ff3b3b24; } }
+.t-x { min-width: 44px; font-size: 20px; }
+
+/* Header ATC button (by design): request landing from any page. */
+.chip.atc { color: var(--dos-color-holo); border-color: var(--dos-color-holo); }
+.chip.atc[hidden] { display: none; }
+.chip.atc[data-pressable="false"] { opacity: 0.4; }
+.chip.atc[data-press="sending"], .chip.atc[data-press="waiting"] { animation: dos-armed 0.5s ease-in-out infinite; }
+.chip.atc[data-press="refused"], .chip.atc[data-press="noeffect"] { color: var(--dos-color-danger); border-color: var(--dos-color-danger); }
+
+/* ---- Ship pages per Figma (Flight, Approach, Landed, Quantum; ships.ts) ---- */
+.panels[data-page="flight"],
+.panels[data-page="approach"],
+.panels[data-page="landed"],
+.panels[data-page="quantum"] { grid-template-columns: minmax(0, 500fr) minmax(0, 380fr) minmax(0, 352fr); }
+.panels[data-page="quantum"] { grid-template-rows: min-content min-content minmax(min-content, 1fr) min-content min-content; }
+#app .k.nocase { text-transform: none; }
+.cells.two { grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+.cells.two .cell .v { font-size: 20px; }
+.sstat { display: flex; flex-direction: column; gap: 2px; min-width: 0; container-type: inline-size; }
+.sstat .k { font-size: 13px; }
+.sstat .v { font: 400 18px "Share Tech Mono", monospace; color: var(--sev, var(--dos-color-text)); white-space: nowrap; }
+.sstat[data-sev="no_data"] .v { color: var(--dos-label); }
+/* Shrinks with its column on smaller screens, so "13.60 Gm" never runs into the next stat. */
+.sstat .v.big { font-size: min(28px, 20cqi); line-height: 1.1; }
+.sstat .v.huge { font-size: min(32px, 20cqi); line-height: 1.1; }
+.dpair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+.dpair .sstat.lastj { margin-top: 0; }
+#app .lsum .k.nocase { text-transform: none; letter-spacing: 0.1em; }
+.sstat .sub { font: 400 13px "Share Tech Mono", monospace; letter-spacing: 0.1em; color: var(--dos-label); }
+
+/* The page's main number (Figma 201:21872): Flight's range, Quantum's countdown or state. */
+.mainno { position: relative; display: flex; flex-direction: column; }
+.mainno .k { font-size: 15px; }
+.mainno .big { display: flex; align-items: baseline; gap: 8px; height: 82px; line-height: 82px; white-space: nowrap; }
+.mainno .big .v { font: 400 76px/82px "Share Tech Mono", monospace; letter-spacing: -0.02em; color: var(--sev, var(--dos-color-text)); }
+.mainno .big.long .v { font-size: 56px; }
+.mainno[data-sev="no_data"] .big .v { color: var(--dos-label); }
+.mainno .big small { font: 400 26px/1 "Share Tech Mono", monospace; color: var(--dos-label); }
+.note { font: 400 15px/17px "Share Tech Mono", monospace; color: var(--dos-label); white-space: nowrap; }
+.mainno .beside { position: absolute; right: 0; bottom: 18px; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+.mainno .beside .v { font: 400 22px/25px "Share Tech Mono", monospace; color: var(--dos-color-holo); }
+
+/* Quantum: the same height for the countdown and the state word, so the route stays in place. */
+.panels[data-page="quantum"] .mainno { height: 109px; margin-bottom: 9px; }
+.panels[data-page="quantum"] .big.long { height: 72px; line-height: 72px; }
+.panels[data-page="quantum"] .big.long .v { line-height: 72px; }
+
+/* Flight's fuel panel: the main number, then both tanks. */
+.fuel-cols { display: grid; grid-template-columns: 244px minmax(0, 1fr); }
+.fuel-cols .mainno { padding-top: 14px; }
+.fuel-cols .mainno .note { margin-top: 8px; }
+.tanks { display: flex; flex-direction: column; gap: 9px; padding: 4px 0 0 17px; border-left: 1px solid var(--dos-color-off); }
+.tank { display: flex; flex-direction: column; }
+.tank .barrow { grid-template: "k v" 25px "segs segs" 12px / 1fr auto; gap: 7px 12px; }
+.tank .barrow .k { grid-area: k; font-size: 16px; }
+.tank .barrow .v { grid-area: v; font-size: 22px; line-height: 25px; }
+.tank .segs { grid-area: segs; height: 12px; }
+
+/* Travel log timeline */
+.tline { list-style: none; margin: 0; padding: 0; }
+.tline li { position: relative; display: grid; grid-template-columns: 44px 12px 1fr; gap: 12px; height: 46px; }
+.tline .tm { font: 400 13px "Share Tech Mono", monospace; color: var(--dos-label); }
+/* The dot and the line to the next one (Figma 41:2674) share one drawing, so the line stays on
+   the dot's center at any screen scale. 2 px clear of the dot above and below. */
+.tline .rail { position: absolute; left: 56px; top: 0; width: 11px; height: 100%; overflow: visible; }
+.tline .rail circle { cx: 5.5px; cy: 8.5px; r: 3.5px; fill: var(--dos-color-text); }
+.tline .rail rect { x: 5px; y: 14px; width: 1px; height: 35px; fill: var(--dos-color-holo-dim); }
+.tline li:last-child .rail rect { display: none; }
+.tline li[data-kind="landed"] circle { fill: var(--dos-color-good); }
+.tline li[data-kind="contract"] circle, .tline li[data-kind="left_ship"] circle { fill: var(--dos-label); }
+.tline li[data-kind="downed"] circle { fill: var(--dos-color-danger); }
+.tline .ev { grid-column: 3; }
+.ev { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ev .tt { font: 500 16px/1.1 "Rajdhani", sans-serif; color: var(--dos-color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev .td { font: 400 13px "Share Tech Mono", monospace; letter-spacing: 0.06em; color: var(--dos-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ALL ENTRIES opens the logbook; its touch area is larger than its text. */
+.all-entries { position: absolute; right: 20px; top: 15px; padding: 0; border: 0; background: none; font: 600 14px/18px "Rajdhani", sans-serif; letter-spacing: 0.1em; color: var(--dos-color-holo); cursor: pointer; }
+.all-entries::after { content: ""; position: absolute; inset: -15px -20px -20px; }
+
+/* Buttons inside procedure rows */
+.prow.has-btn { min-height: 58px; }
+.prow.has-btn .tbtn { min-width: 170px; min-height: 50px; margin: 4px 0; }
+.pprog { display: flex; gap: 4px; margin: -2px 0 10px; }
+.pprog i { flex: 1; height: 3px; background: var(--dos-color-off); }
+.pprog i.lit { background: var(--dos-color-text); }
+
+/* Procedure tabs (Landed, Quantum) */
+.ptabs { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.ptab { padding: 5px 14px; border: 1px solid var(--dos-color-holo-dim); font: 600 13px "Rajdhani", sans-serif; letter-spacing: 0.12em; color: var(--dos-label); }
+.ptab[data-local] { cursor: pointer; }
+.ptab[data-on="true"] { color: var(--dos-color-text); border-color: var(--dos-color-text); background: var(--dos-color-glass); }
+.pwhy { margin-left: auto; font: 400 13px "Share Tech Mono", monospace; letter-spacing: 0.1em; color: var(--dos-label); }
+
+/* Approach profile: the two facts over the graph (by design) */
+.pfacts { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.pfact { display: flex; flex-direction: column; gap: 2px; }
+.pfact + .pfact { align-items: flex-end; }
+.pfact .k { font-size: 13px; }
+.pfact .v.big { font: 400 20px "Share Tech Mono", monospace; color: var(--sev, var(--dos-color-text)); }
+.pfact .v.grade { font: 700 20px "Rajdhani", sans-serif; letter-spacing: 0.1em; }
+.panels[data-page="approach"] .panel[data-id="profile"] { display: flex; flex-direction: column; }
+.pgraph { flex: 1; min-height: 60px; display: grid; grid-template-columns: 50px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 18px; padding: 8px 14px 0 0; }
+.pgraph .ya, .pgraph .xa, .pgraph .plot { position: relative; }
+.pgraph .ya span, .pgraph .xa span { position: absolute; font: 400 13px/1 "Share Tech Mono", monospace; color: var(--dos-label); white-space: nowrap; }
+.pgraph .ya span { right: 8px; translate: 0 -50%; }
+.pgraph .xa { grid-column: 2; }
+.pgraph .xa span { top: 6px; translate: -50% 0; }
+.pgraph svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.pgraph .gx { stroke: var(--dos-color-holo-dim); stroke-opacity: 0.45; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.pgraph .gx.ground { stroke-opacity: 1; }
+.pgraph .ga { fill: var(--dos-color-holo); fill-opacity: 0.1; }
+.pgraph .gp { fill: none; stroke: var(--dos-color-text); stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.pgraph .gm, .pgraph .gd { position: absolute; border-radius: 50%; translate: -50% -50%; }
+.pgraph .gm { width: 7px; height: 7px; border: 1.5px solid var(--dos-color-text); background: var(--dos-color-void); }
+.pgraph .gd { width: 10px; height: 10px; background: var(--dos-color-text); box-shadow: 0 0 8px var(--dos-color-holo); }
+.pgraph .gl { position: absolute; translate: 4px calc(-100% - 8px); font: 400 13px/1 "Share Tech Mono", monospace; color: var(--dos-color-text); white-space: nowrap; }
+
+/* Landing log strip (Approach) */
+.lstrip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 0.9fr); align-items: center; }
+.lstrip .empty { grid-column: 1 / 4; }
+.lcell { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; min-width: 0; padding: 0 16px; border-right: 1px solid var(--dos-color-holo-dim); }
+.lcell:first-child { padding-left: 0; }
+.lcell .tm { font: 400 13px "Share Tech Mono", monospace; color: var(--dos-label); }
+.lcell .tt { font: 400 13px "Share Tech Mono", monospace; letter-spacing: 0.08em; }
+.lg { font: 600 14px "Rajdhani", sans-serif; letter-spacing: 0.12em; color: var(--sev, var(--dos-color-text)); }
+.lsum { grid-column: 4; padding-left: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.lsum .k { font-size: 13px; }
+.lsum .v { font: 600 14px "Rajdhani", sans-serif; letter-spacing: 0.12em; color: var(--sev, var(--dos-label)); }
+
+/* Landed: ship card, readiness note, subsystems, debrief */
+.scard { display: flex; flex-direction: column; gap: 2px; }
+.scard .sname { font: 700 24px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.1em; color: var(--dos-color-text); }
+.scard .smaker { margin-bottom: 10px; font: 400 13px "Share Tech Mono", monospace; letter-spacing: 0.1em; color: var(--dos-color-text); }
+.scard .k { margin-top: 6px; font-size: 13px; }
+.scard .sval { font: 400 14px "Share Tech Mono", monospace; color: var(--dos-color-text); }
+.scard .sval.big { font: 600 18px "Rajdhani", sans-serif; letter-spacing: 0.08em; }
+.snote + .snote { margin-top: 6px; }
+.snote { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--dos-color-off); font: 500 15px "Rajdhani", sans-serif; color: var(--sev); }
+.snote .sev-tri { width: 12px; height: 11px; background: currentColor; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.subs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 12px; margin-top: 12px; }
+.sub { display: flex; align-items: center; gap: 8px; font: 400 13px "Share Tech Mono", monospace; letter-spacing: 0.1em; color: var(--dos-label); }
+.sub i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid currentColor; }
+.sub[data-state="on"] { color: var(--dos-color-good); }
+.sub[data-state="on"] i { background: currentColor; }
+.sub[data-state="nodata"] i { border-style: dotted; }
+.panels[data-page="landed"] .panel[data-id="power"] .tbtn small { display: none; }
+.dstrip { display: flex; }
+.dstrip .sstat { flex: 1; padding: 0 14px; border-left: 1px solid var(--dos-color-grid); }
+.dstrip .sstat:first-child { padding-left: 14px; border-left: 0; }
+.dstrip .dsess { flex: 1.4; align-items: flex-end; border-left-color: var(--dos-color-holo-dim); }
+
+/* Quantum: jump route, drive, jump log strip */
+.route-ends { display: flex; justify-content: space-between; gap: 16px; }
+.route-ends .place { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 20px; }
+.route { position: relative; height: 22px; margin: 6px 0 0; }
+/* The track runs between the two markers: from the filled FROM diamond to the hollow TO one. */
+.route .line, .route b, .route i { position: absolute; }
+.route .line { left: 12px; right: 12px; top: 10px; height: 2px; background: var(--dos-color-holo-dim); }
+.route b { left: 12px; top: 10px; height: 2px; width: calc((100% - 24px) * var(--p) / 100); background: var(--dos-color-text); }
+.route i { top: 7px; width: 1px; height: 8px; background: var(--dos-color-holo-dim); }
+.route .from, .route .dest { position: absolute; top: 5px; width: 10px; height: 10px; rotate: 45deg; }
+.route .from { left: 1px; background: var(--dos-color-text); }
+.route .dest { right: 1px; border: 1.5px solid var(--dos-color-text); }
+.route .here { position: absolute; left: calc(12px + (100% - 24px) * var(--p) / 100); top: -6px; translate: -50% 0; border: 6px solid transparent; border-top-color: var(--dos-color-text); }
+.route-state { min-height: 17px; margin: 2px 0 0; text-align: center; font: 400 14px/17px "Share Tech Mono", monospace; color: var(--dos-color-text); }
+.panels[data-page="quantum"] .panel[data-id="drive"] { display: flex; flex-direction: column; }
+.panels[data-page="quantum"] .panel[data-id="drive"] .barrow { margin-bottom: 0; flex: 1; max-height: 44px; }
+.panels[data-page="quantum"] .panel[data-id="drive"] .segs { height: 16px; }
+.panels[data-page="quantum"] .panel[data-id="drive"] .dpair { margin-top: auto; padding-top: 8px; }
+.sstat.lastj { margin-top: 10px; }
+.sstat.lastj .v { font-size: 15px; white-space: normal; }
+.jstrip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 0.9fr); }
+.jstrip .empty { grid-column: 1 / 4; }
+.jcell { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 0 16px; border-left: 1px solid var(--dos-color-grid); }
+.jcell:first-child { padding-left: 0; border-left: 0; }
+.jcell .k { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jcell .v { font: 400 15px "Share Tech Mono", monospace; color: var(--dos-color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jcell.jsum { grid-column: 4; border-left-color: var(--dos-color-holo-dim); }
+
+/* Touchdown card (Figma 43:3122): over the Landed page for 8 s, tap to dismiss */
+#touchdown { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgb(0 0 0 / 0.55); }
+.tcard.panel { width: 600px; padding: 24px 26px 18px; text-align: center; }
+.tcard.panel::after { background: var(--dos-color-void); }
+.tcard .ptitle { color: var(--dos-color-text); }
+.tgrade { font: 600 76px/1 "Share Tech Mono", monospace; letter-spacing: 0.08em; color: var(--sev, var(--dos-color-text)); text-shadow: 0 0 18px var(--sev, transparent); }
+.tfacts { margin: 14px 0 10px; font: 400 17px "Share Tech Mono", monospace; color: var(--dos-color-text); }
+.tfacts b { margin: 0 18px; font-weight: 400; }
+.tcard svg { display: block; width: 360px; height: 60px; margin: 0 auto 4px; overflow: visible; }
+.tcard polyline { fill: none; stroke: var(--sev, var(--dos-color-text)); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.tcard .k { display: block; font-size: 13px; text-align: left; margin-left: 100px; }
+.tfoot { display: flex; align-items: center; gap: 16px; margin-top: 18px; }
+.tfoot .k { margin: 0; white-space: nowrap; }
+.tbar { flex: 1; height: 3px; background: var(--dos-color-text); transform-origin: left; animation: tbar var(--card-ms, 8s) linear forwards; }
+@keyframes tbar { to { transform: scaleX(0); } }
+
+/* Settings controls: fields, buttons, toggles, slider, device chips. */
+.set-v { flex-wrap: nowrap; }
+.set-input::-webkit-inner-spin-button { display: none; }
+.set-btn { min-width: 136px; height: 64px; padding: 0 22px; font-size: 15px; }
+.set-note { font: 400 13px/1.1 "Share Tech Mono", monospace; letter-spacing: 0.06em; white-space: nowrap; }
+.set-note[data-l="good"] { color: var(--dos-color-good); }
+.set-note[data-l="danger"] { color: var(--dos-color-danger); }
+.set-toggle { display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; cursor: pointer; font: 600 15px/1 "Rajdhani", sans-serif; letter-spacing: 0.12em; color: var(--dos-color-text); }
+.set-toggle i { position: relative; width: 56px; height: 28px; border: 1px solid var(--dos-color-grid); background: #ffffff0d; }
+.set-toggle i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; background: var(--dos-label); }
+.set-toggle[data-on="true"] i { border-color: var(--dos-color-holo-dim); }
+.set-toggle[data-on="true"] i::after { left: auto; right: 3px; background: var(--dos-color-text); }
+.set-toggle span { width: 32px; text-align: left; }
+.set-range { width: 260px; accent-color: var(--dos-color-text); }
+.set-range-v { width: 52px; font: 400 18px/1 "Share Tech Mono", monospace; color: var(--dos-color-text); }
+
+/* Display choices (Settings › Display). */
+html::after { content: ""; position: fixed; inset: 0; background: #000; opacity: var(--dos-dim, 0); pointer-events: none; z-index: 9999; }
+html[data-glyphs="false"] .boot-glyphs { display: none; }
+html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-motion="reduce"] *::after { animation: none !important; transition: none !important; }
+
+/* Boot emblem animation, from the logo kit (doreenos-logo.css): the arcs fly in (0-0.8 s), the
+   ring turns once, the core lights up, then the violet arc breathes. Reduce motion skips Boot. */
+.boot-emblem .dos-ring, .boot-emblem .dos-arc, .boot-emblem .dos-core { transform-box: view-box; transform-origin: 60px 60px; }
+.dos-boot .dos-arc-r { animation: dos-in-r 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.dos-boot .dos-arc-l { animation: dos-in-l 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.dos-boot .dos-arc-v { animation: dos-in-v 0.8s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1) both, dos-idle 3s 1.6s ease-in-out infinite; }
+.dos-boot .dos-ring { animation: dos-turn 0.8s 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.dos-boot .dos-core { animation: dos-pop 0.35s 1.1s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+@keyframes dos-in-r { from { transform: translate(14px, -8px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes dos-in-l { from { transform: translate(-14px, -8px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes dos-in-v { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes dos-turn { from { transform: rotate(-120deg); } to { transform: none; } }
+@keyframes dos-pop { from { transform: scale(0); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes dos-idle { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+
+/* Quantum on shorter screens (tablets under 820 px high): the In Transit bars stop stretching,
+   so the jump stats and the QT speed keep their room. */
+@media (max-height: 820px) {
+  .panels[data-page="quantum"] .panel[data-id="drive"] .barrow { flex: 0 0 auto; }
+  .panels[data-page="quantum"] .panel[data-id="phases"] { padding-top: 8px; padding-bottom: 8px; }
+}
+
+/* ---- Motion (src/motion.ts) ---- */
+
+/* Page change: a thin line crosses in 0.3 s. The new page shows left of it, the old one stays on
+   the right. The header (above --wipe-top) shows the new page at once. */
+#wipe {
+  position: fixed;
+  top: var(--wipe-top, 0);
+  bottom: 0;
+  left: -92px;
+  width: 92px;
+  pointer-events: none;
+  view-transition-name: wipe;
+  border-right: 2px solid var(--dos-color-holo);
+  background: linear-gradient(to right, transparent, var(--dos-tint-holo-25));
+}
+::view-transition { pointer-events: none; }
+::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: dos-wipe 300ms ease-in-out both; mix-blend-mode: normal; }
+::view-transition-old(wipe) { display: none; }
+::view-transition-new(wipe) { animation: none; }
+::view-transition-group(wipe) { animation: dos-wipe-line 300ms ease-in-out both; }
+@keyframes dos-wipe {
+  from { clip-path: polygon(0 0, 100% 0, 100% var(--wipe-top), 0 var(--wipe-top), 0 100%, 0 100%); }
+  to { clip-path: polygon(0 0, 100% 0, 100% var(--wipe-top), 100% var(--wipe-top), 100% 100%, 0 100%); }
+}
+@keyframes dos-wipe-line {
+  from { transform: translate(-92px, var(--wipe-top)); }
+  to { transform: translate(calc(var(--wipe-right, 100vw) - 92px), var(--wipe-top)); }
+}
+
+/* After a swipe to the left the same change runs mirrored, from right to left (src/swipe.ts). */
+html[data-wipe="left"] #wipe {
+  border-right: 0;
+  border-left: 2px solid var(--dos-color-holo);
+  background: linear-gradient(to left, transparent, var(--dos-tint-holo-25));
+}
+html[data-wipe="left"]::view-transition-new(root) { animation-name: dos-wipe-left; }
+html[data-wipe="left"]::view-transition-group(wipe) { animation-name: dos-wipe-line-left; }
+@keyframes dos-wipe-left {
+  from { clip-path: polygon(0 0, 100% 0, 100% 100%, 100% 100%, 100% var(--wipe-top), 0 var(--wipe-top)); }
+  to { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 var(--wipe-top), 0 var(--wipe-top)); }
+}
+@keyframes dos-wipe-line-left {
+  from { transform: translate(var(--wipe-right, 100vw), var(--wipe-top)); }
+  to { transform: translate(0, var(--wipe-top)); }
+}
+
+/* A live value's glow breathes very softly while data arrives, and stops when it doesn't. */
+html[data-ambient="on"] body[data-link="live"] :is(.sum, .stat, .cell, .jcell, .sstat):not([data-sev="no_data"]) .v { animation: dos-live 6s steps(24) infinite; }
+@keyframes dos-live { 0%, 100% { text-shadow: 0 0 0 transparent; } 50% { text-shadow: 0 0 6px color-mix(in srgb, currentColor 22%, transparent); } }
+
+/* ---- Warning, danger and link lost banner, frozen page, no data (Figma 93:9166, 93:10520,
+   93:13171, 93:11819, src/alerts.ts) ---- */
+.alert {
+  --level: var(--dos-color-warning);
+  position: absolute;
+  inset: -1px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 20px;
+  border: 1.5px solid var(--level);
+  background: linear-gradient(color-mix(in srgb, var(--level) 14%, transparent) 0 100%), var(--dos-color-void);
+  color: var(--dos-color-text);
+  font: 400 16px "Share Tech Mono", monospace;
+  text-align: left;
+  cursor: pointer;
+}
+.alert[hidden] { display: none; }
+/* The bar is 44 px high; the touch area is larger. */
+.alert::after { content: ""; position: absolute; inset: -10px 0; }
+.alert b { display: flex; align-items: center; gap: 10px; font: 700 18px "Rajdhani", sans-serif; letter-spacing: 0.14em; color: var(--level); white-space: nowrap; }
+.alert span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.alert em { font: 600 14px "Rajdhani", sans-serif; letter-spacing: 0.12em; color: var(--dos-label); white-space: nowrap; }
+.alert[data-level="danger"] { --level: var(--dos-color-danger); }
+.alert[data-level="danger"] b { animation: dos-alarm 0.5s steps(1) infinite; }
+@keyframes dos-alarm { 50% { opacity: 0.25; } }
+.alert[data-level="lost"] { --level: var(--dos-color-holo); cursor: default; }
+
+body[data-frozen="true"] .panels { opacity: 0.5; pointer-events: none; }
+body[data-frozen="true"] .atc { opacity: 0.5; pointer-events: none; }
+
+.nodata-tag { display: none; }
+.panel[data-nodata="true"] > .nodata-tag {
+  position: absolute; top: 12px; right: 16px;
+  display: flex; align-items: center; gap: 8px;
+  font: 400 13px "Share Tech Mono", monospace; color: var(--dos-label);
+}
+.nodata-tag em { font-style: normal; margin-left: -8px; }
+.panel[data-id="assists"] .nodata-tag em { display: none; }
+.panel[data-nodata="true"] .segs, .panel[data-nodata="true"] .bar { opacity: 0.35; }
+
+/* ---- Accessibility (Figma Spec/accessibility 89:1551) ---- */
+
+/* Touch targets: at least 64 x 64 px. Header chips keep their size; the area around them counts. */
+.chip, .ptab, .t-btn { position: relative; }
+button.chip::after, .ptab[data-local]::after, .t-btn::after {
+  content: ""; position: absolute; top: 50%; left: 50%; translate: -50% -50%;
+  width: max(100%, 64px); height: 64px;
+}
+.page-title::after { content: ""; position: absolute; inset: 0 0 -10px; }
+/* A row to tick also takes taps on the plain row above it. */
+.prow[data-check] { position: relative; }
+.prow:not([data-check]):not(.has-btn) + .prow[data-check]::after { content: ""; position: absolute; inset: -20px 0 0; }
+.rail-row .tbtn, .trow .tbtn, .prow.has-btn .tbtn { min-height: 64px; }
+.trow { padding: 4px 0; }
+
+/* Flight assists: two columns, the state inside the button. */
+.panel[data-id="assists"] .rail-row { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(64px, 1fr); flex: 1; }
+.panel[data-id="assists"].rail { display: flex; flex-direction: column; }
+.rail-row .tbtn { align-content: center; gap: 3px; }
+.rail-row .tbtn[data-on="true"] small { color: var(--dos-color-good); }
+
+/* Flight fits all its checks: a tighter fuel panel and one line for the title. */
+.panels[data-page="flight"] .panel[data-id="fuel"] .ptitle { margin-bottom: 8px; }
+.panels[data-page="flight"] .panel[data-id="fuel"] .barrow { margin-bottom: 6px; }
+.panels[data-page="flight"] .phead > div { display: flex; align-items: baseline; gap: 12px; }
+.panels[data-page="flight"] .phead { margin-bottom: 4px; }
+.panels[data-page="flight"] .phead .pname { margin: 0; }
+
+/* High contrast: 2 px frames, no glass, no glow, no scanlines or hatch. */
+:root[data-theme][data-contrast="true"], :root[data-contrast="true"] {
+  --dos-label: #c4cdd6; --dos-color-grid: #6b7682; --dos-color-holo-dim: #c4cdd6;
+  --dos-color-glass: #000; --dos-color-void: #000; --dos-scanline: transparent;
+  --dos-tint-holo-10: transparent; --dos-glow-holo: transparent; --dos-glow-good: transparent; --dos-glow-warning: transparent;
+}
+html[data-contrast="true"], html[data-contrast="true"] body { background: #000; }
+html[data-contrast="true"] body::before { display: none; }
+html[data-contrast="true"] * { text-shadow: none !important; }
+html[data-contrast="true"] .panel::after { inset: 6px; }
+html[data-contrast="true"] .panel::before {
+  clip-path: polygon(evenodd,
+    var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut),
+    var(--cut) 0,
+    calc(var(--cut) + 0.8px) 2px, 2px calc(var(--cut) + 0.8px), 2px calc(100% - var(--cut) - 0.8px),
+    calc(var(--cut) + 0.8px) calc(100% - 2px), calc(100% - var(--cut) - 0.8px) calc(100% - 2px),
+    calc(100% - 2px) calc(100% - var(--cut) - 0.8px), calc(100% - 2px) calc(var(--cut) + 0.8px),
+    calc(100% - var(--cut) - 0.8px) 2px, calc(var(--cut) + 0.8px) 2px);
+}
+/* Flight's open rows stay one line: the full-size button is in Power & systems on the same page. */
+.panels[data-page="flight"] .prow { min-height: 26px; padding-block: 0; }
+.panels[data-page="flight"] .prow.has-btn .tbtn { min-height: 40px; margin: 0; }
+/* Approach and Landed: every command fits without scrolling. */
+.panels[data-page="approach"] .panel[data-id="commands"] .ptitle { margin-bottom: 6px; }
+.panels[data-page="approach"] .trow { padding: 3px 0; }
+.panels[data-page="landed"] { grid-template-rows: minmax(0, 1fr) minmax(274px, auto) auto auto; }
+/* Settings: 64 px sections, and a touch area of 64 px around switches and segments. */
+.set-sec { min-height: 64px; }
+.set-toggle, .set-seg { position: relative; }
+@media (min-width: 701px) { .set-seg { white-space: nowrap; } }
+.set-seg[data-press="armed"] { color: var(--dos-color-warning); border-color: var(--dos-color-warning); }
+.set-toggle::after, .set-seg::after { content: ""; position: absolute; inset: 50% 0 auto; height: 64px; translate: 0 -50%; }
+.panels[data-page="landed"] .panel[data-id="ship"] { padding-block: 12px 8px; }
+.panels[data-page="landed"] .panel[data-id="ship"] .ptitle { margin-bottom: 8px; }
+
+/* ---- Swiping between pages (Figma 201:21875, src/swipe.ts) ----
+   body[data-swipe]: "started" (the page follows the finger), "open" (the card shows its name, and
+   lifting changes the page), "end" (first or last page), "back" (sliding back into place). */
+
+/* Sideways movement is ours: without this the browser cancels the swipe halfway. Two fingers do
+   nothing, so the page can't end up zoomed in with no way to move sideways. */
+html:has(body[data-screen="app"]), .strip, .panels, #app :is(.strip, .panels) :not(.ping, .ping *) { touch-action: pan-y; }
+
+#app { --swipe-room: 150px; --swipe-dir: -1; }
+body[data-swipe-to="previous"] #app { --swipe-dir: 1; }
+body[data-swipe="open"] #app { --swipe-shift: var(--swipe-room) !important; }
+body[data-swipe="back"] #app { --swipe-shift: 0px !important; }
+body[data-swipe] :is(.strip, .panels) { transform: translateX(calc(var(--swipe-dir) * var(--swipe-shift))); }
+body[data-swipe="open"] :is(.strip, .panels) { opacity: 0.55; }
+body:is([data-swipe="open"], [data-swipe="back"]) :is(.strip, .panels, .swipe-card) { transition: transform 150ms ease-out, opacity 150ms ease-out; }
+
+.swipe-card {
+  position: fixed;
+  z-index: 6;
+  top: calc(60px + env(safe-area-inset-top));
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  right: calc(14px + env(safe-area-inset-right));
+  width: 140px;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  pointer-events: none;
+  color: var(--dos-color-text);
+  transform: translateX(calc(-1 * var(--swipe-dir) * (var(--swipe-room) - var(--swipe-shift))));
+}
+body[data-swipe-to="previous"] .swipe-card { right: auto; left: calc(14px + env(safe-area-inset-left)); }
+body[data-swipe]:not([data-swipe="end"]) .swipe-card { display: flex; }
+.swipe-card svg { position: relative; width: 12px; height: 24px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.5; }
+body[data-swipe-to="previous"] .swipe-card svg { scale: -1 1; }
+.swipe-card b { font: 700 21px/27px "Rajdhani", sans-serif; letter-spacing: 0.06em; white-space: nowrap; }
+/* Under the name, which stays where it is without it. */
+.swipe-card small { position: absolute; top: calc(50% + 14px); font: 400 14px/1.1 "Share Tech Mono", monospace; letter-spacing: 0.12em; color: var(--dos-color-good); }
+/* Not far enough yet: only a dim arrow at the card's near edge. */
+body:not([data-swipe="open"]) .swipe-card :is(b, small) { display: none; }
+body:not([data-swipe="open"]) .swipe-card svg { left: -32px; color: var(--dos-label); }
+body[data-swipe-to="previous"]:not([data-swipe="open"]) .swipe-card svg { left: 32px; }
+body[data-swipe="open"] .swipe-card { padding-bottom: 67px; }
+body[data-swipe="open"] .swipe-card::before { background: var(--dos-color-holo); }
+body[data-swipe="open"] .swipe-card::after { background: linear-gradient(var(--dos-tint-holo-10) 0 100%), var(--dos-color-void); }
+body[data-swipe="open"] .swipe-card .bracket { background: var(--dos-color-holo); }
+
+/* The first and last page: a line at the edge, no card. */
+body[data-swipe="end"] #app::after {
+  content: "";
+  position: fixed;
+  top: calc(64px + env(safe-area-inset-top));
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  left: calc(14px + env(safe-area-inset-left));
+  width: 3px;
+  background: var(--dos-color-holo-dim);
+}
+body[data-swipe="end"][data-swipe-to="next"] #app::after { left: auto; right: calc(14px + env(safe-area-inset-right)); }
+
+/* Where you are in the order, in place of the line under the page's name. */
+.swipe-ticks { position: absolute; left: 50%; top: 44px; translate: -50% 0; display: none; gap: 2px; pointer-events: none; }
+body[data-swipe] .swipe-ticks { display: flex; }
+.swipe-ticks i { width: 12px; height: 3px; background: var(--dos-color-holo-dim); }
+.swipe-ticks i.on { background: var(--dos-color-text); }
+body[data-swipe] .page-title { border-bottom-color: transparent; }
+
+/* ---- Phones (Figma 01 Pages, sections 182:16746 and 182:16747; src/phone.ts) ---- */
+
+.phone-bar, #phone-sub { display: none; }
+.p-group .rail-row .tbtn span { pointer-events: none; }
+
+@media (max-width: 700px) {
+  /* Header: page and ship on the left, link and clock on the right. */
+  .app-head { height: 60px; padding: 0 16px; gap: 10px; }
+  .app-head .emblem, .maker-code, .mode, .ship-name, #ship-sub, .app-head .chip { display: none; }
+  .page-title {
+    left: 16px; top: 5px; height: auto; translate: none; padding: 0; border: 0;
+    font: 700 22px/28px "Rajdhani", sans-serif; letter-spacing: 0.04em;
+  }
+  .page-title::before { content: ""; position: absolute; left: 0; bottom: 0; width: 72px; height: 2px; background: var(--dos-color-accent); }
+  .page-title::after { inset: -6px -60px -28px -16px; }
+  #phone-sub {
+    display: block; position: absolute; left: 16px; right: 88px; top: 37px; margin: 0; overflow: hidden;
+    font: 400 14px/18px "Share Tech Mono", monospace; letter-spacing: -0.02em; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .head-right { gap: 8px; }
+  .link-chip { font-size: 0; gap: 0; }
+  .link-chip i { width: 12px; height: 12px; }
+  body[data-link="lost"] .link-chip i { border-radius: 0; }
+  body[data-link="connecting"] .link-chip i { border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  .clock { font-size: 18px; }
+
+  /* Swiping: a narrower card between the header and the bar (Figma 201:21877). */
+  #app { --swipe-room: 100px; }
+  .swipe-card { width: 104px; top: calc(63px + env(safe-area-inset-top)); bottom: calc(76px + env(safe-area-inset-bottom)); right: 4px; padding-inline: 0; }
+  body[data-swipe-to="previous"] .swipe-card { left: 4px; }
+  .swipe-card .bracket { display: none; }
+  .swipe-card { gap: 13px; }
+  body[data-swipe="open"] .swipe-card { padding-bottom: 59px; }
+  .swipe-card b { font-size: 18px; line-height: 23px; letter-spacing: 0.04em; }
+  .swipe-card small { top: calc(50% + 12px); }
+  body[data-swipe] .pin-toast { visibility: hidden; } /* it would cover the card */
+  body:not([data-swipe="open"]) .swipe-card svg { left: -20px; }
+  body[data-swipe-to="previous"]:not([data-swipe="open"]) .swipe-card svg { left: 20px; }
+  body[data-swipe="end"] #app::after { top: calc(67px + env(safe-area-inset-top)); bottom: calc(80px + env(safe-area-inset-bottom)); left: 6px; }
+  body[data-swipe="end"][data-swipe-to="next"] #app::after { right: 6px; }
+  .swipe-ticks { left: 16px; top: 33px; translate: none; }
+  .swipe-ticks i { width: 10px; height: 2px; }
+  body[data-swipe] .page-title::before { display: none; }
+
+  /* Summary, or the banner in its place. */
+  .strip { display: block; height: auto; margin: 0; padding: 10px 16px 0; border: 0; background: none; }
+  .strip .lamps { display: none; }
+  .strip .summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 8px; padding: 0 16px; }
+  .strip .summary .p-cell { height: 50px; }
+  body[data-page="downed"] .strip { padding: 0; }
+  .strip:has(.alert:not([hidden])) { min-height: 110px; }
+  .alert { inset: 10px 16px 2px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; padding: 8px 14px; }
+  .alert::after { inset: 0; }
+  .alert span { flex: none; max-width: 100%; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; line-height: 1.15; }
+
+  /* One column that scrolls under the header and above the bar. */
+  .panels, .panels[data-page] { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; padding: 6px 12px 12px; grid-template-areas: none !important; scrollbar-width: none; }
+  .panels::-webkit-scrollbar { display: none; }
+  .panels > section { flex: none; }
+  .ph { padding: 18px 20px 16px; }
+  .ph[data-alert="warning"]::before, .ph[data-alert="warning"] > .bracket { background: var(--dos-color-warning); }
+  .ph[data-alert="danger"]::before, .ph[data-alert="danger"] > .bracket { background: var(--dos-color-danger); }
+  .ph[data-nodata="true"] > .nodata-tag { font-size: 14px; }
+
+  .p-head { display: flex; align-items: center; justify-content: space-between; min-height: 20px; margin-bottom: 14px; }
+  .p-head h2 { margin: 0; font: 600 16px/20px "Rajdhani", sans-serif; letter-spacing: 0.12em; color: var(--dos-color-text); }
+  .p-head b { font-weight: inherit; color: var(--dos-color-accent); }
+  .p-count { margin: -6px 0; font: 400 28px/1.1 "Share Tech Mono", monospace; color: var(--dos-color-text); white-space: nowrap; }
+
+  .p-cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 8px; }
+  .p-pair { display: grid; grid-template-columns: 1fr 1.2fr; gap: 8px; margin-top: 12px; }
+  .p-cell { position: relative; min-width: 0; }
+  .p-cell .k { display: block; }
+  #app :is(.p-cell, .p-bar, .p-route) .k { font: 600 14px/17px "Rajdhani", sans-serif; letter-spacing: 0.1em; color: var(--dos-label); }
+  .p-cell .v { font: 400 18px/21px "Share Tech Mono", monospace; color: var(--dos-color-text); overflow-wrap: anywhere; text-transform: none; }
+  .p-cell .sev { display: inline-block; width: 12px; height: 12px; margin-left: 6px; }
+  .p-cell.big .v { font-size: 44px; line-height: 48px; white-space: nowrap; }
+  .p-cell.mid .v { font-size: 28px; line-height: 34px; white-space: nowrap; }
+  .p-hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+  .p-hero .mid { min-width: 106px; }
+  /* Long values, such as "-12.4 m/s", keep room for the one beside them. */
+  .p-hero.long .big .v { font-size: 36px; }
+  .p-hero.longer .big .v { font-size: 30px; }
+  .p-hero .mid .v { display: block; margin-top: 5px; }
+  :is(.p-cell, .p-bar, .p-row, .p-name)[data-l="good"] { --v: var(--dos-color-good); }
+  :is(.p-cell, .p-bar, .p-row, .p-name)[data-l="warning"] { --v: var(--dos-color-warning); }
+  :is(.p-cell, .p-bar, .p-row, .p-name)[data-l="danger"] { --v: var(--dos-color-danger); }
+  :is(.p-cell, .p-bar, .p-row)[data-l="nodata"] { --v: var(--dos-label); }
+  :is(.p-cell, .p-bar) .v { color: var(--v, var(--dos-color-text)); }
+
+  .p-bar { display: flex; align-items: center; gap: 10px; height: 30px; }
+  #app .p-bar .k { flex: none; width: 70px; color: var(--v, var(--dos-label)); }
+  .p-segs { flex: 1; display: flex; gap: 3px; height: 12px; }
+  .p-segs i { flex: 1; background: var(--dos-color-off); }
+  .p-segs i.lit { background: var(--v, var(--dos-color-holo)); }
+  .p-bar .v { flex: none; min-width: 60px; text-align: right; font: 400 16px/1.1 "Share Tech Mono", monospace; white-space: nowrap; }
+  .p-bar + .p-cells { margin-top: 10px; }
+
+  .p-row { display: flex; align-items: center; gap: 10px; min-height: 36px; border-bottom: 1px solid var(--dos-color-grid); }
+  .p-row:last-of-type { border-bottom: 0; }
+  .p-row .sev { width: 13px; height: 13px; }
+  .p-row .sev[data-l="nodata"] { height: 2px; }
+  #app .p-row .k { flex: none; font: 600 16px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.1em; color: var(--dos-color-text); }
+  .p-row .v { flex: 1; min-width: 0; text-align: right; font: 400 16px/1.1 "Share Tech Mono", monospace; color: var(--dos-color-text); text-transform: uppercase; }
+  .p-row:is([data-l="warning"], [data-l="danger"], [data-l="nodata"]) .v { color: var(--v); }
+
+  .p-name { margin: 0 0 8px; font: 700 28px/32px "Rajdhani", sans-serif; letter-spacing: 0.02em; color: var(--v, var(--dos-color-text)); text-transform: uppercase; }
+  .p-name + .p-cells { margin-bottom: 8px; }
+  .p-lost { font: 700 28px/32px "Rajdhani", sans-serif; color: var(--dos-color-danger); }
+  .p-when { margin: 4px 0 10px; font: 400 16px/1.2 "Share Tech Mono", monospace; color: var(--dos-color-text); }
+  .p-text { margin: 0; font: 500 16px/20px "Rajdhani", sans-serif; color: var(--dos-label); }
+  .p-none { margin: 0; font: 500 16px/1.2 "Rajdhani", sans-serif; color: var(--dos-label); }
+
+  .p-verdict { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; padding: 10px 14px; border: 1px solid var(--dos-color-holo-dim); }
+  .p-verdict .sev { width: 18px; height: 18px; }
+  .p-verdict div { display: flex; flex-direction: column; gap: 3px; }
+  .p-verdict b { font: 700 20px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.02em; color: var(--dos-color-text); }
+  .p-verdict div > span { font: 400 14px/1.2 "Share Tech Mono", monospace; color: var(--dos-label); }
+  .p-verdict[data-l="warning"] { border-color: var(--dos-color-warning); background: var(--dos-tint-warning-12); }
+  .p-verdict[data-l="warning"] b { color: var(--dos-color-warning); }
+  .p-verdict[data-l="good"] { border-color: var(--dos-color-good); }
+  .p-verdict[data-l="good"] b { color: var(--dos-color-good); }
+
+  .p-route { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .p-route b { display: block; font: 700 20px/24px "Rajdhani", sans-serif; color: var(--dos-color-text); }
+  .p-route .to { text-align: right; }
+  .p-line { grid-column: 1 / -1; position: relative; height: 2px; margin: 13px 5px 9px; background: linear-gradient(to right, var(--dos-color-holo) calc(var(--p) * 1%), var(--dos-color-holo-dim) 0); }
+  .p-line i { position: absolute; left: calc(var(--p) * 1%); top: 50%; width: 11px; height: 11px; border-radius: 50%; translate: -50% -50%; background: var(--dos-color-text); }
+
+  .p-tabs { display: flex; margin-bottom: 8px; }
+  .p-tabs span { flex: 1; display: grid; place-items: center; height: 48px; border: 1px solid var(--dos-color-grid); font: 600 16px/1 "Rajdhani", sans-serif; letter-spacing: 0.1em; color: var(--dos-label); }
+  .p-tabs span[data-on="true"] { border-color: var(--dos-color-holo); background: #dde6f040; color: var(--dos-color-text); }
+  .p-tabs [data-local] { position: relative; cursor: pointer; touch-action: manipulation; }
+  .p-tabs [data-local]::after { content: ""; position: absolute; inset: -8px 0; }
+  .p-checks { list-style: none; margin: 0; padding: 0; }
+  .p-check { display: flex; align-items: center; gap: 12px; min-height: 40px; border-bottom: 1px solid var(--dos-color-grid); font: 500 17px/1.1 "Rajdhani", sans-serif; color: var(--dos-color-text); }
+  .p-check:last-child { border-bottom: 0; }
+  .p-check[data-check] { cursor: pointer; touch-action: pan-y; }
+  .p-check .t { flex: 1; }
+  .p-check i { flex: none; width: 12px; height: 12px; }
+  .p-check .val { font: 400 14px/1.1 "Share Tech Mono", monospace; color: var(--dos-label); }
+  .p-check[data-state="check"] .val { color: var(--dos-color-holo); }
+  .p-check[data-state="check"] i, .p-check[data-state="ticked"] i { border: 1.5px solid var(--dos-color-holo); }
+  .p-check[data-state="ticked"] i { background: var(--dos-color-holo); }
+  .p-check[data-state="done"] i { border-radius: 50%; background: var(--dos-color-good); }
+  .p-check[data-state="done"] .val { color: var(--dos-color-good); }
+  .p-check[data-state="open"], .p-check[data-state="open"] .val { color: var(--dos-color-warning); }
+  .p-check[data-state="open"] i { background: var(--dos-color-warning); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  .p-check[data-state="no_data"] i { height: 2px; background: var(--dos-color-holo-dim); }
+
+  .p-log { list-style: none; margin: 0; padding: 0; }
+  .p-log li { display: grid; grid-template-columns: 46px 12px 1fr; gap: 0 10px; min-height: 48px; padding: 4px 0; }
+  .p-log .tm { font: 400 14px/20px "Share Tech Mono", monospace; color: var(--dos-label); }
+  .p-log i { width: 8px; height: 8px; margin: 6px 0 0 2px; border-radius: 50%; background: var(--dos-color-text); }
+  .p-log li[data-l="good"] i { background: var(--dos-color-good); }
+  .p-log li[data-l="danger"] i { background: var(--dos-color-danger); }
+  .p-log .t { display: block; font: 500 17px/20px "Rajdhani", sans-serif; color: var(--dos-color-text); }
+  .p-log .d { display: block; font: 400 14px/18px "Share Tech Mono", monospace; color: var(--dos-label); }
+
+  /* Buttons: two across, an odd last one takes the row. */
+  .p-group { padding: 10px 4px 6px; }
+  .p-group .p-head { margin: 0 8px 8px; }
+  .p-group .rail-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .p-group .tbtn { min-height: 64px; padding: 4px 8px; background: var(--dos-color-glass); font: 700 18px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.1em; text-align: center; }
+  .p-group .tbtn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .p-group .tbtn::before { left: calc(50% - 22px); right: auto; width: 44px; height: 4px; }
+  .p-group .tbtn small { font: 400 14px/1.1 "Share Tech Mono", monospace; letter-spacing: 0.04em; }
+  .p-group .tbtn small:empty { display: none; }
+
+  .ph .flamps { gap: 8px; margin: 0; }
+  .ph .flamp { height: 64px; gap: 3px; }
+  .ph .flamp .top { font-size: 18px; }
+  .ph .flamp .sub { font-size: 14px; }
+  .ph .ring { margin: 20px auto 30px; }
+  .ph .ring:has(.face) { margin-top: 40px; }
+  .ph .face { font-size: 14px; }
+  .ph .face.top { top: -26px; }
+  .ph .face.bottom { bottom: -26px; }
+  .ph .face:is(.left, .right) { width: min-content; white-space: normal; text-align: center; }
+  .ph .ring-mid .v { font-size: 34px; }
+  #app .ph .ring-mid .k { font-size: 14px; }
+  .ph .ping { width: 150px; height: 150px; margin: 4px auto 14px; }
+  .ph .ping-mid { gap: 6px; }
+  .ph .ping-mid .sub { max-width: 116px; font-size: 14px; line-height: 1.15; text-align: center; letter-spacing: 0; }
+
+  /* The bar. */
+  .phone-bar { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); height: 72px; border-top: 1px solid var(--dos-color-grid); background: var(--dos-color-void); }
+  .phone-bar button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 0; border: 0; background: none; color: var(--dos-label); font: 600 14px/1 "Rajdhani", sans-serif; letter-spacing: 0.1em; cursor: pointer; touch-action: manipulation; }
+  .phone-bar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+  .phone-bar button[data-on="true"], .phone-bar button:active { color: var(--dos-color-text); }
+  #bar-atc[aria-disabled="true"] { opacity: 0.4; }
+  #bar-atc:is([data-press="sending"], [data-press="waiting"]) { color: var(--dos-color-holo); }
+  #bar-atc:is([data-press="refused"], [data-press="noeffect"]) { color: var(--dos-color-danger); }
+  body[data-frozen="true"] #bar-atc { opacity: 0.4; pointer-events: none; }
+
+  /* Page picker and Settings lie between the header and the bar. */
+  .overlay, .overlay.settings-page {
+    inset: calc(60px + env(safe-area-inset-top)) 0 calc(72px + env(safe-area-inset-bottom)); display: block; overflow-y: auto; padding: 14px 16px;
+    background: var(--dos-color-void); backdrop-filter: none; scrollbar-width: none;
+  }
+  .sheet { display: block; width: 100%; height: auto; padding: 0; }
+  .sheet::before, .sheet::after, .sheet > :is(.bracket, .ptitle) { display: none; }
+  .tiles, .set-secs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; }
+  .tile, .set-sec, .sheet-actions .hud-button {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: auto; height: 64px; min-height: 64px; margin: 0; padding: 0;
+    border: 1px solid var(--line); --line: var(--dos-color-holo-dim); color: var(--dos-color-text);
+    font: 700 18px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.1em; text-align: center;
+    background: linear-gradient(135deg, var(--line) 7.5px, transparent 0), linear-gradient(-45deg, var(--line) 7.5px, transparent 0), var(--dos-color-glass);
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    background-origin: border-box;
+  }
+  .tile .t-label { font: inherit; letter-spacing: inherit; }
+  .tile .t-note { min-height: 0; font: 400 14px/1.1 "Share Tech Mono", monospace; letter-spacing: 0.04em; }
+  .tile[data-state="auto"], .tile[data-state="pinned"] { border-color: var(--line); }
+  .tile[data-state="auto"] .t-note { color: var(--dos-label); }
+  .tile[data-state="pinned"] .t-note { color: var(--dos-color-good); }
+  .tile::before, .set-sec::before { content: ""; position: absolute; top: -1px; left: calc(50% - 22px); width: 44px; height: 4px; background: var(--dos-color-holo-dim); }
+  .tile[data-state="pinned"]::before, .set-sec[data-on="true"]::before { background: var(--dos-color-good); }
+  .set-sec[data-on="true"] { border: 1px solid var(--line); }
+  .set-sec[data-on="true"]::after { content: "OPEN"; font: 400 14px/1.1 "Share Tech Mono", monospace; letter-spacing: 0.04em; color: var(--dos-color-good); }
+  .sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 20px 0 0; }
+  .sheet-actions .hud-button::before { display: none; }
+  .settings-page .panel.set-nav { padding: 0; margin-bottom: 14px; overflow: visible; }
+  .set-nav::before, .set-nav::after, .set-nav > .bracket, .set-saved, .set-nav .fbtn { display: none; }
+  .settings-page .panel.set-body { margin: 0 -4px; padding: 20px 20px 16px; }
+  .set-title { margin-bottom: 12px; font: 600 16px/20px "Rajdhani", sans-serif; letter-spacing: 0.12em; }
+  .set-text { margin-bottom: 10px; }
+  .set-row { flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; min-height: 72px; padding: 10px 0; }
+  .set-k { flex: 1 1 180px; }
+  .set-v { flex-wrap: wrap; max-width: 100%; }
+  .set-row:has(.set-segs, .set-range) .set-v { flex: 1 0 100%; }
+  .set-segs { flex: 1; }
+  .set-seg { flex: 1; justify-content: center; height: 64px; padding: 0 4px; font-size: 16px; letter-spacing: 0.04em; text-align: center; }
+  .set-seg[data-on="true"] { border-color: var(--dos-color-holo); }
+  .set-range { flex: 1; width: auto; min-width: 0; height: 44px; }
+  .set-toggle { min-width: 98px; }
+  .set-foot { margin-top: 12px; font-size: 14px; line-height: 1.3; }
+  .set-note, .set-field { font-size: 16px; }
+  .pin-toast { bottom: calc(84px + env(safe-area-inset-bottom)); width: calc(100% - 32px); flex-wrap: wrap; gap: 6px 12px; }
+  .t-main { flex: 1; font-size: 16px; }
+  .t-sub { order: 3; flex: 1 0 100%; font-size: 14px; }
+
+  /* Boot. */
+  .boot-logo { margin-top: clamp(24px, 13vh, 118px); }
+  .boot-emblem { width: 92px; height: 100px; }
+  .boot-sub, .boot-sub small { font-size: 14px; }
+  .boot-panel { width: calc(100% - 24px); margin-top: 22px; }
+  .boot-link { width: calc(100% - 24px); margin-top: 4px; padding: 12px 20px; flex: none; }
+  .boot-steps li { height: 36px; }
+  .boot-steps .n, .boot-bar, .boot-hint, .boot-foot { display: none; }
+  .boot-steps .v { font-size: 14px; }
+
+  /* Setup screens keep their own layout; only the smallest text grows. */
+  .setup-foot, .code-msg, .code-timer, .head-status, .keypad .key-word { font-size: 14px; }
+}

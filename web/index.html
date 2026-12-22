@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en" data-theme="steel">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#08090b" />
+    <!-- Install as an app: name, icons, fullscreen (see public/manifest.webmanifest). -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png" />
+    <title>DoreenOS</title>
+  </head>
+  <!-- data-screen: "app" (live view), or a setup screen: "code", "problem", "paired". -->
+  <body data-link="connecting" data-screen="app">
+    <!-- Background lines and the line of the page change (see src/motion.ts). -->
+    <canvas id="lines" aria-hidden="true"></canvas>
+    <div id="wipe" aria-hidden="true"></div>
+    <div id="app">
+      <header class="app-head">
+        <svg class="emblem" viewBox="8 8 104 104" aria-hidden="true">
+          <polyline points="65.46,21.15 96.37,39.00 96.37,74.70" /><polyline points="23.63,74.70 23.63,39.00 54.54,21.15" />
+          <polyline class="v" points="90.92,84.15 60.00,102.00 29.08,84.15" />
+          <polygon points="60.00,47.00 71.26,53.50 71.26,66.50 60.00,73.00 48.74,66.50 48.74,53.50" />
+        </svg>
+        <span class="maker-code" id="maker-code">—</span>
+        <div class="ship">
+          <div class="ship-name" id="ship-name">NO SHIP</div>
+          <div class="ship-sub" id="ship-sub"></div>
+          <div class="ship-sub" id="phone-sub"></div>
+        </div>
+        <h1 class="page-title" id="page" role="button" tabindex="0" title="Show a page">—</h1>
+        <!-- While swiping: where you are in the page order (src/swipe.ts). -->
+        <div class="swipe-ticks" id="swipe-ticks" aria-hidden="true"></div>
+        <div class="head-right">
+          <div class="mode" id="mode" hidden>
+            <div><span class="k">MODE</span><span id="mode-name">—</span></div>
+            <span class="spool" aria-hidden="true"></span>
+          </div>
+          <button class="chip atc" id="atc" type="button" hidden title="Request landing">ATC</button>
+          <span class="link-chip" id="link"><i></i>LINK</span>
+          <button class="chip" id="pin" type="button">AUTO</button>
+          <button class="chip cog" id="cog" type="button" aria-label="Settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" /><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M5.5 18.5l2.1-2.1M16.4 7.6l2.1-2.1" /><circle cx="12" cy="12" r="6.4" /></svg>
+          </button>
+          <time class="clock" id="clock">--:--</time>
+        </div>
+      </header>
+      <div class="strip">
+        <div class="summary" id="summary"></div>
+        <div class="lamps" id="lamps"></div>
+        <!-- Warnings, and the lost link: covers the strip (see src/alerts.ts). -->
+        <button class="alert" id="alert" type="button" hidden></button>
+      </div>
+      <main class="panels" id="panels"></main>
+      <!-- The page a swipe leads to (src/swipe.ts). -->
+      <div class="panel swipe-card" id="swipe-card" aria-hidden="true">
+        <i class="bracket tl"></i><i class="bracket br"></i>
+        <svg viewBox="0 0 12 24"><path d="M12 0L0 12L12 24" /></svg>
+        <b id="swipe-name"></b>
+        <small id="swipe-auto" hidden>AUTO</small>
+      </div>
+      <!-- Phones only (Figma HUD/Phone tab bar 181:621): takes the place of the header's buttons. -->
+      <nav class="phone-bar" id="phone-bar" aria-label="Pages and settings">
+        <button type="button" id="bar-pages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l6.5 17L12 16.2 5.5 20z" /></svg><span>PAGES</span></button>
+        <button type="button" id="bar-auto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3.5h7M9.5 3.5v6L6.5 13.5h11l-3-4v-6M12 13.5V21" /></svg><span>AUTO</span></button>
+        <button type="button" id="bar-atc" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v10M8 21h8M8.5 14.5a5 5 0 0 1 0-7M15.5 14.5a5 5 0 0 0 0-7M5.6 17.4a9 9 0 0 1 0-12.8M18.4 17.4a9 9 0 0 0 0-12.8" /></svg><span>ATC</span></button>
+        <button type="button" id="bar-settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" /><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M5.5 18.5l2.1-2.1M16.4 7.6l2.1-2.1" /><circle cx="12" cy="12" r="6.4" /></svg><span>SETTINGS</span></button>
+      </nav>
+      <!-- Boot sequence (Figma 1:94): shown at start, see src/status.ts. -->
+      <div id="boot" hidden></div>
+
+      <!-- Page picker: opens from the page name or the AUTO/PINNED chip (see src/picker.ts). -->
+      <div class="overlay" id="picker" hidden>
+        <div class="panel sheet" role="dialog" aria-modal="true" aria-labelledby="picker-title">
+          <i class="bracket tl"></i><i class="bracket br"></i>
+          <h2 class="ptitle" id="picker-title"><b>//</b> SHOW PAGE</h2>
+          <div class="tiles" id="tiles"></div>
+          <div class="sheet-actions">
+            <button class="hud-button" id="follow-auto" type="button">FOLLOW AUTO</button>
+            <button class="hud-button" id="picker-close" type="button">CLOSE</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings (Figma 1:128): sections on the left, the chosen one on the right (src/picker.ts).
+           Built by src/settings.ts. -->
+      <div class="overlay settings-page" id="settings" hidden>
+        <nav class="panel fig set-nav" aria-label="Settings sections">
+          <i class="bracket tl"></i><i class="bracket br"></i>
+          <div class="set-secs" id="set-secs"></div>
+          <div class="set-saved"><i class="sev" data-l="good"></i><span id="set-saved-t">CHANGES SAVE ON THEIR OWN</span></div>
+          <div class="tbtn fbtn" id="settings-close" data-on="false" data-pressable="true" role="button">CLOSE</div>
+        </nav>
+        <section class="panel fig set-body" role="dialog" aria-modal="true" aria-labelledby="set-title">
+          <i class="bracket tl"></i><i class="bracket br"></i>
+          <div id="set-body"></div>
+          <footer class="set-foot">GAME DATA STAYS ON YOUR LOCAL NETWORK&nbsp;&nbsp;·&nbsp;&nbsp;SETTINGS ARE NOT GAME ACTIONS</footer>
+        </section>
+      </div>
+
+      <!-- Logbook (Figma 201:21873): every saved session, over the page (src/logbook.ts). -->
+      <div class="overlay settings-page logbook" id="logbook" hidden>
+        <nav class="panel fig set-nav" aria-label="Logbook sections">
+          <i class="bracket tl"></i><i class="bracket br"></i>
+          <div class="set-secs" id="lb-secs"></div>
+          <div class="tbtn fbtn" id="logbook-close" data-on="false" data-pressable="true" role="button">CLOSE</div>
+        </nav>
+        <div class="lb-body" id="lb-body"></div>
+      </div>
+
+      <!-- While a page is pinned and the PC would show another one. -->
+      <div class="pin-toast" id="pin-toast" hidden>
+        <span class="t-main">AUTO WOULD SHOW <b id="toast-auto"></b></span>
+        <span class="t-sub" id="toast-sub"></span>
+        <button class="t-btn" id="toast-switch" type="button">SWITCH</button>
+        <button class="t-btn t-x" id="toast-close" type="button" aria-label="Dismiss">×</button>
+      </div>
+
+      <!-- Warnings that go beyond the banner (Figma 201:21874, src/takeover.ts). -->
+      <div class="missile-frame" id="missile-frame" aria-hidden="true" hidden></div>
+      <div class="overlay takeover" id="takeover" role="alertdialog" aria-labelledby="tk-full" hidden>
+        <div class="tk-card" id="tk-card">
+          <div class="tk-full" id="tk-full"></div>
+          <div class="tk-foot">TAP TO CLOSE<i></i></div>
+          <div class="tk-small" id="tk-small" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="setup">
+      <header class="setup-head">
+        <svg class="emblem" viewBox="8 8 104 104" aria-hidden="true">
+          <polyline points="65.46,21.15 96.37,39.00 96.37,74.70" /><polyline points="23.63,74.70 23.63,39.00 54.54,21.15" />
+          <polyline class="v" points="90.92,84.15 60.00,102.00 29.08,84.15" />
+          <polygon points="60.00,47.00 71.26,53.50 71.26,66.50 60.00,73.00 48.74,66.50 48.74,53.50" />
+        </svg>
+        <span class="wordmark">DOREENOS</span>
+        <span class="head-status" id="setup-status">PAIR THIS DEVICE</span>
+      </header>
+
+      <!-- Enter the code -->
+      <section class="setup-screen" id="screen-code" aria-labelledby="code-title">
+        <h1 class="setup-title" id="code-title">Enter the code</h1>
+        <p class="setup-text">It's in the pairing window on <span class="pc-name">your PC</span>.</p>
+        <div class="code-boxes" id="code-boxes" role="img" aria-label="Code, 0 of 6 digits">
+          <span class="digit"></span><span class="digit"></span><span class="digit"></span>
+          <span class="code-gap"></span>
+          <span class="digit"></span><span class="digit"></span><span class="digit"></span>
+        </div>
+        <p class="code-msg" id="code-msg" role="status"></p>
+        <p class="code-timer" id="code-timer"></p>
+        <div class="keypad" id="keypad">
+          <button type="button" data-key="1">1</button>
+          <button type="button" data-key="2">2</button>
+          <button type="button" data-key="3">3</button>
+          <button type="button" data-key="4">4</button>
+          <button type="button" data-key="5">5</button>
+          <button type="button" data-key="6">6</button>
+          <button type="button" data-key="7">7</button>
+          <button type="button" data-key="8">8</button>
+          <button type="button" data-key="9">9</button>
+          <button type="button" data-key="clear" class="key-word">Clear</button>
+          <button type="button" data-key="0">0</button>
+          <button type="button" data-key="del" class="key-word" aria-label="Delete last digit">Del</button>
+        </div>
+        <button type="button" class="hud-button" id="pair-button" disabled>
+          <span>Pair</span>
+        </button>
+        <p class="setup-foot">Scanned the QR? Type the code shown under it.</p>
+      </section>
+
+      <!-- Something stopped pairing: expired, locked, no code, PC unreachable -->
+      <section class="setup-screen" id="screen-problem" aria-labelledby="problem-title">
+        <div class="problem-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><path d="M24 7L43 40H5z" /><path d="M24 19v10M24 33v2" /></svg>
+        </div>
+        <h1 class="setup-title problem-title" id="problem-title"></h1>
+        <p class="setup-text problem-text" id="problem-text"></p>
+        <p class="not-paired"><span aria-hidden="true">▲</span> Not paired</p>
+        <button type="button" class="hud-button" id="retry-button">
+          <span>Try again</span>
+        </button>
+      </section>
+
+      <!-- Paired -->
+      <section class="setup-screen" id="screen-paired" aria-labelledby="paired-title">
+        <svg class="paired-badge" viewBox="0 0 106 114" aria-hidden="true">
+          <polygon points="53,2 104,30 104,84 53,112 2,84 2,30" />
+          <path d="M31 58l15 15 30-32" />
+        </svg>
+        <h1 class="setup-title paired-title" id="paired-title">Paired<span class="wide-only"> with <span class="pc-name">this PC</span></span></h1>
+        <p class="setup-text" id="paired-text"></p>
+        <div class="hud-panel tip" id="install-tip">
+          <p class="tip-title">// Tip · Fullscreen</p>
+          <p class="tip-text">Add DoreenOS to your Home screen: open the browser menu and tap "Add to Home screen".
+            It then opens fullscreen, like an app.</p>
+        </div>
+        <button type="button" class="hud-button" id="open-button">
+          <span>Open DoreenOS</span>
+        </button>
+        <p class="setup-foot">Unpair any time: tray icon › Paired devices on the PC.</p>
+      </section>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

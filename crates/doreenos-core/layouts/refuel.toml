@@ -1,0 +1,84 @@
+# Refuel page (Figma 1:124): your fuel and how fast it fills, station keeping, the refuel check
+# and the ship. Fill rates are worked out on the tablet from the last 30 s of fuel change.
+# REFUEL, NOZZLE and PUMP wait for their game action names.
+
+[[panel]]
+id = "summary"
+kind = "readouts"
+items = [
+  { field = "h2_fuel", label = "H2" },
+  { field = "qt_fuel", label = "Q FUEL" },
+  { field = "hull" },
+  { field = "speed" },
+  { field = "ann_pwr", label = "PWR" },
+]
+
+[[panel]]
+id = "fuel"
+kind = "readouts"
+title = "Fuel"
+items = [
+  { field = "h2_fuel", label = "H2", bar = true },
+  { field = "qt_fuel", label = "QT", bar = true },
+]
+
+[[panel]]
+id = "station"
+kind = "readouts"
+title = "Station keeping"
+items = [
+  { field = "speed", label = "SPEED" },
+  { field = "vsi", label = "VSI" },
+]
+
+[[panel]]
+id = "station_chips"
+kind = "toggles"
+items = [
+  { field = "ifcs_coupled", button = "COUPLED" },
+  { field = "ifcs_gravity_comp", button = "GRAVCOMP" },
+]
+
+[[panel]]
+id = "procedure"
+kind = "procedure"
+title = "Refuel"
+code = "PROC 11"
+rows = [
+  { text = "Station keeping steady", when = { field = "speed", below = 1 }, value = "speed" },
+  { text = "Fuel arm connected", check = true },
+  { text = "Amount agreed", check = true },
+  { text = "Disconnect and clear", check = true },
+]
+
+[[panel]]
+id = "ship"
+kind = "readouts"
+title = "Ship"
+items = [
+  { field = "hull", label = "HULL" },
+  { field = "ann_pwr", label = "POWER" },
+  { field = "lights", label = "LIGHTS" },
+]
+
+[[panel]]
+id = "location"
+kind = "readouts"
+items = [
+  { field = "location" },
+  { field = "location_system" },
+  { field = "armistice_zone" },
+  { field = "jurisdiction" },
+  { field = "crime_stat" },
+]
+
+[[panel]]
+id = "buttons"
+kind = "toggles"
+items = [
+  { action = "v_set_refuel_mode", button = "REFUEL" },
+  { button = "NOZZLE" },
+  { button = "PUMP" },
+  { field = "lights", button = "LIGHTS" },
+  { field = "doors_open", button = "DOORS" },
+]

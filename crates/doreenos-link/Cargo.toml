@@ -1,0 +1,45 @@
+[package]
+name = "doreenos-link"
+version = "0.3.0"
+edition = "2024"
+authors = ["DeMaa"]
+license = "MIT"
+repository = "https://github.com/iDeMaa/SC-DoreenOS"
+
+[dependencies]
+axum = { version = "0.8", features = ["ws"] }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+doreenos-core = { path = "../doreenos-core" }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+tower-http = { version = "0.6", features = ["fs"] }
+rand = "0.10"
+sha2 = "0.11"
+subtle = "2"
+base64 = "0.23"
+axum-extra = { version = "0.12", features = ["cookie"] }
+serde = { workspace = true }
+toml = "1"
+if-addrs = "0.16"
+rcgen = { version = "0.14", features = ["x509-parser"] }
+time = "0.3"
+axum-server = { version = "0.9", features = ["tls-rustls"] }
+
+[features]
+# Lets other crates' tests build a Press without a WebSocket.
+testing = []
+
+[target.'cfg(windows)'.dependencies]
+keyring-core = "1"
+windows-native-keyring-store = { version = "1", default-features = false }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"
+tokio-tungstenite = "0.29"
+futures-util = "0.3"
+tempfile = "3"
+tokio-rustls = "0.26"
+rustls-webpki = { version = "0.103", default-features = false, features = ["ring", "std"] }
+rustls-pki-types = { version = "1", features = ["std"] }

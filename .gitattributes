@@ -1,0 +1,7 @@
+# Keep LF line ends in every checkout, Windows included: the page fixture test compares text.
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.icns binary
+*.woff binary
+*.woff2 binary

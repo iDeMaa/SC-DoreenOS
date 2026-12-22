@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Game link</title>
+  <link rel="stylesheet" href="ui.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <p class="label">DoreenOS · game link</p>
+  <h1>Game link</h1>
+  <section class="panel">
+    <div class="row status-row">
+      <span class="dot" id="dot"></span>
+      <span class="grow" id="status">Checking…</span>
+    </div>
+    <p class="label" id="saved"></p>
+    <label class="label" for="passphrase">Passphrase</label>
+    <input type="password" id="passphrase" autocomplete="off" spellcheck="false" maxlength="128">
+    <p class="label">Copy it in the game from Options › Comms, FOIP, VR &amp; Head Tracking, then paste it here.
+      It's kept in Windows Credential Manager, never in a file or a log.</p>
+    <div class="row">
+      <button id="test">Test</button>
+      <button id="save">Save</button>
+    </div>
+    <p id="result" class="label" hidden></p>
+  </section>
+</body>
+</html>

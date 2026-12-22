@@ -1,0 +1,42 @@
+[package]
+name = "doreenos"
+version = "0.3.0"
+edition = "2024"
+authors = ["DeMaa"]
+license = "MIT"
+repository = "https://github.com/iDeMaa/SC-DoreenOS"
+
+[dependencies]
+sc-telemetry-client = { workspace = true }
+sc-field-catalog = { workspace = true }
+sc-telemetry-mock = { workspace = true }
+sc-telemetry-proto = { workspace = true}
+tokio = { workspace = true }
+doreenos-core = { path = "crates/doreenos-core" }
+doreenos-session = { path = "crates/doreenos-session" }
+doreenos-link = { path = "crates/doreenos-link" }
+anyhow = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+
+[dev-dependencies]
+doreenos-link = { path = "crates/doreenos-link", features = ["testing"] }
+tempfile = "3"
+# io-util adds read/write helpers on sockets, for the startup test.
+tokio = { workspace = true, features = ["io-util"] }
+
+[workspace]
+members = ["crates/doreenos-core", "crates/doreenos-host", "crates/doreenos-link", "crates/doreenos-session"]
+
+[workspace.dependencies]
+sc-telemetry-proto = { git = "https://github.com/cig-oss/starcitizen-sdk", tag = "sc-5.0.4" }
+sc-telemetry-client = { git = "https://github.com/cig-oss/starcitizen-sdk", tag = "sc-5.0.4" }
+sc-field-catalog = { git = "https://github.com/cig-oss/starcitizen-sdk", tag = "sc-5.0.4" }
+sc-telemetry-mock = { git = "https://github.com/cig-oss/starcitizen-sdk", tag = "sc-5.0.4" }
+serde = { version = "1", features = ["derive"]}
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time", "sync", "net", "signal"] }
+thiserror = "2"
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }

@@ -1,0 +1,79 @@
+# Salvage page (Figma 1:120): ship safety, station keeping, a salvage session counter, location and
+# the salvage buttons. Wreck and scraper data are not in the telemetry, so the page watches the ship.
+# The session counter (time, aUEC earned, aUEC per hour) runs on the tablet from the wallet.
+# SALVAGE, SCRAPER, FRACTURE, DISINT. and TRACTOR wait for their game action names.
+
+[[panel]]
+id = "summary"
+kind = "readouts"
+items = [
+  { field = "h2_fuel", label = "H2" },
+  { field = "qt_fuel", label = "Q FUEL" },
+  { field = "hull" },
+  { field = "shields" },
+  { derived = "session_rate", label = "AUEC/H" },
+  { derived = "session_time", label = "TIME" },
+]
+
+[[panel]]
+id = "safety"
+kind = "readouts"
+title = "Ship safety"
+items = [
+  { field = "hull", bar = true },
+  { field = "shields", bar = true },
+  { field = "h2_fuel", label = "H2", bar = true },
+  { derived = "note_h2_fuel" },
+  { field = "qt_fuel", label = "Q FUEL", bar = true },
+  { derived = "note_qt_fuel" },
+]
+
+[[panel]]
+id = "station"
+kind = "readouts"
+title = "Station keeping"
+items = [
+  { field = "speed", label = "SPEED" },
+  { field = "vsi", label = "VSI" },
+]
+
+[[panel]]
+id = "station_chips"
+kind = "toggles"
+items = [
+  { field = "ifcs_coupled", button = "DECOUPLED", invert = true },
+  { field = "ifcs_gravity_comp", button = "GRAVCOMP" },
+]
+
+[[panel]]
+id = "session"
+kind = "readouts"
+title = "Session · Salvage"
+items = [
+  { field = "uec", label = "AUEC" },
+  { field = "location" },
+]
+
+[[panel]]
+id = "location"
+kind = "readouts"
+items = [
+  { field = "location" },
+  { field = "location_system" },
+  { field = "armistice_zone" },
+  { field = "jurisdiction" },
+  { field = "crime_stat" },
+]
+
+[[panel]]
+id = "buttons"
+kind = "toggles"
+items = [
+  { action = "v_set_salvage_mode", button = "SALVAGE" },
+  { button = "SCRAPER" },
+  { action = "v_salvage_focus_fracture", button = "FRACTURE" },
+  { action = "v_salvage_focus_disintegrate", button = "DISINT." },
+  { button = "TRACTOR" },
+  { field = "ifcs_coupled", button = "DECOUPLE", invert = true },
+  { field = "lights", button = "LIGHTS" },
+]

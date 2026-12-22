@@ -1,0 +1,86 @@
+# EVA page (Figma 1:104): suit oxygen first, environment, EVA check with your ship, location, recent.
+# Oxygen left at this rate, EVA time, rad dose, your ship are worked out by DoreenOS itself.
+
+[[panel]]
+id = "summary"
+kind = "readouts"
+items = [
+  { field = "oxygen" },
+  { field = "health", percent = true },
+  { field = "body_temp", label = "BODY" },
+  { field = "ext_temp", label = "EXT" },
+  { field = "ambient_radiation", label = "RAD" },
+  { derived = "eva_time", label = "EVA" },
+]
+
+[[panel]]
+id = "oxygen"
+kind = "readouts"
+title = "Oxygen"
+items = [
+  { field = "oxygen", label = "SUIT OXYGEN", size = "xl" },
+  { derived = "o2_left", label = "LEFT AT THIS RATE" },
+  { field = "oxygen", bar = true },
+  { derived = "note_oxygen" },
+  { field = "health", bar = true, percent = true },
+  { derived = "note_health" },
+  { field = "body_temp", label = "BODY", bar = true, bar_min = 30, bar_max = 42 },
+  { derived = "note_body_temp" },
+  { derived = "eva_time", label = "EVA TIME", size = "l" },
+  { field = "heart_rate", label = "HEART RATE", size = "l" },
+  { derived = "rad_dose", label = "RAD DOSE", size = "l" },
+]
+
+[[panel]]
+id = "air"
+kind = "readouts"
+title = "Environment"
+items = [
+  { field = "breathable" },
+  { field = "ext_temp", label = "EXT TEMP" },
+  { field = "pressure", label = "PRESSURE" },
+  { field = "breathable", label = "BREATHABLE" },
+  { field = "ambient_radiation", label = "RADIATION" },
+  { field = "gravity", label = "GRAVITY" },
+]
+
+[[panel]]
+id = "procedure"
+kind = "procedure"
+title = "EVA"
+code = "PROC 09"
+rows = [
+  { text = "Helmet sealed", check = true },
+  { text = "Buddy check", check = true },
+  { text = "O2 above safe return", when = { field = "oxygen", above = "safe_return" }, value = "oxygen" },
+  { text = "Ship in sight", check = true },
+  { text = "Exit point marked", check = true },
+]
+
+[[panel]]
+id = "your_ship"
+kind = "readouts"
+title = "Your ship"
+items = [
+  { derived = "last_ship_left", label = "LEFT" },
+  { derived = "last_ship", label = "SHIP" },
+  { derived = "last_ship_doors", label = "DOORS" },
+  { derived = "last_ship_locks", label = "LOCKS" },
+]
+
+[[panel]]
+id = "location"
+kind = "readouts"
+items = [
+  { field = "location" },
+  { field = "location_system" },
+  { field = "jurisdiction" },
+  { field = "armistice_zone" },
+  { field = "crime_stat", label = "CRIMESTAT" },
+]
+
+[[panel]]
+id = "recent"
+kind = "log"
+title = "Recent"
+limit = 4

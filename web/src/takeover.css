@@ -1,0 +1,98 @@
+/* The missile frame and the full-screen warnings (Figma 201:21874, phones 201:21877,
+   src/takeover.ts). */
+
+/* ---- The red frame: never takes a touch ---- */
+.missile-frame { position: fixed; inset: 0; z-index: 25; pointer-events: none; }
+.missile-frame[hidden] { display: none; }
+/* A ring with cut corners: --w thick, --cut long at the outer edge. */
+.missile-frame::before, .missile-frame::after, .tk-card::before {
+  --in: calc(var(--cut) + var(--w) * 0.414);
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--dos-color-danger);
+  clip-path: polygon(evenodd,
+    var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut), var(--cut) 0,
+    var(--in) var(--w), var(--w) var(--in), var(--w) calc(100% - var(--in)), var(--in) calc(100% - var(--w)),
+    calc(100% - var(--in)) calc(100% - var(--w)), calc(100% - var(--w)) calc(100% - var(--in)),
+    calc(100% - var(--w)) var(--in), calc(100% - var(--in)) var(--w), var(--in) var(--w));
+}
+.missile-frame::before { --cut: 22px; --w: 3px; }
+.missile-frame::after { --cut: 24px; --w: 14px; inset: 7px; opacity: 0.22; }
+.missile-frame[data-look="steady"]::after { display: none; }
+.missile-frame[data-look="pulse"]::before { --w: 7px; }
+/* Once a second: well under three flashes a second, the accepted safety limit. */
+.missile-frame[data-look="pulse"] { animation: tk-pulse 1s ease-in-out infinite; }
+@keyframes tk-pulse { 50% { opacity: 0.35; } }
+
+/* ---- The full screen ---- */
+#takeover { inset: 0; z-index: 30; display: block; padding: 0; overflow: hidden; background: var(--dos-color-void); backdrop-filter: none; cursor: pointer; user-select: none; touch-action: none; }
+#takeover[hidden] { display: none; }
+.tk-card {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  background: linear-gradient(color-mix(in srgb, var(--dos-color-danger) 22%, transparent) 0 100%), var(--dos-color-void);
+}
+.tk-card::before { --cut: 20px; --w: 2px; inset: 16px; }
+.tk-card b { display: flex; align-items: center; font: 700 40px/51px "Rajdhani", sans-serif; letter-spacing: 0.12em; color: var(--dos-color-danger); white-space: nowrap; }
+.tk-card b i { flex: none; width: 0.6em; height: 0.6em; margin: 0 0.5em 0 0.1em; background: currentColor; }
+.tk-value { display: flex; align-items: baseline; font: 400 230px/259px "Share Tech Mono", monospace; color: var(--dos-color-text); }
+.tk-value small { margin-left: 0.07em; font-size: 0.365em; line-height: 1; color: var(--dos-label); }
+.tk-note { font: 400 32px/36px "Share Tech Mono", monospace; color: var(--dos-color-text); white-space: pre; }
+.tk-more { display: flex; align-items: center; font: 400 24px/27px "Share Tech Mono", monospace; color: var(--dos-color-danger); white-space: pre; }
+.tk-more i { flex: none; width: 12px; height: 12px; margin-right: 14px; background: currentColor; }
+
+.tk-full { display: flex; flex-direction: column; align-items: center; padding-top: 18.75cqh; }
+.tk-full .tk-value { margin-top: 37px; }
+.tk-full .tk-note:not(:empty) + .tk-more { margin-top: 26px; }
+.tk-more + .tk-more { margin-top: 10px; }
+
+/* The line under the words: the time that is left. */
+.tk-foot { position: absolute; left: 50%; bottom: 41px; width: 320px; translate: -50% 0; padding-bottom: 14px; background: linear-gradient(var(--dos-color-off) 0 100%) bottom / 100% 3px no-repeat; font: 600 18px/23px "Rajdhani", sans-serif; letter-spacing: 0.1em; text-align: center; color: var(--dos-label); }
+.tk-foot i { position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: var(--dos-color-danger); transform-origin: left; animation: tk-time 3s linear forwards; }
+/* Reduce motion: no moving line, the text is enough. */
+html[data-motion="reduce"] .tk-foot { background: none; }
+html[data-motion="reduce"] .tk-foot i { display: none; }
+@keyframes tk-time { to { transform: scaleX(0); } }
+
+/* ---- Shrinking into the banner (Figma 197:17887) ---- */
+#takeover[data-shrink] { animation: tk-scrim var(--shrink) ease-in-out forwards; }
+@keyframes tk-scrim { from { background-color: var(--dos-color-void); } 30% { background-color: #08090bcc; } to { background-color: transparent; } }
+[data-shrink] .tk-card { border: 2px solid var(--dos-color-danger); }
+[data-shrink] .tk-card::before, [data-shrink] .tk-foot { display: none; }
+[data-shrink] .tk-full { animation: tk-out calc(var(--shrink) * 0.4) linear forwards; }
+@keyframes tk-out { to { opacity: 0; } }
+.tk-small { display: none; }
+[data-shrink] .tk-small { position: absolute; inset: 0 9% 0 4.6%; display: flex; justify-content: space-between; align-items: center; animation: tk-small var(--shrink) linear both; }
+@keyframes tk-small { 0%, 25% { opacity: 0; } 50%, 75% { opacity: 1; } 100% { opacity: 0; } }
+.tk-small b { font-size: clamp(16px, 10.3cqh, 30px); line-height: 1.27; letter-spacing: 0.1em; }
+.tk-small .tk-note { display: block; margin-top: 10cqh; font-size: clamp(14px, 8.3cqh, 24px); line-height: 1.12; }
+.tk-small .tk-value { font-size: min(48cqh, 140px); line-height: 1.12; }
+
+/* The danger banner as drawn beside the takeovers (Figma 197:17842). */
+.alert[data-level="danger"] { background: linear-gradient(color-mix(in srgb, var(--level) 22%, transparent) 0 100%), var(--dos-color-void); }
+
+@media (max-width: 700px) {
+  .missile-frame::before { --cut: 24px; --w: 3px; }
+  .missile-frame[data-look="pulse"]::before { --w: 6px; }
+  .missile-frame::after { inset: 6px; }
+  .tk-card::before { inset: 12px; }
+  .tk-full { padding-top: 23.7cqh; }
+  .tk-card b { font-size: 26px; line-height: 33px; }
+  .tk-value { font-size: 130px; line-height: 146px; }
+  .tk-note { margin-top: 5px; font-size: 22px; line-height: 25px; white-space: normal; text-align: center; }
+  .tk-more { font-size: 17px; line-height: 20px; white-space: normal; }
+  .tk-more i { margin-right: 10px; }
+  .tk-full .tk-note:not(:empty) + .tk-more { margin-top: 18px; }
+  .tk-foot { bottom: 37px; width: 200px; padding-bottom: 13px; font-size: 16px; line-height: 20px; }
+  .tk-small b { font-size: clamp(14px, 10.3cqh, 20px); }
+  .tk-small .tk-note { font-size: clamp(12px, 8.3cqh, 15px); text-align: left; }
+  .tk-small .tk-value { font-size: min(40cqh, 80px); }
+  /* Only the square blinks: the words are the warning itself and stay readable. */
+  .alert[data-level="danger"] b.headline { letter-spacing: 0.06em; animation: none; }
+  .alert[data-level="danger"] b.headline i { animation: dos-alarm 0.5s steps(1) infinite; }
+  .alert b.headline + em { margin-left: 26px; font-size: 13px; letter-spacing: 0.1em; }
+}

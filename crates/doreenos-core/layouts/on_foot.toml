@@ -1,0 +1,91 @@
+# On foot page (Figma 1:102): vitals, environment, away-team check, your ship, location, recent.
+# "Your ship" and the estimates are worked out by DoreenOS itself.
+
+[[panel]]
+id = "summary"
+kind = "readouts"
+items = [
+  { field = "health", percent = true },
+  { field = "hunger", percent = true },
+  { field = "thirst", percent = true },
+  { field = "body_temp", label = "BODY" },
+  { field = "uec", label = "AUEC" },
+  { field = "crime_stat", label = "CS" },
+]
+
+[[panel]]
+id = "vitals"
+kind = "readouts"
+title = "Vitals"
+items = [
+  { field = "health", bar = true, percent = true },
+  { derived = "note_health" },
+  { field = "oxygen", bar = true },
+  { derived = "note_oxygen" },
+  { field = "hunger", bar = true, percent = true },
+  { derived = "note_hunger" },
+  { field = "thirst", bar = true, percent = true },
+  { derived = "note_thirst" },
+  { field = "body_temp", label = "BODY TEMP", size = "l" },
+  { field = "heart_rate", label = "HEART RATE", size = "l" },
+  { field = "intoxication", label = "INTOX", size = "l" },
+]
+
+[[panel]]
+id = "procedure"
+kind = "procedure"
+title = "Away team"
+code = "PROC 07"
+rows = [
+  { text = "Helmet sealed", check = true },
+  { text = "Medpen and ammo", check = true },
+  { text = "Comms check with crew", check = true },
+  { text = "Ship locked", when = { field = "doors_lock", is = "LOCKED" }, value = "doors_lock" },
+]
+
+[[panel]]
+id = "air"
+kind = "readouts"
+title = "Environment"
+items = [
+  { field = "breathable" },
+  { field = "ext_temp", label = "EXT TEMP" },
+  { field = "pressure", label = "PRESSURE" },
+  { field = "breathable", label = "BREATHABLE" },
+  { field = "ambient_radiation", label = "RADIATION" },
+  { field = "gravity", label = "GRAVITY" },
+]
+
+[[panel]]
+id = "your_ship"
+kind = "readouts"
+title = "Your ship"
+items = [
+  { derived = "last_ship_left", label = "LEFT" },
+  { derived = "last_ship", label = "SHIP" },
+  { derived = "last_ship_maker", label = "MAKER" },
+  { derived = "last_ship_parked", label = "PARKED" },
+  { derived = "last_ship_doors", label = "DOORS" },
+  { derived = "last_ship_locks", label = "LOCKS" },
+  { derived = "last_ship_h2", label = "H2" },
+  { derived = "last_ship_qt", label = "Q FUEL" },
+]
+
+[[panel]]
+id = "location"
+kind = "readouts"
+items = [
+  { field = "location" },
+  { field = "location_system" },
+  { field = "jurisdiction" },
+  { field = "armistice_zone" },
+  { field = "crime_stat", label = "CRIMESTAT" },
+  { field = "uec", label = "AUEC" },
+  { derived = "uec_session", label = "THIS SESSION" },
+]
+
+[[panel]]
+id = "recent"
+kind = "log"
+title = "Recent"
+limit = 4

@@ -1,0 +1,65 @@
+# Scanning page (Figma 1:122): your signature, the ping control, a search log and the scanning
+# buttons. Scan results are not in the telemetry. Marks are kept on the device only.
+# PING charges while held when the game marks it holdable; NAV and SCM set the master mode.
+# No STEALTH button: it is not a mode and has no game action (by design). MARK is device-only.
+
+[[panel]]
+id = "summary"
+kind = "readouts"
+items = [
+  { field = "master_mode", label = "MODE" },
+  { field = "pwr_sensors", label = "SENSORS" },
+  { field = "ann_radr", label = "RADR" },
+  { field = "speed" },
+  { field = "heading", label = "HDG" },
+]
+
+[[panel]]
+id = "signature"
+kind = "readouts"
+title = "Signature"
+items = [
+  { field = "master_mode", label = "MASTER MODE" },
+  { field = "pwr_sensors", label = "SENSORS" },
+  { field = "pwr_shield_emitters", label = "SHIELD EMITTERS" },
+  { field = "ann_radr", label = "RADAR WARNING" },
+  { field = "speed", label = "SPEED" },
+  { field = "heading", label = "HEADING" },
+]
+
+[[panel]]
+id = "ping"
+kind = "readouts"
+title = "Ping"
+items = [{ derived = "last_ping", label = "LAST PING" }]
+
+[[panel]]
+id = "search_log"
+kind = "readouts"
+title = "Search log"
+items = [
+  { field = "location" },
+  { field = "heading" },
+]
+
+[[panel]]
+id = "location"
+kind = "readouts"
+items = [
+  { field = "location" },
+  { field = "location_system" },
+  { field = "armistice_zone" },
+  { field = "jurisdiction" },
+  { field = "crime_stat" },
+]
+
+[[panel]]
+id = "buttons"
+kind = "toggles"
+items = [
+  { action = "v_invoke_ping", button = "PING" },
+  { action = "v_master_mode_set_nav", button = "NAV" },
+  { action = "v_master_mode_set_scm", button = "SCM" },
+  { button = "MARK" },
+  { field = "lights", button = "LIGHTS" },
+]

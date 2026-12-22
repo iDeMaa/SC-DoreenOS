@@ -1,0 +1,217 @@
+/* The logbook (src/logbook.ts; Figma 201:21873, phones 201:21877). It lies under the header like
+   Settings and shares that page's frame and section list (.settings-page, .set-nav in style.css). */
+.lb-body { min-width: 0; min-height: 0; display: grid; gap: 8px; }
+.lb-body[data-tab="travel"] { grid-template-columns: 300px minmax(0, 1fr); }
+.lb-body[data-tab="landings"] { grid-template-rows: 150px 270px minmax(0, 1fr); }
+.lb-body[data-tab="trends"] { grid-template: 88px minmax(0, 1fr) minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); }
+.logbook .set-sec { padding: 0 19px; font-size: 17px; letter-spacing: 0.1em; color: var(--dos-color-holo); }
+.logbook .set-sec[data-on="true"] { background: #dde6f047; color: var(--dos-color-text); }
+.logbook .panel.set-nav { padding: 16px 12px; }
+.logbook .set-nav .fbtn { margin-top: auto; font-size: 18px; }
+.logbook .ptitle { margin: 0; font: 600 15px/19px "Rajdhani", sans-serif; letter-spacing: 0.1em; color: var(--dos-color-text); }
+.lb-body [data-sev="good"] { --sev: var(--dos-color-good); }
+.lb-body [data-sev="warning"] { --sev: var(--dos-color-warning); }
+.lb-body [data-sev="danger"] { --sev: var(--dos-color-danger); }
+
+/* Lists reach the panel's edge, so their thin bar sits beside the frame. */
+.lb-scroll { position: relative; flex: 1; min-height: 0; overflow: hidden auto; scrollbar-gutter: stable; overscroll-behavior: contain; }
+.lb-scroll::-webkit-scrollbar { width: 3px; }
+.lb-scroll::-webkit-scrollbar-track { background: var(--dos-color-off); }
+.lb-scroll::-webkit-scrollbar-thumb { background: var(--dos-color-holo-dim); }
+
+/* Nothing to show: a small drawing over two lines of text. */
+.lb-message { grid-column: 1 / -1; grid-row: 1 / -1; }
+.lb-body[data-tab="trends"] .lb-totals + .lb-message { grid-row: 2 / -1; }
+.lb-msg { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 34px; text-align: center; }
+.lb-msg-t { margin: 26px 0 0; font: 700 26px/33px "Rajdhani", sans-serif; letter-spacing: 0.1em; color: var(--dos-color-text); }
+.lb-msg-s { margin: 8px 0 0; font: 500 18px/23px "Rajdhani", sans-serif; color: var(--dos-label); }
+.lb-dots { width: 8px; height: 132px; overflow: visible; fill: none; stroke: var(--dos-label); }
+.lb-dots circle:first-child { fill: var(--dos-label); stroke: none; }
+.lb-dots path { stroke: var(--dos-color-holo-dim); }
+.lb-dots path ~ path, .lb-dots path ~ path ~ circle { opacity: 0.35; }
+.lb-few { display: flex; align-items: flex-end; gap: 14px; width: 320px; height: 91px; padding: 0 0 1px 20px; background: repeating-linear-gradient(var(--dos-color-off) 0 1px, transparent 1px 30px); }
+.lb-few i { width: 22px; height: 90px; box-sizing: border-box; border: 1px dashed var(--dos-color-off); }
+.lb-few i[data-on="true"] { height: 34px; border: 0; background: var(--dos-color-holo); opacity: 0.55; }
+.lb-few i[data-on="true"]:first-child { height: 60px; }
+
+/* ---- Travel log ---- */
+.lb-note { position: absolute; right: 20px; top: 16px; font: 400 14px/16px "Share Tech Mono", monospace; color: var(--dos-label); }
+.lb-live { flex: none; box-sizing: border-box; width: 44px; height: 18px; border: 1px solid var(--dos-color-good); font: 600 13px/16px "Rajdhani", sans-serif; letter-spacing: 0.06em; text-align: center; color: var(--dos-color-good); }
+.panel.lb-sessions { padding: 15px 5px 20px 12px; }
+.lb-sessions .ptitle { padding-left: 8px; }
+.lb-sessions .lb-scroll { margin-top: 14px; padding-right: 4px; }
+.lb-day { margin: 18px 8px 6px; font: 600 14px/18px "Rajdhani", sans-serif; letter-spacing: 0.1em; color: var(--dos-label); }
+.lb-day:first-child { margin-top: 0; }
+.lb-card { position: relative; display: block; width: 100%; height: 68px; margin: 0 0 8px; border: 1px solid transparent; background: none; text-align: left; cursor: pointer; }
+.lb-card[data-on="true"] { border-color: var(--dos-color-holo-dim); border-left: 3px solid var(--dos-color-holo); background: #dde6f047; }
+.lb-card > * { position: absolute; }
+.lb-card .s { left: 15px; top: 11px; font: 400 19px/21px "Share Tech Mono", monospace; color: var(--dos-color-text); }
+.lb-card .p { right: 11px; top: 13px; font: 400 16px/18px "Share Tech Mono", monospace; color: var(--dos-color-holo); }
+.lb-card .n { left: 15px; top: 41px; font: 600 13px/17px "Rajdhani", sans-serif; letter-spacing: 0.06em; color: var(--dos-label); }
+.lb-card[data-on="true"] :is(.s, .n) { left: 13px; }
+.lb-card .lb-live { right: 11px; top: 39px; }
+
+.panel.lb-travel { padding: 15px 5px 20px 20px; }
+.lb-travel .lb-scroll { margin-top: 8px; padding-right: 12px; }
+/* Sessions off screen aren't drawn, which keeps a long logbook smooth. */
+.lb-session { content-visibility: auto; contain-intrinsic-size: auto 200px; padding-bottom: 8px; }
+.lb-date { display: flex; align-items: center; gap: 12px; margin: 0; padding-bottom: 9px; font: 700 20px/25px "Rajdhani", sans-serif; letter-spacing: 0.1em; white-space: nowrap; color: var(--dos-color-text); }
+.lb-session + .lb-session .lb-date { padding-top: 2px; }
+.lb-date::after { content: ""; flex: 1; height: 1px; margin-right: 4px; background: var(--dos-color-holo-dim); }
+.lb-bar { display: flex; align-items: center; gap: 12px; height: 34px; padding: 0 12px; background: var(--dos-tint-holo-10); white-space: nowrap; }
+.lb-bar .s { font: 400 16px/18px "Share Tech Mono", monospace; color: var(--dos-color-text); }
+.lb-bar .n { margin-left: auto; font: 600 14px/18px "Rajdhani", sans-serif; letter-spacing: 0.06em; color: var(--dos-label); }
+.lb-bar .u { min-width: 106px; font: 400 15px/17px "Share Tech Mono", monospace; text-align: right; color: var(--sev, var(--dos-color-text)); }
+.lb-rows { list-style: none; margin: 0; padding: 8px 12px 0; }
+.lb-rows:empty { padding: 0; }
+.lb-rows li { position: relative; display: flex; align-items: center; gap: 24px; height: 33px; padding-left: 82px; }
+.lb-rows .tm { position: absolute; left: 0; font: 400 14px/16px "Share Tech Mono", monospace; color: var(--dos-label); }
+.lb-rows .tt { flex: none; max-width: 70%; overflow: hidden; font: 500 17px/22px "Rajdhani", sans-serif; text-overflow: ellipsis; white-space: nowrap; color: var(--dos-color-text); }
+.lb-rows .td { flex: 1; min-width: 0; overflow: hidden; font: 400 14px/17px "Share Tech Mono", monospace; text-align: right; text-overflow: ellipsis; white-space: nowrap; color: var(--sev, var(--dos-label)); }
+/* The dot and the line to the next one share one drawing, as on Flight (.tline). */
+.lb-rail { position: absolute; left: 54.5px; top: 0; width: 11px; height: 100%; overflow: visible; }
+.lb-rail circle { cx: 5.5px; cy: 16.5px; r: 4px; fill: var(--sev, var(--dos-color-text)); }
+.lb-rail rect { x: 5px; y: 24px; width: 1px; height: 18px; fill: var(--dos-color-holo-dim); }
+.lb-rows li:last-child .lb-rail rect { display: none; }
+.lb-rows li:is([data-kind="contract"], [data-kind="left_ship"]) circle { fill: var(--dos-label); }
+.lb-rows li[data-kind="revived"] circle { fill: var(--dos-color-good); }
+.lb-rows li[data-kind="downed"] circle { fill: var(--dos-color-danger); }
+.lb-rows li[data-kind="downed"] .tt { color: var(--dos-color-danger); }
+.lb-rows .lb-midnight { height: 24px; font: 600 13px/17px "Rajdhani", sans-serif; letter-spacing: 0.1em; color: var(--dos-label); }
+
+/* ---- Landings ---- */
+.lb-sum { flex: 1; display: grid; grid-template-columns: 160px minmax(0, 1fr) 256px; margin-top: 12px; }
+.lb-share { display: flex; flex-direction: column; }
+.lb-share .big { font: 400 60px/61px "Share Tech Mono", monospace; color: var(--dos-color-text); }
+.lb-share small { margin-left: 11px; font-size: 22px; color: var(--dos-label); }
+.lb-grades { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 14px auto; align-content: start; gap: 18px 0; height: 84px; padding: 10px 27px 0 20px; border: solid var(--dos-color-off); border-width: 0 1px; box-sizing: border-box; }
+.lb-split { grid-column: 1 / -1; display: flex; gap: 3px; margin-right: 13px; }
+.lb-split i { flex: 1 0 0; min-width: 3px; background: var(--sev); opacity: 0.8; }
+.lb-grade { display: grid; grid-template-columns: 16px 1fr; gap: 0 8px; }
+.lb-body .sev[data-l="good"] { width: 12px; height: 12px; margin: 2px; }
+.lb-grade b { font: 600 15px/19px "Rajdhani", sans-serif; letter-spacing: 0.1em; color: var(--sev); }
+.lb-grade em { grid-column: 2; font: 400 20px/22px "Share Tech Mono", monospace; color: var(--dos-color-text); }
+.lb-facts { display: grid; grid-template-columns: 1fr auto; grid-auto-rows: 30px; padding-left: 20px; }
+.lb-facts .v { margin-top: -3px; font: 400 19px/21px "Share Tech Mono", monospace; text-align: right; color: var(--dos-color-text); }
+
+/* Graphs: percentages of a plot area, so they fit any screen without measuring. */
+.lb-plot { position: relative; flex: 1; min-height: 0; }
+.lb-plot i { position: absolute; }
+.lb-h { left: 0; right: 0; height: 1px; background: var(--dos-color-off); }
+.lb-h[data-zero="true"] { background: var(--dos-color-holo-dim); }
+.lb-h span { position: absolute; right: calc(100% + 10px); top: -8px; font: 400 13px/15px "Share Tech Mono", monospace; white-space: nowrap; color: var(--dos-label); }
+.lb-v { top: 0; bottom: 0; width: 1px; background: var(--dos-color-off); }
+.lb-b { max-width: 24px; translate: -50% 0; background: var(--sev, var(--dos-color-holo)); opacity: 0.55; }
+.lb-b[data-last="true"] { opacity: 1; }
+.lb-line { position: absolute; inset: 0 10px; }
+.lb-line svg { position: absolute; width: 100%; height: 100%; overflow: visible; }
+.lb-line polygon { fill: var(--dos-color-holo); opacity: 0.14; }
+.lb-line polyline { fill: none; stroke: var(--dos-color-holo); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.lb-m { width: 8px; height: 8px; translate: -50% -50%; border-radius: 50%; background: var(--sev); }
+.lb-m[data-sev="warning"] { width: 12px; height: 11px; border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.lb-m[data-sev="danger"] { width: 10px; height: 10px; border-radius: 0; }
+.lb-band { position: absolute; left: calc(100% + 12px); translate: 0 -50%; font: 400 13px/15px "Share Tech Mono", monospace; color: var(--sev); }
+.lb-speeds .lb-plot { margin: 18px 76px 0 64px; }
+.lb-ends { display: flex; justify-content: space-between; margin: 10px 76px 0 64px; font: 400 13px/15px "Share Tech Mono", monospace; color: var(--dos-label); }
+
+.lb-land { display: grid; grid-template-columns: 130px 24fr 21fr 100px 100px 180px; align-items: center; height: 40px; border-top: 1px solid var(--dos-color-grid); }
+.lb-land > :nth-child(n + 5) { text-align: right; }
+.lb-land-h { height: 22px; margin: 7px 0 0; padding-right: 0; border: 0; align-items: start; font: 600 13px/17px "Rajdhani", sans-serif; letter-spacing: 0.1em; color: var(--dos-label); }
+.panel.lb-all { padding: 15px 5px 12px 20px; }
+.lb-all .lb-scroll { padding-right: 12px; }
+.lb-all .lb-land-h { padding-right: 15px; }
+.lb-page { content-visibility: auto; contain-intrinsic-size: auto 4100px; }
+.lb-land .d { font: 400 15px/17px "Share Tech Mono", monospace; color: var(--dos-label); white-space: nowrap; }
+.lb-land .t { padding-right: 12px; overflow: hidden; font: 500 17px/22px "Rajdhani", sans-serif; text-overflow: ellipsis; white-space: nowrap; color: var(--dos-color-text); }
+.lb-land .g { display: flex; align-items: center; gap: 8px; font: 400 15px/17px "Share Tech Mono", monospace; color: var(--sev); }
+.lb-land .v { font: 400 17px/19px "Share Tech Mono", monospace; color: var(--dos-color-text); }
+
+/* ---- Trends ---- */
+.panel.lb-totals { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 112px) 1fr auto; padding: 12px 18px 12px 20px; }
+.lb-totals > div:not(.lb-segs) { display: flex; flex-direction: column; gap: 4px; padding-top: 8px; }
+.lb-totals .k i { font-style: normal; text-transform: none; }
+.lb-totals .v { font: 400 22px/25px "Share Tech Mono", monospace; color: var(--sev, var(--dos-color-text)); }
+.lb-segs { display: flex; }
+.lb-segs button { width: 107px; height: 64px; margin-left: -1px; border: 1px solid var(--dos-color-holo-dim); background: none; font: 600 15px/19px "Rajdhani", sans-serif; letter-spacing: 0.1em; color: var(--dos-label); cursor: pointer; }
+.lb-segs button[data-on="true"] { position: relative; border-color: var(--dos-color-holo); background: #dde6f047; color: var(--dos-color-text); }
+.lb-avg { position: absolute; right: 20px; top: 14px; display: flex; flex-direction: column; align-items: flex-end; }
+#app .lb-avg .k { font-size: 13px; line-height: 17px; }
+.lb-avg .v { font: 400 20px/22px "Share Tech Mono", monospace; color: var(--dos-color-text); }
+.lb-graph .lb-plot { margin: 38px 0 0 52px; }
+.lb-days { position: relative; flex: none; height: 15px; margin: 8px 0 0 52px; font: 400 13px/15px "Share Tech Mono", monospace; white-space: nowrap; color: var(--dos-label); }
+.lb-days.line { margin: 8px 10px 0 62px; }
+.lb-days span { position: absolute; translate: -50% 0; }
+.lb-days span[data-last="true"] { color: var(--dos-color-text); }
+.lb-days span[data-last="true"][data-wide="true"] { left: auto !important; right: 0; translate: none; }
+.lb-days b { position: absolute; right: calc(100% + 10px); font-weight: 400; }
+.lb-days.line b { right: calc(100% + 20px); }
+
+/* ---- Phones: one column under three tabs; the session list is left out ---- */
+@media (max-width: 700px) {
+  .overlay.settings-page.logbook { display: flex; flex-direction: column; gap: 12px; padding: 12px 16px 0; overflow: hidden; }
+  .overlay.settings-page.logbook[hidden] { display: none; }
+  .logbook .panel.set-nav { flex: none; margin: 0; padding: 0; }
+  .logbook .set-secs { grid-template-columns: repeat(3, 1fr); gap: 0; }
+  .logbook .set-sec, .lb-segs button {
+    width: auto; height: 52px; min-height: 52px; margin-left: -1px; padding: 0; border: 1px solid var(--dos-color-holo-dim); background: none; clip-path: none;
+    font: 600 15px/19px "Rajdhani", sans-serif; letter-spacing: 0.1em; color: var(--dos-label);
+  }
+  .logbook .set-sec:first-child, .lb-segs button:first-child { margin-left: 0; }
+  .logbook .set-sec[data-on="true"] { border-color: var(--dos-color-holo); color: var(--dos-color-text); z-index: 1; }
+  .logbook .set-sec::before, .logbook .set-sec[data-on="true"]::after { display: none; }
+  .lb-body, .lb-body[data-tab] { flex: 1; display: flex; flex-direction: column; gap: 2px; overflow: hidden auto; margin: 0 -4px; padding-bottom: 6px; scrollbar-width: none; }
+  .lb-body > .panel { flex: none; }
+  .lb-body > .panel.lb-message { flex: 1; }
+
+  .lb-body[data-tab="travel"] { overflow: hidden; margin: 0; padding: 0; }
+  .lb-body > .panel.lb-sessions, .lb-travel > :is(.bracket, .ptitle, .lb-note), .lb-travel::before, .lb-travel::after { display: none; }
+  .lb-body > .panel.lb-travel { flex: 1; padding: 0; }
+  .lb-travel .lb-scroll { margin-top: 4px; padding: 0; }
+  .lb-scroll::-webkit-scrollbar { display: none; }
+  .lb-date { font-size: 18px; line-height: 23px; letter-spacing: 0.06em; }
+  .lb-bar { flex-wrap: wrap; align-content: center; gap: 4px 10px; height: 56px; }
+  .lb-bar .u { margin-left: auto; font-size: 14px; }
+  .lb-bar .n { order: 1; flex: 1 0 100%; margin: 0; }
+  .lb-rows { padding: 8px 4px 0 8px; }
+  .lb-rows li { flex-direction: column; align-items: stretch; gap: 2px; height: 50px; padding: 3px 0 0 82px; }
+  .lb-rows .tm { top: 5px; }
+  .lb-rows .tt { max-width: none; }
+  .lb-rows .td { flex: none; text-align: left; color: var(--dos-label); }
+  .lb-rail circle { cy: 14px; }
+  .lb-rail rect { y: 21px; height: 36px; }
+  .lb-rows .lb-midnight { height: 24px; }
+
+  .lb-sum { grid-template-columns: 146px 1fr; }
+  .lb-facts { grid-auto-rows: 27px; padding: 2px 0 0; }
+  .lb-facts .v { margin-top: -2px; }
+  .lb-grades { grid-column: 1 / -1; grid-row: 2; grid-template: 12px 18px / auto auto auto; justify-content: space-between; gap: 14px 0; height: auto; margin-top: 14px; padding: 0; border: 0; }
+  .lb-split { margin: 0; }
+  .lb-grade { display: flex; align-items: center; gap: 6px; }
+  .lb-grade :is(b, em) { font: 600 14px/18px "Rajdhani", sans-serif; letter-spacing: 0.04em; color: var(--sev); }
+  .lb-grade em { margin-left: -2px; }
+  .lb-speeds { height: 238px; }
+  .lb-speeds .lb-plot { margin: 16px 0 0 54px; }
+  .lb-ends { justify-content: flex-end; margin: 8px 0 0 54px; }
+  .lb-ends span:first-child, .lb-band, .lb-land-h, .lb-land :is(.ship, .gs) { display: none; }
+  .panel.lb-all { padding: 15px 20px 12px; }
+  .lb-all .lb-scroll { flex: none; margin-top: 11px; padding: 0; overflow: visible; }
+  .lb-page { contain-intrinsic-size: auto 5400px; }
+  .lb-land { grid-template: 24px 18px / minmax(0, 1fr) auto; align-content: center; height: 53px; }
+  .lb-page:first-child .lb-land:first-child { border: 0; }
+  .lb-land .t { grid-area: 1 / 1; }
+  .lb-land .d { grid-area: 2 / 1; font-size: 13px; }
+  .lb-land .v { grid-area: 1 / 2; }
+  .lb-land .g { grid-area: 2 / 2; justify-content: flex-end; font-size: 14px; }
+
+  /* The totals aren't drawn on a phone, only the three ranges. */
+  .lb-body > .panel.lb-totals { display: block; margin: 0 4px 6px; padding: 0; overflow: visible; }
+  .lb-totals::before, .lb-totals::after, .lb-totals > .bracket, .lb-totals > div:not(.lb-segs), .lb-avg .k { display: none; }
+  .lb-segs button { flex: 1; }
+  .lb-graph { height: 238px; }
+  .lb-avg { top: 12px; }
+  .lb-graph .lb-plot { margin: 20px 0 0 48px; }
+  .lb-graph .lb-b { max-width: 16px; }
+  .lb-days { margin: 8px 0 0 48px; }
+  .lb-days.line { margin: 8px 10px 0 58px; }
+  .lb-days b { display: none; }
+}

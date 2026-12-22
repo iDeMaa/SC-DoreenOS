@@ -1,0 +1,75 @@
+# Approach page.
+
+[[panel]]
+id = "summary"
+kind = "readouts"
+items = [
+  { field = "radar_alt" },
+  { field = "speed" },
+  { field = "h2_fuel", label = "H2" },
+  { field = "qt_fuel" },
+  { field = "hull" },
+  { field = "shields" },
+]
+
+[[panel]]
+id = "procedure"
+kind = "procedure"
+title = "Approach & landing"
+code = "PROC 07"
+rows = [
+  { text = "Landing clearance received", check = true },
+  { text = "Speed below 30 m/s", when = { field = "speed", below = 30 }, value = "speed" },
+  { text = "Landing gear down", when = { field = "gear", is = "DEPLOYED" }, value = "gear", press = "gear" },
+  { text = "Prox assist (landing) on", when = { field = "ifcs_prox_assist_landing", is = "on" }, value = "ifcs_prox_assist_landing" },
+  { text = "Crew briefed, seats taken", check = true },
+  { text = "Exterior lights on", when = { field = "lights", is = "on" }, value = "lights", press = "lights" },
+  { text = "Doors closed", when = { field = "doors_open", is = "CLOSED" }, value = "doors_open", press = "doors_open" },
+  { text = "Touchdown", when = { field = "is_landed", is = "on" } },
+]
+
+# The device draws this one as a vertical-speed gauge.
+[[panel]]
+id = "vsi"
+kind = "readouts"
+title = "VSI"
+items = [{ field = "vsi", size = "xl" }]
+
+[[panel]]
+id = "profile"
+kind = "readouts"
+title = "Approach profile · last 60 s"
+items = [
+  { derived = "time_to_touchdown", label = "TIME TO TOUCHDOWN" },
+  { derived = "predicted_grade", label = "PREDICTED GRADE" },
+]
+
+[[panel]]
+id = "commands"
+kind = "toggles"
+title = "Ship commands · one tap each"
+items = [
+  { action = "v_atc_request", label = "Landing request", button = "REQUEST" },
+  { field = "gear", label = "Landing gear" },
+  { field = "vtol", label = "VTOL" },
+  { field = "lights", label = "Exterior lights" },
+  { field = "doors_open", label = "All doors", button = "DOORS" },
+  { field = "doors_lock", label = "Door locks", button = "LOCKS" },
+]
+
+[[panel]]
+id = "location"
+kind = "readouts"
+items = [
+  { field = "location" },
+  { field = "location_system" },
+  { field = "jurisdiction" },
+  { field = "armistice_zone" },
+]
+
+[[panel]]
+id = "log"
+kind = "log"
+title = "Landing log · this session"
+only = ["landed"]
+limit = 50

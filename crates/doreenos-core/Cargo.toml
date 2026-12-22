@@ -1,0 +1,19 @@
+[package]
+name = "doreenos-core"
+version = "0.3.0"
+edition = "2024"
+authors = ["DeMaa"]
+license = "MIT"
+repository = "https://github.com/iDeMaa/SC-DoreenOS"
+
+[dependencies]
+sc-telemetry-proto = { workspace = true }
+sc-field-catalog = { workspace = true }
+toml = "1"
+thiserror = { workspace = true }
+serde = { workspace = true }
+tokio = {workspace = true}
+
+[dev-dependencies]
+proptest = "1.12.0"
+serde_json = { workspace = true }

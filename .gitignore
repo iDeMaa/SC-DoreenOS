@@ -1,0 +1,5 @@
+/target
+.idea
+web/node_modules
+web/dist
+crates/doreenos-host/gen/

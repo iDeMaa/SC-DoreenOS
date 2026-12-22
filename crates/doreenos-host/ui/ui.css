@@ -1,0 +1,79 @@
+/* Steel white, the same tokens as the tablet app (web/src/style.css). */
+:root {
+  --dos-void: #08090b;
+  --dos-panel: #111418;
+  --dos-holo: #dde6f0;
+  --dos-holo-dim: #4a5868;
+  --dos-text: #ffffff;
+  --dos-label: #8d9aaa;
+  --dos-good: #4cffb0;
+  --dos-danger: #ff3b3b;
+  --dos-tint: #dde6f024;
+  --dos-tint-strong: #dde6f047;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 28px; min-height: 100vh;
+  background: var(--dos-void); color: var(--dos-text);
+  font: 15px/1.5 "Segoe UI", system-ui, sans-serif;
+  user-select: none;
+}
+.label { color: var(--dos-label); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; }
+h1 { margin: 4px 0 20px; font-size: 20px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dos-holo); }
+.panel { border: 1px solid var(--dos-holo-dim); background: var(--dos-panel); padding: 20px; }
+.qr { display: flex; justify-content: center; margin-bottom: 16px; }
+.qr svg { width: 240px; height: 240px; }
+.code { font: 600 44px/1 "Consolas", monospace; letter-spacing: 0.3em; text-align: center; color: var(--dos-text); margin: 8px 0; }
+.mono { font-family: "Consolas", monospace; color: var(--dos-holo); word-break: break-all; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; }
+.good { color: var(--dos-good); }
+.danger { color: var(--dos-danger); }
+button {
+  padding: 12px 18px; background: var(--dos-tint); color: var(--dos-text);
+  border: 1px solid var(--dos-holo); font: inherit; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
+}
+button.armed { border-color: var(--dos-danger); color: var(--dos-danger); }
+ul { list-style: none; margin: 0; padding: 0; }
+li { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--dos-holo-dim); }
+[hidden] { display: none !important; }
+.grow { flex: 1; min-width: 0; }
+.actions { display: flex; gap: 8px; flex-shrink: 0; }
+li { gap: 12px; }
+input[type="text"] {
+  width: 100%; padding: 10px 12px; background: var(--dos-void); color: var(--dos-text);
+  border: 1px solid var(--dos-holo); font: inherit; user-select: text;
+}
+input[type="text"]:focus { outline: 1px solid var(--dos-holo); outline-offset: 2px; }
+input[type="password"] {
+  width: 100%; margin: 6px 0 4px; padding: 10px 12px; background: var(--dos-void); color: var(--dos-text);
+  border: 1px solid var(--dos-holo); font: 15px "Consolas", monospace; user-select: text;
+}
+input[type="password"]:focus { outline: 1px solid var(--dos-holo); outline-offset: 2px; }
+button:disabled { opacity: 0.5; cursor: default; }
+.status-row { margin: 0 0 4px; justify-content: flex-start; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--dos-danger); flex-shrink: 0; }
+.dot.on { background: var(--dos-good); }
+h1 + .panel { margin-bottom: 16px; }
+.presses li { padding: 10px 0; }
+#presses { max-height: 240px; overflow-y: auto; }
+
+/* The update window (Figma 199:20462). Fixed height: a long "What's new" scrolls. */
+.update { display: flex; flex-direction: column; height: 100vh; padding-top: 25px; font-size: 14px; }
+.update > .label { margin: 0; }
+.update h1 { margin: 2px 0 22px; font-weight: 600; }
+.update .panel { display: flex; flex-direction: column; height: 284px; margin: 0; padding: 10px 19px; }
+.update .panel .label { margin: 14px 0 4px; }
+.fact { display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid var(--dos-holo-dim); }
+.fact span:first-child { color: var(--dos-label); }
+#news { flex: 1; min-height: 0; overflow-y: auto; user-select: text; }
+#news li { display: block; position: relative; padding: 0 0 17px 20px; border: 0; }
+#news li::before {
+  content: ""; position: absolute; left: 2px; top: 8px;
+  width: 6px; height: 6px; border-radius: 50%; background: var(--dos-text);
+}
+.choices { display: flex; gap: 12px; margin-top: 24px; }
+.choices button { height: 48px; padding: 0; }
+#get { flex: 1; background: var(--dos-tint-strong); }
+#later { width: 152px; border-color: var(--dos-holo-dim); }
+.foot { margin: 19px 0 0; color: var(--dos-label); font-size: 13px; }
+.foot.danger { color: var(--dos-danger); }

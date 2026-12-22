@@ -1,0 +1,21 @@
+[package]
+name = "doreenos-session"
+version = "0.3.0"
+edition = "2024"
+authors = ["DeMaa"]
+license = "MIT"
+repository = "https://github.com/iDeMaa/SC-DoreenOS"
+
+[dependencies]
+doreenos-core = { path = "../doreenos-core"}
+doreenos-link = { path = "../doreenos-link" }
+sc-telemetry-client = { workspace = true }
+sc-telemetry-proto = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+doreenos-link = { path = "../doreenos-link", features = ["testing"] }
+sc-telemetry-mock = { workspace = true }

@@ -1,0 +1,82 @@
+# Mining page (Figma 1:118): ship safety, hold position, a mining session counter, location and
+# the mining buttons. Rock and laser data are not in the telemetry, so the page watches the ship.
+# The session counter (time, aUEC earned, aUEC per hour) runs on the tablet from the wallet.
+# MINING, LASER, FRACTURE, EXTRACT, MOD 1, MOD 2 and JETTISON wait for their game action names.
+
+[[panel]]
+id = "summary"
+kind = "readouts"
+items = [
+  { field = "h2_fuel", label = "H2" },
+  { field = "qt_fuel", label = "Q FUEL" },
+  { field = "hull" },
+  { field = "shields" },
+  { derived = "session_rate", label = "AUEC/H" },
+  { derived = "session_time", label = "TIME" },
+]
+
+[[panel]]
+id = "safety"
+kind = "readouts"
+title = "Ship safety"
+items = [
+  { field = "hull", bar = true },
+  { field = "shields", bar = true },
+  { field = "h2_fuel", label = "H2", bar = true },
+  { derived = "note_h2_fuel" },
+  { field = "qt_fuel", label = "Q FUEL", bar = true },
+  { derived = "note_qt_fuel" },
+]
+
+[[panel]]
+id = "hold"
+kind = "readouts"
+title = "Hold position"
+items = [
+  { field = "speed", label = "SPEED" },
+  { field = "radar_alt", label = "RADAR ALT" },
+  { field = "vsi", label = "VSI" },
+]
+
+[[panel]]
+id = "hold_chips"
+kind = "toggles"
+items = [
+  { field = "ifcs_gravity_comp", button = "GRAVCOMP" },
+  { field = "ifcs_coupled", button = "COUPLED" },
+  { field = "ifcs_speed_limiter", button = "SPD LIM" },
+]
+
+[[panel]]
+id = "session"
+kind = "readouts"
+title = "Session · Mining"
+items = [
+  { field = "uec", label = "AUEC" },
+  { field = "location" },
+]
+
+[[panel]]
+id = "location"
+kind = "readouts"
+items = [
+  { field = "location" },
+  { field = "location_system" },
+  { field = "armistice_zone" },
+  { field = "jurisdiction" },
+  { field = "crime_stat" },
+]
+
+[[panel]]
+id = "buttons"
+kind = "toggles"
+items = [
+  { action = "v_set_mining_mode", button = "MINING" },
+  { action = "v_toggle_mining_laser_type", button = "LASER" },
+  { button = "FRACTURE" },
+  { button = "EXTRACT" },
+  { action = "v_mining_use_consumable1", button = "MOD 1" },
+  { action = "v_mining_use_consumable2", button = "MOD 2" },
+  { action = "v_jettison_volatile_cargo", button = "JETTISON", arm = true },
+  { field = "ifcs_gravity_comp", button = "GRAV" },
+]
