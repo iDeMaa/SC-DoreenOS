@@ -1,0 +1,41 @@
+/* The tray panel (Figma "3 Tray"): 360 px wide, as tall as its content. Loaded after app.css. */
+/* The hatched corners belong to the big window. */
+body::before, body::after { content: none; }
+/* The middle of the big window's background, however tall the panel is. */
+html { background-size: 1280px 800px; background-position: center; }
+main.tray {
+  display: flex; flex-direction: column; height: 100%; padding: 0; overflow: hidden;
+  border: 1px solid var(--dos-color-holo-dim);
+}
+/* While tray.js measures how tall the panel wants to be. */
+main.tray.measure { flex: none; width: 100%; height: max-content; }
+.tray > * { flex: none; }
+.tray header, .tray footer { display: flex; align-items: center; height: 56px; padding: 0 15px; }
+.tray header { gap: 10px; border-bottom: 1px solid var(--dos-color-holo-dim); }
+.tray header path { fill: var(--dos-color-holo); }
+.tray header .violet { fill: var(--dos-violet); }
+.tray header h1 { flex: 1; }
+
+.tray .new-version {
+  display: flex; flex-direction: row; align-items: center; gap: 15px; height: 56px; padding: 0 15px 0 13px;
+  border: 0; background: var(--dos-tint-holo-14); text-align: left;
+}
+.tray .new-version:hover { background: var(--dos-tint-holo-28); }
+.tray .new-version .mark { width: 14px; margin: 0 -5px 0 0; }
+.tray .new-version .label-s { color: var(--dos-color-holo); white-space: pre; }
+
+/* The game and up to four devices; more of them scroll. */
+.status { flex: 0 1 auto; min-height: 57px; max-height: 313px; padding: 0 15px; margin: 6px 0 20px; }
+.status .row { height: 56px; gap: 14px; }
+.status .row + .row { height: 57px; border-top: 1px solid var(--dos-color-off); }
+.status .mono-xs { margin-top: 1px; }
+.status .state .mono-xs { margin: 0; }
+.status .off, .status .refused .icon { color: var(--dos-label); }
+.status .refused .label { color: var(--dos-color-danger); }
+
+.buttons { display: flex; flex-direction: column; gap: 10px; padding: 0 15px; margin-bottom: 26px; }
+.tray footer { justify-content: space-between; border-top: 1px solid var(--dos-color-holo-dim); }
+.tray footer button { height: 40px; padding: 0; border: 0; background: none; }
+.tray footer .dim:hover { color: var(--dos-color-text); }
+.tray footer button:not(.dim):hover { color: var(--dos-color-holo); }
+.tray :focus-visible { outline-offset: -2px; }

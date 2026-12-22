@@ -215,6 +215,8 @@ export interface PcSettings {
   safe_return: number;
   /** Whether the PC looks for a newer DoreenOS, and what it found. Changed only on the PC. */
   update: { state: "off" } | { state: "on" } | { state: "available"; version: string };
+  /** How many checklists the player changed. They are edited only on the PC. */
+  checklists?: { edited: number; total: number };
 }
 
 export interface SettingsReply {

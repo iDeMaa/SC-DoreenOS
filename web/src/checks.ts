@@ -1,5 +1,6 @@
 // Roleplay ticks on procedure CHECK rows. They live on this device only and never reach the
 // game. A procedure's ticks are cleared when it leaves the screen, so each approach starts fresh.
+// Ticks go by the step's permanent id, so a step moved on the PC keeps its tick.
 // Each tick keeps the time it was made (Refuel shows it).
 
 const key = (page: string, panel: string) => `dos-checks:${page}:${panel}`;

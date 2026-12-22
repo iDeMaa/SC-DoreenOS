@@ -19,12 +19,12 @@ title = "Quantum pre-jump"
 code = "PROC 05"
 show_when = { field = "qt_state", not = ["TRAVELING", "COOLDOWN"] }
 rows = [
-  { text = "Destination set", when = { field = "qt_dest", not = "" }, value = "qt_dest" },
-  { text = "Quantum fuel above 20 %", when = { field = "qt_fuel", above = 20 }, value = "qt_fuel" },
-  { text = "Landing gear up", when = { field = "gear", is = "RETRACTED" }, value = "gear", press = "gear" },
-  { text = "Drive spooled", when = { field = "qt_spool", above = 99 }, value = "qt_spool" },
-  { text = "Calibrated", when = { field = "qt_calib", above = 99 }, value = "qt_calib" },
-  { text = "Crew seated for the jump", check = true },
+  { id = "destination", text = "Destination set", when = { field = "qt_dest", not = "" }, value = "qt_dest" },
+  { id = "quantum_fuel", text = "Quantum fuel above 20 %", when = { field = "qt_fuel", above = 20 }, value = "qt_fuel" },
+  { id = "gear", text = "Landing gear up", when = { field = "gear", is = "RETRACTED" }, value = "gear", press = "gear" },
+  { id = "spool", text = "Drive spooled", when = { field = "qt_spool", above = 99 }, value = "qt_spool" },
+  { id = "calibration", text = "Calibrated", when = { field = "qt_calib", above = 99 }, value = "qt_calib" },
+  { id = "crew_seated", text = "Crew seated for the jump", check = true },
 ]
 
 [[panel]]
@@ -34,12 +34,12 @@ title = "Quantum arrival"
 code = "PROC 06"
 show_when = { field = "qt_state", is = ["TRAVELING", "COOLDOWN"] }
 rows = [
-  { text = "Landing gear up until approach", when = { field = "gear", is = "RETRACTED" }, value = "gear", press = "gear" },
-  { text = "Exterior lights on", when = { field = "lights", is = "on" }, value = "lights", press = "lights" },
-  { text = "Q fuel for the return trip", when = { field = "qt_fuel", above = 20 }, value = "qt_fuel" },
-  { text = "Crew seated for drop-out", check = true },
-  { text = "Destination hailed", check = true },
-  { text = "Approach briefed", check = true },
+  { id = "gear", text = "Landing gear up until approach", when = { field = "gear", is = "RETRACTED" }, value = "gear", press = "gear" },
+  { id = "lights", text = "Exterior lights on", when = { field = "lights", is = "on" }, value = "lights", press = "lights" },
+  { id = "return_fuel", text = "Q fuel for the return trip", when = { field = "qt_fuel", above = 20 }, value = "qt_fuel" },
+  { id = "crew_seated", text = "Crew seated for drop-out", check = true },
+  { id = "hailed", text = "Destination hailed", check = true },
+  { id = "approach_briefed", text = "Approach briefed", check = true },
 ]
 
 [[panel]]

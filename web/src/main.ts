@@ -117,6 +117,8 @@ if (fixture !== null) {
     safe_return: 40,
     // &update=0.3.1 shows the update line, &update=off the text without checks.
     update: demoUpdate(new URLSearchParams(location.search).get("update")),
+    // &edited=0 to 9 lists changed by the player.
+    checklists: { edited: Number(new URLSearchParams(location.search).get("edited") ?? 1), total: 9 },
   };
   initSettings((msg) => {
     if (msg.type !== "settings") return false;

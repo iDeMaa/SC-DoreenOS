@@ -366,3 +366,67 @@ async fn a_mock_flight_never_touches_the_real_session_or_logbook() {
     let session = std::fs::read_to_string(dir.path().join("session.json")).unwrap();
     assert_eq!(session, "real");
 }
+
+/// The EVA checklist's words in the view the devices get, once `wanted` says they are right.
+async fn eva_steps(running: &mut Running, wanted: impl Fn(&[String]) -> bool) -> Vec<String> {
+    let steps = |view: &doreenos_core::protocol::View| -> Vec<String> {
+        view.content
+            .panels
+            .iter()
+            .find_map(|panel| match panel {
+                doreenos_core::view::Panel::Procedure { rows, .. } => {
+                    Some(rows.iter().map(|row| row.text.clone()).collect())
+                }
+                _ => None,
+            })
+            .unwrap_or_default()
+    };
+    let view = tokio::time::timeout(
+        Duration::from_secs(20),
+        running.views.wait_for(|view| wanted(&steps(view))),
+    )
+    .await
+    .expect("the checklist never showed")
+    .unwrap();
+    steps(&view)
+}
+
+#[tokio::test]
+async fn checklist_changes_reach_the_devices_while_doreenos_runs() {
+    use doreenos::checklists::Edit;
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(
+        dir.path().join("settings.toml"),
+        "link_ip = \"127.0.0.1\"\nhttps_port = 0\nhttp_port = 0\n",
+    )
+    .unwrap();
+    let mut running = start_in(
+        Game::Scenario("eva".to_owned()),
+        dir.path(),
+        Arc::new(MemoryStore::default()),
+    )
+    .await
+    .unwrap();
+    eva_steps(&mut running, |steps| {
+        steps.len() == 5 && steps[0] == "Helmet sealed"
+    })
+    .await;
+
+    // Changed in the PC app.
+    let edit = Edit::Add {
+        list: "eva".into(),
+        text: "Wave at the ship".into(),
+    };
+    running.checklists.edit(&edit).unwrap();
+    let steps = eva_steps(&mut running, |steps| steps.len() == 6).await;
+    assert_eq!(steps[5], "Wave at the ship");
+
+    // Changed from outside: it shows without a restart.
+    std::fs::write(
+        dir.path().join("checklists.toml"),
+        "version = 1\n[checklists.eva]\nsteps = [{ id = \"oxygen\" }]",
+    )
+    .unwrap();
+    let steps = eva_steps(&mut running, |steps| steps.len() == 1).await;
+    assert_eq!(steps, ["O2 above safe return"]);
+}

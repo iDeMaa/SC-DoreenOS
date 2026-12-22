@@ -4,6 +4,7 @@ use crate::pairing::{
     Device, DeviceRegistry, DeviceToken, PairError, Pairing, PairingCode, PairingStatus,
     RenameError,
 };
+use crate::presence::Presence;
 use crate::store::{SecretStore, StoreError};
 use crate::tls::ServerCert;
 use axum::extract::{ConnectInfo, State, WebSocketUpgrade};
@@ -74,6 +75,8 @@ pub struct LinkState {
     devices: Arc<Mutex<DeviceRegistry>>,
     /// Tells open WebSockets which device was just forgotten.
     revoked: broadcast::Sender<u32>,
+    /// Which devices are connected right now.
+    presence: Presence,
     /// Where the device list is saved after every change.
     store: Arc<dyn SecretStore>,
     /// This PC's name, shown on the device's pairing screen.
@@ -98,6 +101,7 @@ impl LinkState {
             pairing: Arc::default(),
             devices: Arc::new(Mutex::new(devices)),
             revoked,
+            presence: Presence::default(),
             store,
             pc_name: this_pc_name().into(),
             inputs: crate::ws::Inputs::default(),
@@ -143,6 +147,11 @@ impl LinkState {
     /// Every paired device, oldest first. A copy, so the caller holds no lock.
     pub fn devices(&self) -> Vec<Device> {
         self.devices.lock().unwrap().devices().to_vec()
+    }
+
+    /// Whether a paired device has DoreenOS open right now.
+    pub fn is_connected(&self, id: u32) -> bool {
+        self.presence.has(id)
     }
 
     /// Renames a paired device and saves the list. A connected device stays connected.
@@ -347,8 +356,9 @@ async fn ws_upgrade(
     State(state): State<LinkState>,
 ) -> Response {
     let revoked = state.revoked.subscribe();
-    ws.on_upgrade(move |socket| {
-        crate::ws::handle_socket(socket, addr, device, state.views, revoked, state.inputs)
+    ws.on_upgrade(async move |socket| {
+        let _present = state.presence.enter(device);
+        crate::ws::handle_socket(socket, addr, device, state.views, revoked, state.inputs).await;
     })
 }
 

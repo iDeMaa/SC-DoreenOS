@@ -1524,6 +1524,7 @@ body[data-status] .ship-name { opacity: 0.45; }
 .set-status[data-l="warning"] { color: var(--dos-color-warning); }
 .set-status[data-l="danger"] { color: var(--dos-color-danger); }
 .set-status .sev { width: 12px; height: 12px; }
+.set-status.count { font-size: 13px; letter-spacing: 0.04em; white-space: nowrap; }
 .set-field { display: flex; align-items: center; height: 40px; padding: 0 12px; border: 1px solid var(--dos-color-grid); background: #ffffff0d; font: 400 18px/1 "Share Tech Mono", monospace; color: var(--dos-color-text); }
 .set-field.dim { color: var(--dos-label); }
 .set-seg { display: flex; align-items: center; height: 38px; padding: 0 18px; border: 1px solid var(--dos-color-grid); font: 600 15px/1 "Rajdhani", sans-serif; letter-spacing: 0.12em; color: var(--dos-color-text); }
@@ -1937,6 +1938,10 @@ html[data-contrast="true"] .panel::before {
 /* Approach and Landed: every command fits without scrolling. */
 .panels[data-page="approach"] .panel[data-id="commands"] .ptitle { margin-bottom: 6px; }
 .panels[data-page="approach"] .trow { padding: 3px 0; }
+/* Its checklist rows share the height: up to 46 px each, 32 px with 12 steps (Figma 210:25850). */
+.panels[data-page="approach"] .prows { display: flex; flex-direction: column; }
+.panels[data-page="approach"] .prow { flex: 1 0 32px; max-height: 46px; }
+.panels[data-page="approach"] .prow.has-btn { flex: none; max-height: none; }
 .panels[data-page="landed"] { grid-template-rows: minmax(0, 1fr) minmax(274px, auto) auto auto; }
 /* Settings: 64 px sections, and a touch area of 64 px around switches and segments. */
 .set-sec { min-height: 64px; }

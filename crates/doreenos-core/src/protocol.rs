@@ -206,6 +206,18 @@ pub struct PcSettings {
     /// Whether the PC looks for a newer DoreenOS, and what it found. Changed only on the PC.
     #[serde(default)]
     pub update: UpdateCheck,
+    /// How many checklists the player changed. They are edited only on the PC.
+    #[serde(default)]
+    pub checklists: ChecklistCount,
+}
+
+/// How many of the checklists are the player's own version.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize, Serialize)]
+pub struct ChecklistCount {
+    /// Changed by the player.
+    pub edited: usize,
+    /// All that can be changed.
+    pub total: usize,
 }
 
 /// Whether the PC looks for a newer DoreenOS. The device shows a line only for `Available`, and
@@ -213,7 +225,7 @@ pub struct PcSettings {
 #[derive(Debug, Clone, PartialEq, Eq, Default, Deserialize, Serialize)]
 #[serde(tag = "state", rename_all = "snake_case")]
 pub enum UpdateCheck {
-    /// It doesn't look: turned off in the tray menu, or DoreenOS runs without the tray app.
+    /// It doesn't look: turned off in the PC window, or DoreenOS runs without the tray app.
     #[default]
     Off,
     /// It looks once a day and knows of nothing newer.

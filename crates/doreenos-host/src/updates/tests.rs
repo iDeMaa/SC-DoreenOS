@@ -66,7 +66,7 @@ fn a_restart_does_not_notify_again() {
     let updates = Updates::load(dir.path());
 
     assert!(!updates.take_in(release("0.3.1"), &installed()));
-    // The tray line still comes back.
+    // The tray panel still shows it.
     assert_eq!(updates.found(), Some(release("0.3.1")));
 }
 
@@ -142,6 +142,19 @@ fn devices_hear_about_a_newer_version_only_while_checking() {
 
     updates.set_enabled(false);
     assert_eq!(updates.state(), UpdateCheck::Off);
+}
+
+#[test]
+fn the_last_check_is_known_once_there_was_one() {
+    let dir = tempfile::tempdir().unwrap();
+    let updates = Updates::load(dir.path());
+    assert_eq!(updates.last_check(), None);
+
+    updates.checked(false);
+    assert!(!updates.last_check().unwrap().worked);
+
+    updates.checked(true);
+    assert!(updates.last_check().unwrap().worked);
 }
 
 // ---- The download ----

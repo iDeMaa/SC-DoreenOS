@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>DoreenOS</title>
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="tray.css">
+  <script type="module" src="tray.js"></script>
+</head>
+<body>
+  <main class="tray" id="tray">
+    <header>
+      <svg width="22" height="24" viewBox="0 0 26 28" aria-hidden="true">
+        <path d="M23.4133 7.89054V17.973H20.205V9.7428L13.0777 5.62785L14.6818 2.84961L23.4133 7.89054Z" />
+        <path d="M12.5889 5.62785L5.46157 9.7428V17.973H2.25323V7.89054L10.9847 2.84961L12.5889 5.62785Z" />
+        <path class="violet" d="M21.565 21.1767L12.8332 26.2179L4.10173 21.1767L5.7059 18.3984L12.8332 22.5131L19.9608 18.3984L21.565 21.1767Z" />
+        <path d="M12.8333 11.2852L15.1853 12.6425V15.3573L12.8333 16.7146L10.4814 15.3573V12.6425L12.8333 11.2852Z" />
+      </svg>
+      <h1>DoreenOS</h1>
+      <span class="mono-xs" id="version"></span>
+    </header>
+    <button type="button" class="new-version" id="update" hidden></button>
+    <div class="status scroll" id="status"></div>
+    <div class="buttons" id="buttons"></div>
+    <footer id="footer"></footer>
+  </main>
+</body>
+</html>

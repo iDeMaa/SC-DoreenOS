@@ -293,6 +293,41 @@ async fn forgetting_another_device_keeps_the_socket_open() {
     assert_eq!(next(&mut client).await["page"], "flight");
 }
 
+// ---- Who is connected ----
+
+/// Waits until the server counts the device as connected (or not), up to 2 s.
+async fn wait_until_connected(link: &Link, id: u32, expected: bool) {
+    for _ in 0..100 {
+        if link.state.is_connected(id) == expected {
+            return;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    panic!("device {id}: is_connected never became {expected}");
+}
+
+#[tokio::test]
+async fn a_device_counts_as_connected_while_its_socket_is_open() {
+    let link = start_link(view(1, Context::Landed)).await;
+    assert!(!link.state.is_connected(1), "paired, but not open yet");
+
+    let client = connect_and_greet(&link).await;
+    assert!(link.state.is_connected(1));
+
+    drop(client);
+    wait_until_connected(&link, 1, false).await;
+}
+
+#[tokio::test]
+async fn a_forgotten_device_stops_counting_as_connected() {
+    let link = start_link(view(1, Context::Landed)).await;
+    let _client = connect_and_greet(&link).await;
+
+    link.state.forget(1);
+
+    wait_until_connected(&link, 1, false).await;
+}
+
 // ---- Presses ----
 
 /// Like `start_link`, with a fake gate that answers every press with `outcome` and reports

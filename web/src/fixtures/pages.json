@@ -138,50 +138,50 @@
         "code": "PROC 07",
         "rows": [
           {
-            "id": "r0",
+            "id": "clearance",
             "text": "Landing clearance received",
             "state": "check"
           },
           {
-            "id": "r1",
+            "id": "speed",
             "text": "Speed below 30 m/s",
             "state": "done",
             "value": "18.0 m/s"
           },
           {
-            "id": "r2",
+            "id": "gear",
             "text": "Landing gear down",
             "state": "done",
             "value": "DEPLOYED",
             "press": "gear"
           },
           {
-            "id": "r3",
+            "id": "prox_assist",
             "text": "Prox assist (landing) on",
             "state": "done",
             "value": "ON"
           },
           {
-            "id": "r4",
+            "id": "crew_briefed",
             "text": "Crew briefed, seats taken",
             "state": "check"
           },
           {
-            "id": "r5",
+            "id": "lights",
             "text": "Exterior lights on",
             "state": "done",
             "value": "ON",
             "press": "lights"
           },
           {
-            "id": "r6",
+            "id": "doors",
             "text": "Doors closed",
             "state": "done",
             "value": "CLOSED",
             "press": "doors_open"
           },
           {
-            "id": "r7",
+            "id": "touchdown",
             "text": "Touchdown",
             "state": "open"
           }
@@ -839,32 +839,32 @@
         "code": "",
         "rows": [
           {
-            "id": "r0",
+            "id": "shields",
             "text": "Shields powered",
             "state": "done"
           },
           {
-            "id": "r1",
+            "id": "weapons",
             "text": "Weapons powered",
             "state": "done"
           },
           {
-            "id": "r2",
+            "id": "weapon_ready",
             "text": "1+ weapon ready",
             "state": "done"
           },
           {
-            "id": "r3",
+            "id": "preset",
             "text": "Preset set",
             "state": "done"
           },
           {
-            "id": "r4",
+            "id": "scm",
             "text": "SCM spooled",
             "state": "done"
           },
           {
-            "id": "r5",
+            "id": "countermeasures",
             "text": "CM above 2",
             "state": "done"
           }
@@ -1571,22 +1571,22 @@
         "code": "PROC 08",
         "rows": [
           {
-            "id": "r0",
+            "id": "call_crew",
             "text": "Call your crew on comms",
             "state": "check"
           },
           {
-            "id": "r1",
+            "id": "beacon",
             "text": "Send a rescue beacon",
             "state": "check"
           },
           {
-            "id": "r2",
+            "id": "location",
             "text": "Read out your location",
             "state": "check"
           },
           {
-            "id": "r3",
+            "id": "wait_medic",
             "text": "Wait for a medic, stay calm",
             "state": "check"
           }
@@ -2002,28 +2002,28 @@
         "code": "PROC 09",
         "rows": [
           {
-            "id": "r0",
+            "id": "helmet",
             "text": "Helmet sealed",
             "state": "check"
           },
           {
-            "id": "r1",
+            "id": "buddy_check",
             "text": "Buddy check",
             "state": "check"
           },
           {
-            "id": "r2",
+            "id": "oxygen",
             "text": "O2 above safe return",
             "state": "done",
             "value": "70 %"
           },
           {
-            "id": "r3",
+            "id": "ship_in_sight",
             "text": "Ship in sight",
             "state": "check"
           },
           {
-            "id": "r4",
+            "id": "exit_point",
             "text": "Exit point marked",
             "state": "check"
           }
@@ -2606,38 +2606,38 @@
         "code": "PROC 04",
         "rows": [
           {
-            "id": "r0",
+            "id": "gear",
             "text": "Landing gear up",
             "state": "done",
             "value": "RETRACTED"
           },
           {
-            "id": "r1",
+            "id": "fuel",
             "text": "Hydrogen above 20 %",
             "state": "done",
             "value": "62 %"
           },
           {
-            "id": "r2",
+            "id": "quantum_fuel",
             "text": "Quantum fuel above 20 %",
             "state": "done",
             "value": "81 %"
           },
           {
-            "id": "r3",
+            "id": "shields",
             "text": "Shields powered",
             "state": "done",
             "value": "ON",
             "press": "pwr_shields"
           },
           {
-            "id": "r4",
+            "id": "hull",
             "text": "Hull above 75 %",
             "state": "done",
             "value": "100 %"
           },
           {
-            "id": "r5",
+            "id": "route",
             "text": "Route confirmed with crew",
             "state": "check"
           }
@@ -3245,38 +3245,38 @@
         "code": "PROC 04",
         "rows": [
           {
-            "id": "r0",
+            "id": "gear",
             "text": "Landing gear up",
             "state": "done",
             "value": "RETRACTED"
           },
           {
-            "id": "r1",
+            "id": "fuel",
             "text": "Hydrogen above 20 %",
             "state": "open",
             "value": "18 %"
           },
           {
-            "id": "r2",
+            "id": "quantum_fuel",
             "text": "Quantum fuel above 20 %",
             "state": "done",
             "value": "44 %"
           },
           {
-            "id": "r3",
+            "id": "shields",
             "text": "Shields powered",
             "state": "open",
             "value": "OFF",
             "press": "pwr_shields"
           },
           {
-            "id": "r4",
+            "id": "hull",
             "text": "Hull above 75 %",
             "state": "open",
             "value": "61 %"
           },
           {
-            "id": "r5",
+            "id": "route",
             "text": "Route confirmed with crew",
             "state": "check"
           }
@@ -3763,33 +3763,33 @@
         "code": "PROC 04",
         "rows": [
           {
-            "id": "r0",
+            "id": "gear",
             "text": "Landing gear up",
             "state": "no_data"
           },
           {
-            "id": "r1",
+            "id": "fuel",
             "text": "Hydrogen above 20 %",
             "state": "no_data"
           },
           {
-            "id": "r2",
+            "id": "quantum_fuel",
             "text": "Quantum fuel above 20 %",
             "state": "no_data"
           },
           {
-            "id": "r3",
+            "id": "shields",
             "text": "Shields powered",
             "state": "no_data",
             "press": "pwr_shields"
           },
           {
-            "id": "r4",
+            "id": "hull",
             "text": "Hull above 75 %",
             "state": "no_data"
           },
           {
-            "id": "r5",
+            "id": "route",
             "text": "Route confirmed with crew",
             "state": "check"
           }
@@ -4062,63 +4062,63 @@
         "code": "PROC 01",
         "rows": [
           {
-            "id": "r0",
+            "id": "crew_aboard",
             "text": "Crew aboard",
             "state": "check"
           },
           {
-            "id": "r1",
+            "id": "main_power",
             "text": "Main power on",
             "state": "done",
             "value": "ON",
             "press": "pwr_all"
           },
           {
-            "id": "r2",
+            "id": "engines",
             "text": "Engines on",
             "state": "open",
             "value": "OFF",
             "press": "pwr_engines"
           },
           {
-            "id": "r3",
+            "id": "doors",
             "text": "Doors closed",
             "state": "open",
             "value": "OPENED",
             "press": "doors_open"
           },
           {
-            "id": "r4",
+            "id": "locks",
             "text": "Door locks locked",
             "state": "open",
             "value": "UNLOCKED",
             "press": "doors_lock"
           },
           {
-            "id": "r5",
+            "id": "fuel",
             "text": "Fuel above 50 %",
             "state": "done",
             "value": "100 %"
           },
           {
-            "id": "r6",
+            "id": "quantum_fuel",
             "text": "Quantum fuel above 50 %",
             "state": "done",
             "value": "100 %"
           },
           {
-            "id": "r7",
+            "id": "hull",
             "text": "Hull above 90 %",
             "state": "done",
             "value": "100 %"
           },
           {
-            "id": "r8",
+            "id": "cargo",
             "text": "Cargo secured",
             "state": "check"
           },
           {
-            "id": "r9",
+            "id": "clearance",
             "text": "Departure clearance requested",
             "state": "check"
           }
@@ -4131,39 +4131,39 @@
         "code": "PROC 02",
         "rows": [
           {
-            "id": "r0",
+            "id": "landed",
             "text": "Landed",
             "state": "done"
           },
           {
-            "id": "r1",
+            "id": "gear",
             "text": "Landing gear down",
             "state": "done",
             "value": "DEPLOYED"
           },
           {
-            "id": "r2",
+            "id": "weapons_off",
             "text": "Weapons power off",
             "state": "done",
             "value": "OFF",
             "press": "pwr_weapons"
           },
           {
-            "id": "r3",
+            "id": "lights_off",
             "text": "Exterior lights off",
             "state": "done",
             "value": "OFF",
             "press": "lights"
           },
           {
-            "id": "r4",
+            "id": "engines_off",
             "text": "Engines off",
             "state": "done",
             "value": "OFF",
             "press": "pwr_engines"
           },
           {
-            "id": "r5",
+            "id": "flight_logged",
             "text": "Flight logged",
             "state": "check"
           }
@@ -4737,63 +4737,63 @@
         "code": "PROC 01",
         "rows": [
           {
-            "id": "r0",
+            "id": "crew_aboard",
             "text": "Crew aboard",
             "state": "check"
           },
           {
-            "id": "r1",
+            "id": "main_power",
             "text": "Main power on",
             "state": "done",
             "value": "ON",
             "press": "pwr_all"
           },
           {
-            "id": "r2",
+            "id": "engines",
             "text": "Engines on",
             "state": "done",
             "value": "ON",
             "press": "pwr_engines"
           },
           {
-            "id": "r3",
+            "id": "doors",
             "text": "Doors closed",
             "state": "done",
             "value": "CLOSED",
             "press": "doors_open"
           },
           {
-            "id": "r4",
+            "id": "locks",
             "text": "Door locks locked",
             "state": "done",
             "value": "LOCKED",
             "press": "doors_lock"
           },
           {
-            "id": "r5",
+            "id": "fuel",
             "text": "Fuel above 50 %",
             "state": "done",
             "value": "100 %"
           },
           {
-            "id": "r6",
+            "id": "quantum_fuel",
             "text": "Quantum fuel above 50 %",
             "state": "done",
             "value": "100 %"
           },
           {
-            "id": "r7",
+            "id": "hull",
             "text": "Hull above 90 %",
             "state": "done",
             "value": "100 %"
           },
           {
-            "id": "r8",
+            "id": "cargo",
             "text": "Cargo secured",
             "state": "check"
           },
           {
-            "id": "r9",
+            "id": "clearance",
             "text": "Departure clearance requested",
             "state": "check"
           }
@@ -4806,39 +4806,39 @@
         "code": "PROC 02",
         "rows": [
           {
-            "id": "r0",
+            "id": "landed",
             "text": "Landed",
             "state": "done"
           },
           {
-            "id": "r1",
+            "id": "gear",
             "text": "Landing gear down",
             "state": "done",
             "value": "DEPLOYED"
           },
           {
-            "id": "r2",
+            "id": "weapons_off",
             "text": "Weapons power off",
             "state": "done",
             "value": "OFF",
             "press": "pwr_weapons"
           },
           {
-            "id": "r3",
+            "id": "lights_off",
             "text": "Exterior lights off",
             "state": "open",
             "value": "ON",
             "press": "lights"
           },
           {
-            "id": "r4",
+            "id": "engines_off",
             "text": "Engines off",
             "state": "open",
             "value": "ON",
             "press": "pwr_engines"
           },
           {
-            "id": "r5",
+            "id": "flight_logged",
             "text": "Flight logged",
             "state": "check"
           }
@@ -5701,32 +5701,32 @@
         "code": "",
         "rows": [
           {
-            "id": "r0",
+            "id": "shields",
             "text": "Shields powered",
             "state": "done"
           },
           {
-            "id": "r1",
+            "id": "weapons",
             "text": "Weapons powered",
             "state": "done"
           },
           {
-            "id": "r2",
+            "id": "weapon_ready",
             "text": "1+ weapon ready",
             "state": "done"
           },
           {
-            "id": "r3",
+            "id": "preset",
             "text": "Preset set",
             "state": "done"
           },
           {
-            "id": "r4",
+            "id": "scm",
             "text": "SCM spooled",
             "state": "done"
           },
           {
-            "id": "r5",
+            "id": "countermeasures",
             "text": "CM above 2",
             "state": "done"
           }
@@ -6047,22 +6047,22 @@
         "code": "PROC 07",
         "rows": [
           {
-            "id": "r0",
+            "id": "helmet",
             "text": "Helmet sealed",
             "state": "check"
           },
           {
-            "id": "r1",
+            "id": "medpen_ammo",
             "text": "Medpen and ammo",
             "state": "check"
           },
           {
-            "id": "r2",
+            "id": "comms",
             "text": "Comms check with crew",
             "state": "check"
           },
           {
-            "id": "r3",
+            "id": "ship_locked",
             "text": "Ship locked",
             "state": "no_data"
           }
@@ -6474,38 +6474,38 @@
         "code": "PROC 05",
         "rows": [
           {
-            "id": "r0",
+            "id": "destination",
             "text": "Destination set",
             "state": "done",
             "value": "ArcCorp"
           },
           {
-            "id": "r1",
+            "id": "quantum_fuel",
             "text": "Quantum fuel above 20 %",
             "state": "done",
             "value": "100 %"
           },
           {
-            "id": "r2",
+            "id": "gear",
             "text": "Landing gear up",
             "state": "done",
             "value": "RETRACTED",
             "press": "gear"
           },
           {
-            "id": "r3",
+            "id": "spool",
             "text": "Drive spooled",
             "state": "open",
             "value": "64 %"
           },
           {
-            "id": "r4",
+            "id": "calibration",
             "text": "Calibrated",
             "state": "open",
             "value": "90 %"
           },
           {
-            "id": "r5",
+            "id": "crew_seated",
             "text": "Crew seated for the jump",
             "state": "check"
           }
@@ -7003,37 +7003,37 @@
         "code": "PROC 06",
         "rows": [
           {
-            "id": "r0",
+            "id": "gear",
             "text": "Landing gear up until approach",
             "state": "done",
             "value": "RETRACTED",
             "press": "gear"
           },
           {
-            "id": "r1",
+            "id": "lights",
             "text": "Exterior lights on",
             "state": "open",
             "value": "OFF",
             "press": "lights"
           },
           {
-            "id": "r2",
+            "id": "return_fuel",
             "text": "Q fuel for the return trip",
             "state": "done",
             "value": "100 %"
           },
           {
-            "id": "r3",
+            "id": "crew_seated",
             "text": "Crew seated for drop-out",
             "state": "check"
           },
           {
-            "id": "r4",
+            "id": "hailed",
             "text": "Destination hailed",
             "state": "check"
           },
           {
-            "id": "r5",
+            "id": "approach_briefed",
             "text": "Approach briefed",
             "state": "check"
           }
@@ -7531,37 +7531,37 @@
         "code": "PROC 06",
         "rows": [
           {
-            "id": "r0",
+            "id": "gear",
             "text": "Landing gear up until approach",
             "state": "done",
             "value": "RETRACTED",
             "press": "gear"
           },
           {
-            "id": "r1",
+            "id": "lights",
             "text": "Exterior lights on",
             "state": "open",
             "value": "OFF",
             "press": "lights"
           },
           {
-            "id": "r2",
+            "id": "return_fuel",
             "text": "Q fuel for the return trip",
             "state": "done",
             "value": "70 %"
           },
           {
-            "id": "r3",
+            "id": "crew_seated",
             "text": "Crew seated for drop-out",
             "state": "check"
           },
           {
-            "id": "r4",
+            "id": "hailed",
             "text": "Destination hailed",
             "state": "check"
           },
           {
-            "id": "r5",
+            "id": "approach_briefed",
             "text": "Approach briefed",
             "state": "check"
           }

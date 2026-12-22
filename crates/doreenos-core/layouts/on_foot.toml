@@ -37,10 +37,10 @@ kind = "procedure"
 title = "Away team"
 code = "PROC 07"
 rows = [
-  { text = "Helmet sealed", check = true },
-  { text = "Medpen and ammo", check = true },
-  { text = "Comms check with crew", check = true },
-  { text = "Ship locked", when = { field = "doors_lock", is = "LOCKED" }, value = "doors_lock" },
+  { id = "helmet", text = "Helmet sealed", check = true },
+  { id = "medpen_ammo", text = "Medpen and ammo", check = true },
+  { id = "comms", text = "Comms check with crew", check = true },
+  { id = "ship_locked", text = "Ship locked", when = { field = "doors_lock", is = "LOCKED" }, value = "doors_lock" },
 ]
 
 [[panel]]

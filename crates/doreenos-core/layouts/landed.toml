@@ -20,16 +20,16 @@ kind = "procedure"
 title = "Pre-flight"
 code = "PROC 01"
 rows = [
-  { text = "Crew aboard", check = true },
-  { text = "Main power on", when = { field = "pwr_plants", is = "on" }, value = "pwr_plants", press = "pwr_all" },
-  { text = "Engines on", when = { field = "pwr_engines", is = "on" }, value = "pwr_engines", press = "pwr_engines" },
-  { text = "Doors closed", when = { field = "doors_open", is = "CLOSED" }, value = "doors_open", press = "doors_open" },
-  { text = "Door locks locked", when = { field = "doors_lock", is = "LOCKED" }, value = "doors_lock", press = "doors_lock" },
-  { text = "Fuel above 50 %", when = { field = "h2_fuel", above = 50 }, value = "h2_fuel" },
-  { text = "Quantum fuel above 50 %", when = { field = "qt_fuel", above = 50 }, value = "qt_fuel" },
-  { text = "Hull above 90 %", when = { field = "hull", above = 90 }, value = "hull" },
-  { text = "Cargo secured", check = true },
-  { text = "Departure clearance requested", check = true },
+  { id = "crew_aboard", text = "Crew aboard", check = true },
+  { id = "main_power", text = "Main power on", when = { field = "pwr_plants", is = "on" }, value = "pwr_plants", press = "pwr_all" },
+  { id = "engines", text = "Engines on", when = { field = "pwr_engines", is = "on" }, value = "pwr_engines", press = "pwr_engines" },
+  { id = "doors", text = "Doors closed", when = { field = "doors_open", is = "CLOSED" }, value = "doors_open", press = "doors_open" },
+  { id = "locks", text = "Door locks locked", when = { field = "doors_lock", is = "LOCKED" }, value = "doors_lock", press = "doors_lock" },
+  { id = "fuel", text = "Fuel above 50 %", when = { field = "h2_fuel", above = 50 }, value = "h2_fuel" },
+  { id = "quantum_fuel", text = "Quantum fuel above 50 %", when = { field = "qt_fuel", above = 50 }, value = "qt_fuel" },
+  { id = "hull", text = "Hull above 90 %", when = { field = "hull", above = 90 }, value = "hull" },
+  { id = "cargo", text = "Cargo secured", check = true },
+  { id = "clearance", text = "Departure clearance requested", check = true },
 ]
 
 [[panel]]
@@ -38,12 +38,12 @@ kind = "procedure"
 title = "Shutdown"
 code = "PROC 02"
 rows = [
-  { text = "Landed", when = { field = "is_landed", is = "on" } },
-  { text = "Landing gear down", when = { field = "gear", is = "DEPLOYED" }, value = "gear" },
-  { text = "Weapons power off", when = { field = "pwr_weapons", is = "off" }, value = "pwr_weapons", press = "pwr_weapons" },
-  { text = "Exterior lights off", when = { field = "lights", is = "off" }, value = "lights", press = "lights" },
-  { text = "Engines off", when = { field = "pwr_engines", is = "off" }, value = "pwr_engines", press = "pwr_engines" },
-  { text = "Flight logged", check = true },
+  { id = "landed", text = "Landed", when = { field = "is_landed", is = "on" } },
+  { id = "gear", text = "Landing gear down", when = { field = "gear", is = "DEPLOYED" }, value = "gear" },
+  { id = "weapons_off", text = "Weapons power off", when = { field = "pwr_weapons", is = "off" }, value = "pwr_weapons", press = "pwr_weapons" },
+  { id = "lights_off", text = "Exterior lights off", when = { field = "lights", is = "off" }, value = "lights", press = "lights" },
+  { id = "engines_off", text = "Engines off", when = { field = "pwr_engines", is = "off" }, value = "pwr_engines", press = "pwr_engines" },
+  { id = "flight_logged", text = "Flight logged", check = true },
 ]
 
 [[panel]]

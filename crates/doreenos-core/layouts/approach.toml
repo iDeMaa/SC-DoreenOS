@@ -18,14 +18,14 @@ kind = "procedure"
 title = "Approach & landing"
 code = "PROC 07"
 rows = [
-  { text = "Landing clearance received", check = true },
-  { text = "Speed below 30 m/s", when = { field = "speed", below = 30 }, value = "speed" },
-  { text = "Landing gear down", when = { field = "gear", is = "DEPLOYED" }, value = "gear", press = "gear" },
-  { text = "Prox assist (landing) on", when = { field = "ifcs_prox_assist_landing", is = "on" }, value = "ifcs_prox_assist_landing" },
-  { text = "Crew briefed, seats taken", check = true },
-  { text = "Exterior lights on", when = { field = "lights", is = "on" }, value = "lights", press = "lights" },
-  { text = "Doors closed", when = { field = "doors_open", is = "CLOSED" }, value = "doors_open", press = "doors_open" },
-  { text = "Touchdown", when = { field = "is_landed", is = "on" } },
+  { id = "clearance", text = "Landing clearance received", check = true },
+  { id = "speed", text = "Speed below 30 m/s", when = { field = "speed", below = 30 }, value = "speed" },
+  { id = "gear", text = "Landing gear down", when = { field = "gear", is = "DEPLOYED" }, value = "gear", press = "gear" },
+  { id = "prox_assist", text = "Prox assist (landing) on", when = { field = "ifcs_prox_assist_landing", is = "on" }, value = "ifcs_prox_assist_landing" },
+  { id = "crew_briefed", text = "Crew briefed, seats taken", check = true },
+  { id = "lights", text = "Exterior lights on", when = { field = "lights", is = "on" }, value = "lights", press = "lights" },
+  { id = "doors", text = "Doors closed", when = { field = "doors_open", is = "CLOSED" }, value = "doors_open", press = "doors_open" },
+  { id = "touchdown", text = "Touchdown", when = { field = "is_landed", is = "on" } },
 ]
 
 # The device draws this one as a vertical-speed gauge.

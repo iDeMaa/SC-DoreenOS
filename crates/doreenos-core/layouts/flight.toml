@@ -67,12 +67,12 @@ kind = "procedure"
 title = "Cruise checks"
 code = "PROC 04"
 rows = [
-  { text = "Landing gear up", when = { field = "gear", is = "RETRACTED" }, value = "gear" },
-  { text = "Hydrogen above 20 %", when = { field = "h2_fuel", above = 20 }, value = "h2_fuel" },
-  { text = "Quantum fuel above 20 %", when = { field = "qt_fuel", above = 20 }, value = "qt_fuel" },
-  { text = "Shields powered", when = { field = "pwr_shields", is = "on" }, value = "pwr_shields", press = "pwr_shields" },
-  { text = "Hull above 75 %", when = { field = "hull", above = 75 }, value = "hull" },
-  { text = "Route confirmed with crew", check = true },
+  { id = "gear", text = "Landing gear up", when = { field = "gear", is = "RETRACTED" }, value = "gear" },
+  { id = "fuel", text = "Hydrogen above 20 %", when = { field = "h2_fuel", above = 20 }, value = "h2_fuel" },
+  { id = "quantum_fuel", text = "Quantum fuel above 20 %", when = { field = "qt_fuel", above = 20 }, value = "qt_fuel" },
+  { id = "shields", text = "Shields powered", when = { field = "pwr_shields", is = "on" }, value = "pwr_shields", press = "pwr_shields" },
+  { id = "hull", text = "Hull above 75 %", when = { field = "hull", above = 75 }, value = "hull" },
+  { id = "route", text = "Route confirmed with crew", check = true },
 ]
 
 [[panel]]

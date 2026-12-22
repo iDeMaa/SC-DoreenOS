@@ -191,12 +191,12 @@ function showProblem(result: Exclude<PairResult, { ok: true } | { reason: "wrong
     case "no_code":
       problemTitle.textContent = "No active code";
       problemText.textContent =
-        "On the PC, open the tray menu and choose Pair new device, then enter the code it shows.";
+        "On the PC, click the DoreenOS tray icon and choose Pair a device, then enter the code it shows.";
       break;
     case "full":
       problemTitle.textContent = "Too many devices";
       problemText.textContent =
-        "This PC already has 10 paired devices. On the PC, open the tray menu, choose Paired devices and forget one, then try again.";
+        "This PC already has 10 paired devices. On the PC, open DoreenOS, forget one under Devices, then try again.";
       break;
     case "unreachable":
       problemTitle.textContent = "Can't reach the PC";

@@ -17,4 +17,5 @@ pub mod store;
 pub mod tls;
 
 mod lan_guard;
+mod presence;
 mod ws;

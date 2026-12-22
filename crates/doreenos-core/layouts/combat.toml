@@ -80,12 +80,12 @@ id = "readiness"
 kind = "procedure"
 title = "Readiness"
 rows = [
-  { text = "Shields powered", when = { field = "pwr_shields", is = "on" } },
-  { text = "Weapons powered", when = { field = "pwr_weapons", is = "on" } },
-  { text = "1+ weapon ready", when = { field = "wpn_ready_count", above = 0 } },
-  { text = "Preset set", when = { field = "wpn_preset_name", not = "" } },
-  { text = "SCM spooled", when = { field = "master_spooled", is = "on" } },
-  { text = "CM above 2", when = { field = "wpn_decoys", above = 2 } },
+  { id = "shields", text = "Shields powered", when = { field = "pwr_shields", is = "on" } },
+  { id = "weapons", text = "Weapons powered", when = { field = "pwr_weapons", is = "on" } },
+  { id = "weapon_ready", text = "1+ weapon ready", when = { field = "wpn_ready_count", above = 0 } },
+  { id = "preset", text = "Preset set", when = { field = "wpn_preset_name", not = "" } },
+  { id = "scm", text = "SCM spooled", when = { field = "master_spooled", is = "on" } },
+  { id = "countermeasures", text = "CM above 2", when = { field = "wpn_decoys", above = 2 } },
 ]
 
 [[panel]]

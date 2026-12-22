@@ -1,4 +1,5 @@
 use super::*;
+use doreenos_core::protocol::ChecklistCount;
 
 fn ctx(dir: &std::path::Path) -> (Ctx, mpsc::UnboundedReceiver<HostRequest>) {
     let (_, update) = watch::channel(UpdateCheck::Off);
@@ -8,6 +9,7 @@ fn ctx(dir: &std::path::Path) -> (Ctx, mpsc::UnboundedReceiver<HostRequest>) {
         journal_dir: dir.join("test"),
         host,
         update,
+        checklists: ChecklistStore::new(dir).0,
     };
     (ctx, requests)
 }
@@ -26,6 +28,10 @@ fn read_sends_only_what_a_device_may_change() {
             log_days: 0,
             safe_return: 40,
             update: UpdateCheck::Off,
+            checklists: ChecklistCount {
+                edited: 0,
+                total: 9
+            },
         }
     );
 }

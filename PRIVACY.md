@@ -12,20 +12,21 @@ tracking. The people who make DoreenOS never receive your data.
 | A paired device | DoreenOS | Your button presses, settings and pairing code |
 
 DoreenOS accepts connections only from local network addresses, and shows game data only to devices you
-paired with a code. You can remove a device at any time under **Paired devices** in the tray menu.
+paired with a code. You can remove a device at any time under **Devices** in the DoreenOS window on the PC.
 
 ## The one internet request
 
 A minute after it starts, and then once a day, DoreenOS asks GitHub for the newest version. The request holds
 only the program's name, DoreenOS: no version, telemetry, player name or device name. GitHub sees your internet address, as with any website, and
 [its own privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
-applies. Turn it off with **Check for updates** in the tray menu.
+applies. Turn it off with **Check for updates** under **Settings** in the DoreenOS window on the PC.
 
 ## What is kept, and for how long
 
 | What | Where | How long |
 | --- | --- | --- |
 | Settings | `%APPDATA%\DoreenOS` on the PC | Until you delete them |
+| Your own checklists | `%APPDATA%\DoreenOS` on the PC | Until you press **Reset to original** on the Checklists page, or delete them |
 | Logbook: sessions, flights, landings, jumps, your last ship | `%APPDATA%\DoreenOS` on the PC | Until you press **CLEAR LOG**. You can have the travel log's entries removed after 1, 7 or 30 days |
 | Game passphrase, paired devices, certificate key | Windows Credential Manager on the PC | Until you delete them |
 | Display settings, ticks, marks, last known values | The paired device's browser | Until you press **CLEAR** under Settings › Data, or clear the browser's site data |

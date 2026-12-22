@@ -30,25 +30,32 @@ game memory or game files.
 1. Download the newest `DoreenOS_..._x64-setup.exe` from the
    [Releases page](https://github.com/iDeMaa/SC-DoreenOS/releases/latest) and run it. If SmartScreen warns, choose **More info › Run anyway**.
 2. In Star Citizen, turn on telemetry in the options and copy its passphrase.
-3. DoreenOS opens **Game link** the first time. Paste the passphrase and save.
-4. To start DoreenOS with Windows, tick **Start with Windows** in the tray menu.
+3. DoreenOS opens its window the first time. Paste the passphrase and choose **Link the game**.
+4. To start DoreenOS with Windows, choose it on **Home** the first time, or later under **Settings**.
 
 Leave the game's **Local Services Access** on **Local Only**. DoreenOS doesn't need more.
 
 ## Use it on another device
 
-1. Tray menu › **Pair new device**.
-2. On the device, scan the QR code (or open the address shown) and type the 6-digit code.
-3. Add the page to the home screen to use it as an app.
+1. Click the DoreenOS icon in the Windows tray and choose **Pair a device**.
+2. On the device, scan the first QR code and install the certificate. A device needs this only once.
+3. Choose **Next: Pair** on the PC and scan the second QR code, or open the address shown and type the 6-digit code.
+4. Add the page to the home screen to use it as an app.
 
-Paired devices and the game link are managed only on the PC (tray menu). Use DoreenOS on a network you
+Paired devices and the game link are managed only in the DoreenOS window on the PC. Use DoreenOS on a network you
 trust, such as your home network.
+
+## Make the checklists yours
+
+Open **Checklists** in the DoreenOS window to add, reword, move, hide or delete steps. A change shows on your devices
+at once. Steps the game ticks for you can be moved and hidden, but not reworded or deleted. **Reset to original** brings
+the first list back. Your version is kept in `%APPDATA%\DoreenOS\checklists.toml`.
 
 ## Updates
 
 A minute after it starts, and then once a day, DoreenOS asks GitHub for the newest release of this repository.
 The request holds only the program's name: no telemetry, no version, nothing about you or your devices. It never
-downloads or installs anything by itself. Turn it off with **Check for updates** in the tray menu.
+downloads or installs anything by itself. Turn it off with **Check for updates** under **Settings** in the DoreenOS window.
 
 ## Build from source
 

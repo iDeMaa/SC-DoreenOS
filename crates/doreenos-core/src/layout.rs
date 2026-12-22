@@ -142,7 +142,8 @@ pub const ARMED_FIELDS: &[&str] = &[
 /// One procedure row.
 #[derive(Debug, Clone)]
 pub struct RowSpec {
-    /// Row id: its position, so roleplay ticks survive a label change.
+    /// Permanent row id, unique in its procedure: ticks on the devices and the player's own
+    /// checklists point at it. A row without one in the file gets its position (`r0`).
     pub id: String,
     /// What to do.
     pub text: String,
@@ -261,6 +262,7 @@ struct RawItem {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct RawRow {
+    id: Option<String>,
     text: String,
     when: Option<RawCondition>,
     value: Option<String>,
@@ -344,6 +346,7 @@ fn check_panel(p: RawPanel) -> Result<PanelSpec, LayoutError> {
                 .enumerate()
                 .map(|(i, r)| check_row(i, r))
                 .collect::<Result<_, _>>()
+                .and_then(unique_rows)
                 .map_err(&fail)?,
         },
         RawKind::Phases => {
@@ -503,11 +506,20 @@ fn check_row(index: usize, raw: RawRow) -> Result<RowSpec, String> {
         None => String::new(),
     };
     Ok(RowSpec {
-        id: format!("r{index}"),
+        id: raw.id.unwrap_or_else(|| format!("r{index}")),
         text: raw.text,
         kind,
         press,
     })
+}
+
+/// Refuses two rows with one id: a tick on one would tick both.
+fn unique_rows(rows: Vec<RowSpec>) -> Result<Vec<RowSpec>, String> {
+    let mut seen = std::collections::HashSet::new();
+    match rows.iter().find(|r| !seen.insert(r.id.as_str())) {
+        Some(twice) => Err(format!("the row id `{}` is used twice", twice.id)),
+        None => Ok(rows),
+    }
 }
 
 /// `is = "X"` or `is = ["X", "Y"]`.
@@ -715,6 +727,11 @@ impl Layouts {
     /// The layout for a page, if it has one.
     pub fn get(&self, page: Context) -> Option<&Layout> {
         self.pages.get(&page)
+    }
+
+    /// The layout for a page, to change it.
+    pub(crate) fn get_mut(&mut self, page: Context) -> Option<&mut Layout> {
+        self.pages.get_mut(&page)
     }
 }
 

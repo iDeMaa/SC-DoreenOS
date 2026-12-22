@@ -11,7 +11,7 @@ import { bar as phoneBar, cell, cells, event, events, isPhone, line, ptitle } fr
 
 const NO = "—";
 /** DoreenOS version, as in the root Cargo.toml. */
-const VERSION = "0.3.0";
+const VERSION = "0.4.0";
 const KNOWN = "dos-last-known";
 const SUMMARY = "dos-summary";
 const KEEP = ["location", "location_system", "h2_fuel", "qt_fuel", "hull", "pwr_engines"];

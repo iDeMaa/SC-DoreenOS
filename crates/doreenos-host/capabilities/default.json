@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "What the pairing, devices, game link and update windows may call.",
-  "windows": ["pair", "devices", "game", "update"],
+  "description": "What the DoreenOS window and the tray panel may call.",
+  "windows": ["main", "tray"],
   "permissions": ["core:default"]
 }

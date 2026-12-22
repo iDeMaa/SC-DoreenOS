@@ -45,10 +45,10 @@ kind = "procedure"
 title = "Refuel"
 code = "PROC 11"
 rows = [
-  { text = "Station keeping steady", when = { field = "speed", below = 1 }, value = "speed" },
-  { text = "Fuel arm connected", check = true },
-  { text = "Amount agreed", check = true },
-  { text = "Disconnect and clear", check = true },
+  { id = "station_keeping", text = "Station keeping steady", when = { field = "speed", below = 1 }, value = "speed" },
+  { id = "arm_connected", text = "Fuel arm connected", check = true },
+  { id = "amount", text = "Amount agreed", check = true },
+  { id = "disconnect", text = "Disconnect and clear", check = true },
 ]
 
 [[panel]]

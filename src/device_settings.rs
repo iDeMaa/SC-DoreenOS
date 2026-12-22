@@ -7,6 +7,7 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+use crate::checklists::ChecklistStore;
 use doreenos_core::protocol::{PcSettings, SettingsAsk, SettingsReply, UpdateCheck};
 use doreenos_link::input::SettingsRequest;
 use doreenos_link::settings::Settings;
@@ -35,6 +36,8 @@ pub(crate) struct Ctx {
     pub(crate) host: mpsc::UnboundedSender<HostRequest>,
     /// What the tray app last said about updates.
     pub(crate) update: watch::Receiver<UpdateCheck>,
+    /// The player's checklists, for the count of changed ones.
+    pub(crate) checklists: ChecklistStore,
 }
 
 /// Answers every Settings ask until the link server goes away.
@@ -130,6 +133,7 @@ fn state(ctx: &Ctx) -> PcSettings {
         log_days: settings.log_days,
         safe_return: settings.safe_return,
         update: ctx.update.borrow().clone(),
+        checklists: ctx.checklists.count(),
     }
 }
 

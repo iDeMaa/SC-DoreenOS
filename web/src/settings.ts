@@ -350,9 +350,19 @@ function pages(): string {
 
 function procedures(): string {
   const safe = String(pc?.safe_return ?? 40);
+  const lists = pc?.checklists;
   return (
     `<h2 class="set-title" id="set-title"><b>//</b> PROCEDURES</h2>` +
     `<p class="set-text">Checklists on Landed, EVA, Downed and the other pages.</p>` +
+    row(
+      "YOUR CHECKLISTS",
+      "Write, move and hide steps in DoreenOS on your PC, under Checklists.",
+      !lists
+        ? ""
+        : lists.edited
+          ? `<span class="set-status count" data-l="good"><i class="sev" data-l="good"></i>${lists.edited} OF ${lists.total} EDITED</span>`
+          : `<span class="set-status count">NONE EDITED</span>`,
+    ) +
     row(
       "SAFE RETURN",
       "EVA oxygen to turn back at. The EVA page, its checklist and the oxygen warning follow it.",
@@ -402,10 +412,10 @@ function about(): string {
     : update.state === "off"
       ? "DoreenOS isn't looking for updates, so it sends nothing to the internet."
       : "Once a day, the PC asks GitHub for the newest version. That request holds no telemetry, player name or device name. " +
-        "GitHub sees your internet address, as with any website. Turn it off with Check for updates in the PC's tray menu.";
+        "GitHub sees your internet address, as with any website. Turn it off with Check for updates in the DoreenOS window on your PC, under Settings.";
   return (
     `<h2 class="set-title" id="set-title"><b>//</b> ABOUT</h2>` +
-    `<p class="set-text">DoreenOS 0.3.0 by DeMaa.</p>` +
+    `<p class="set-text">DoreenOS 0.4.0 by DeMaa.</p>` +
     `<p class="set-text">This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games. ` +
     `It reads the game's local telemetry and sends actions only when you tap a button.</p>` +
     line +

@@ -33,10 +33,10 @@ kind = "procedure"
 title = "Downed"
 code = "PROC 08"
 rows = [
-  { text = "Call your crew on comms", check = true },
-  { text = "Send a rescue beacon", check = true },
-  { text = "Read out your location", check = true },
-  { text = "Wait for a medic, stay calm", check = true },
+  { id = "call_crew", text = "Call your crew on comms", check = true },
+  { id = "beacon", text = "Send a rescue beacon", check = true },
+  { id = "location", text = "Read out your location", check = true },
+  { id = "wait_medic", text = "Wait for a medic, stay calm", check = true },
 ]
 
 [[panel]]

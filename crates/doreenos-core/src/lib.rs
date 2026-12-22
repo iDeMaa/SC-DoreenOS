@@ -2,6 +2,8 @@
 #![warn(missing_docs)]
 /// Fills a page's view from a frame and its layout.
 pub mod builder;
+/// The player's own checklists: which steps they moved, hid, reworded, removed or added.
+pub mod checklists;
 /// The DoreenOS pages a player can be on, and how long each must hold before it shows.
 pub mod context;
 /// Values DoreenOS works out from the frames over time (fuel burn, jumps, sessions, logs).

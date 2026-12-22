@@ -346,3 +346,22 @@ fn the_stamp_changes_when_an_override_is_saved() {
     );
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+#[test]
+fn row_ids_come_from_the_file_or_the_position_and_are_unique() {
+    let rows = |rows: &str| {
+        Layout::parse(&format!(
+            "[[panel]]\nid = \"p\"\nkind = \"procedure\"\nrows = [{rows}]"
+        ))
+    };
+    let layout =
+        rows(r#"{ id = "pad", text = "Pad", check = true }, { text = "x", check = true }"#)
+            .unwrap();
+    let Body::Procedure { rows: read, .. } = &layout.panels[0].body else {
+        panic!("not a procedure")
+    };
+    assert_eq!((read[0].id.as_str(), read[1].id.as_str()), ("pad", "r1"));
+    let twice =
+        rows(r#"{ id = "a", text = "x", check = true }, { id = "a", text = "y", check = true }"#);
+    assert!(twice.unwrap_err().to_string().contains("`a` is used twice"));
+}

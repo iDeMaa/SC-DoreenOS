@@ -6,7 +6,7 @@
 
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
-use std::time::Duration;
+use std::time::{Duration, SystemTime};
 
 use anyhow::Context;
 use doreenos_core::protocol::UpdateCheck;
@@ -51,7 +51,7 @@ struct Answer {
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(default)]
 struct Saved {
-    /// The tray's "Check for updates".
+    /// Settings › "Check for updates".
     check: bool,
     /// The version the last Windows notification was about.
     notified: Option<Version>,
@@ -66,12 +66,22 @@ impl Default for Saved {
     }
 }
 
+/// How the newest look at GitHub went.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct LastCheck {
+    pub at: SystemTime,
+    /// `false` when GitHub gave no usable answer.
+    pub worked: bool,
+}
+
 /// The update notice's state, for the whole life of the tray app.
 pub struct Updates {
     file: PathBuf,
     saved: Mutex<Saved>,
     /// The newer version, once a check found one.
     found: Mutex<Option<Release>>,
+    /// The newest check since the start, if there was one.
+    last_check: Mutex<Option<LastCheck>>,
     /// Starts a check now instead of at the next planned time.
     pub check_now: Notify,
 }
@@ -91,16 +101,17 @@ impl Updates {
             file,
             saved: Mutex::new(saved),
             found: Mutex::new(None),
+            last_check: Mutex::new(None),
             check_now: Notify::new(),
         }
     }
 
-    /// Whether "Check for updates" is ticked.
+    /// Whether "Check for updates" is on.
     pub fn enabled(&self) -> bool {
         self.saved.lock().unwrap().check
     }
 
-    /// Ticks or unticks "Check for updates". Off also forgets the version found.
+    /// Turns "Check for updates" on or off. Off also forgets the version found.
     pub fn set_enabled(&self, on: bool) {
         self.change(|saved| saved.check = on);
         if on {
@@ -113,6 +124,17 @@ impl Updates {
     /// The newer version, if there is one.
     pub fn found(&self) -> Option<Release> {
         self.found.lock().unwrap().clone()
+    }
+
+    /// When the newest check since the start ran, and whether it worked.
+    pub fn last_check(&self) -> Option<LastCheck> {
+        *self.last_check.lock().unwrap()
+    }
+
+    /// Remembers that a check just ended.
+    pub fn checked(&self, worked: bool) {
+        let at = SystemTime::now();
+        *self.last_check.lock().unwrap() = Some(LastCheck { at, worked });
     }
 
     /// What devices get to know.
@@ -158,6 +180,11 @@ pub fn newest_release_url() -> String {
 /// Where "Get the installer" goes. Built here, so GitHub's answer can't send you elsewhere.
 pub fn release_page() -> String {
     format!("https://github.com/{REPOSITORY}/releases/latest")
+}
+
+/// The public repository, for the About links.
+pub fn repository_page() -> String {
+    format!("https://github.com/{REPOSITORY}")
 }
 
 /// Asks for the newest release. GitHub wants to know which program asks, so the request says

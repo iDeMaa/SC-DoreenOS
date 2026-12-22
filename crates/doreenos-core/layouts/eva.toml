@@ -50,11 +50,11 @@ kind = "procedure"
 title = "EVA"
 code = "PROC 09"
 rows = [
-  { text = "Helmet sealed", check = true },
-  { text = "Buddy check", check = true },
-  { text = "O2 above safe return", when = { field = "oxygen", above = "safe_return" }, value = "oxygen" },
-  { text = "Ship in sight", check = true },
-  { text = "Exit point marked", check = true },
+  { id = "helmet", text = "Helmet sealed", check = true },
+  { id = "buddy_check", text = "Buddy check", check = true },
+  { id = "oxygen", text = "O2 above safe return", when = { field = "oxygen", above = "safe_return" }, value = "oxygen" },
+  { id = "ship_in_sight", text = "Ship in sight", check = true },
+  { id = "exit_point", text = "Exit point marked", check = true },
 ]
 
 [[panel]]

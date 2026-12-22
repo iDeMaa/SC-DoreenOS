@@ -2,6 +2,8 @@
 //! (`crates/doreenos-host`). Both call [`start`] and keep the [`Running`] it returns.
 #![warn(missing_docs)]
 
+/// The player's own checklists on disk, and the edits the PC app makes to them.
+pub mod checklists;
 mod device_settings;
 pub use device_settings::{CLEAR_MARKER, HostRequest};
 
@@ -10,8 +12,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::Context;
+use checklists::ChecklistStore;
 use doreenos_core::builder::action_of;
-use doreenos_core::layout::Layouts;
 use doreenos_core::protocol::{PressOutcome, UpdateCheck, View};
 use doreenos_core::resolver::ModeResolver;
 use doreenos_core::scenarios;
@@ -115,6 +117,8 @@ pub struct Running {
     pub activity: ActivityLog,
     /// The game link's state, for the tray app's status line.
     pub game_status: watch::Receiver<ConnectionStatus>,
+    /// The actions the game allows, or `None` while it isn't linked.
+    pub game_actions: stream::ActionsReceiver,
     /// The device app's address, such as `https://192.168.1.42:7322`.
     pub app_url: String,
     /// The helper page's address, such as `http://192.168.1.42:7321`.
@@ -125,6 +129,8 @@ pub struct Running {
     /// What the device's Settings page says about updates. Starts as `Off`: the app that runs
     /// DoreenOS does the looking and sends each change here.
     pub update: watch::Sender<UpdateCheck>,
+    /// The player's checklists: read and change them here. A change shows on the devices at once.
+    pub checklists: ChecklistStore,
     /// The SDK task that talks to the game, stopped on drop.
     game: GameTask,
     /// Our own background tasks, stopped on drop.
@@ -233,7 +239,7 @@ pub async fn start_with_mock_interval(
         (None, _) => unreachable!("fake games always have a mock server"),
     };
     if pasted.is_empty() {
-        warn!("no game passphrase: paste it in the tray app's Game link window");
+        warn!("no game passphrase: paste it under Game link in the DoreenOS window");
     }
 
     // The task connects, streams frames and reconnects after a failure.
@@ -241,6 +247,7 @@ pub async fn start_with_mock_interval(
     // The gate fires actions on the game task's current session; the tray shows its status.
     let channel = receivers.channel.clone();
     let game_status = receivers.status.clone();
+    let game_actions = receivers.actions.clone();
     let allowlist = tokio::spawn(log_allowlist(receivers.actions.clone()));
     let recorder = match record {
         Some(path) => Some(tokio::spawn(record_frames(path, receivers.frames.clone()))),
@@ -257,14 +264,10 @@ pub async fn start_with_mock_interval(
     );
 
     // Page layouts: built in, or a file of the same name in the settings' layouts folder.
-    let layouts_dir = settings_dir.join("layouts");
-    let (layouts, problems) = Layouts::with_overrides(&layouts_dir);
-    for problem in problems {
-        warn!("layout not used, keeping the built-in one: {problem}");
-    }
-    // Hot reload: a saved override file shows on the devices within a second or so.
-    let (layouts_tx, layouts) = watch::channel(layouts);
-    let reload = tokio::spawn(watch_layouts(layouts_dir, layouts_tx));
+    // The player's own checklists go on top.
+    let (checklists, layouts) = ChecklistStore::new(settings_dir);
+    // Hot reload: a saved file shows on the devices within a second or so.
+    let reload = tokio::spawn(watch_layouts(checklists.clone()));
 
     // The session reads the SDK channels and publishes a new View whenever what the device
     // shows changes.
@@ -326,6 +329,7 @@ pub async fn start_with_mock_interval(
             journal_dir,
             host: host_tx,
             update: update_rx,
+            checklists: checklists.clone(),
         },
     ));
 
@@ -349,10 +353,12 @@ pub async fn start_with_mock_interval(
         views: rx,
         activity,
         game_status,
+        game_actions,
         app_url,
         setup_url,
         host_requests: Some(host_requests),
         update,
+        checklists,
         game: game_task,
         tasks: [
             session.abort_handle(),
@@ -385,16 +391,6 @@ impl Running {
     }
 }
 
-/// The game link's state in a few words, for the tray app.
-pub fn describe(status: &ConnectionStatus) -> &'static str {
-    match status {
-        ConnectionStatus::Connected => "Connected to the game",
-        ConnectionStatus::Connecting => "Looking for the game",
-        ConnectionStatus::Unauthenticated => "The game refused the passphrase",
-        ConnectionStatus::Disconnected { .. } | ConnectionStatus::Stale => "Game not running",
-    }
-}
-
 /// Answers every Logbook ask, one at a time, until the link server goes away. Reading files
 /// happens off the async threads, so a big logbook never holds up the views.
 async fn answer_logbook(
@@ -418,31 +414,24 @@ async fn answer_logbook(
     }
 }
 
-/// How often the layouts folder is looked at for saved overrides.
+/// How often the layouts folder and the checklists file are looked at for changes.
 const LAYOUT_POLL: Duration = Duration::from_secs(1);
 
-/// Reloads the layouts whenever an override file in `dir` is added, saved or removed. A file
-/// with a problem keeps the built-in layout and says why in the log.
-async fn watch_layouts(dir: PathBuf, layouts: watch::Sender<Layouts>) {
-    let mut seen = Layouts::stamp(&dir);
+/// Reloads the layouts whenever an override file or the checklists file is added, saved or
+/// removed. A file with a problem keeps the built-in version and says why in the log.
+async fn watch_layouts(checklists: ChecklistStore) {
+    let mut seen = checklists.stamp();
     let mut every = tokio::time::interval(LAYOUT_POLL);
     loop {
         every.tick().await;
-        let now = Layouts::stamp(&dir);
-        if now == seen {
+        if checklists.stamp() == seen {
             continue;
         }
         // An editor may still be writing: wait a moment, then read what is there.
         tokio::time::sleep(Duration::from_millis(200)).await;
-        seen = Layouts::stamp(&dir);
-        let (fresh, problems) = Layouts::with_overrides(&dir);
-        for problem in &problems {
-            warn!("layout not used, keeping the built-in one: {problem}");
-        }
-        info!(problems = problems.len(), "layouts reloaded");
-        if layouts.send(fresh).is_err() {
-            return; // the session ended
-        }
+        seen = checklists.stamp();
+        checklists.reload();
+        info!("layouts reloaded");
     }
 }
 
