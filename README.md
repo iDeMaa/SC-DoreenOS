@@ -45,6 +45,12 @@ Leave the game's **Local Services Access** on **Local Only**. DoreenOS doesn't n
 Paired devices and the game link are managed only in the DoreenOS window on the PC. Use DoreenOS on a network you
 trust, such as your home network.
 
+## Pick a page per device
+
+Each device has its own page. Tap the page name, or swipe, to pick one: it stays on that device until you choose another
+page or **AUTO**, also when you leave your seat. Other devices keep their own page. Only Offline, Not in game and Downed
+cover it, for as long as they last. Swiping to the page AUTO would show turns **AUTO** back on. After DoreenOS restarts, every device is on **AUTO** again.
+
 ## Make the checklists yours
 
 Open **Checklists** in the DoreenOS window to add, reword, move, hide or delete steps. A change shows on your devices
