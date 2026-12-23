@@ -7,8 +7,8 @@
 use crate::derive::Derived;
 use crate::layout::{Body, Condition, Item, Layout, RowKind, Test, ToggleSpec};
 use crate::view::{
-    Alert, Annunciator, Bar, Contract, PageView, Panel, Readout, Row, RowState, Severity, Ship,
-    Size, Toggle,
+    Alert, Annunciator, Bar, Contract, Gun, PageView, Panel, Readout, Row, RowState, Severity,
+    Ship, Size, Toggle,
 };
 use sc_field_catalog::{FieldDef, Limits, NO_DATA, Surface, Value, field, fixed_point, format};
 use sc_telemetry_proto::v1::TelemetryStreamResponse as Frame;
@@ -510,6 +510,42 @@ pub(crate) fn holds(frame: Option<&Frame>, condition: &Condition) -> bool {
     }
 }
 
+/// The ship's guns, one entry for each name, in the game's order. Guns outside the active preset
+/// come last. If the game marks no gun as in the preset, they all count as in it.
+fn guns(frame: Option<&Frame>) -> Vec<Gun> {
+    let weapons = frame
+        .and_then(|f| f.weapons.as_ref())
+        .map_or(&[][..], |w| &w.weapons);
+    let none_marked = weapons.iter().all(|w| !w.contained_in_preset);
+    let mut guns: Vec<Gun> = Vec::new();
+    for w in weapons {
+        let name = match w.name.trim() {
+            "" => "Unnamed gun",
+            name => name,
+        };
+        let in_preset = none_marked || w.contained_in_preset;
+        let at = guns
+            .iter()
+            .position(|g| g.name == name && g.in_preset == in_preset)
+            .unwrap_or_else(|| {
+                guns.push(Gun {
+                    name: name.to_owned(),
+                    ready: 0,
+                    fitted: 0,
+                    unpowered: 0,
+                    in_preset,
+                });
+                guns.len() - 1
+            });
+        let gun = &mut guns[at];
+        gun.fitted += 1;
+        gun.ready += usize::from(w.ready_to_fire);
+        gun.unpowered += usize::from(!w.is_powered);
+    }
+    guns.sort_by_key(|g| !g.in_preset);
+    guns
+}
+
 fn panel(frame: Option<&Frame>, id: &str, title: &str, body: &Body, derived: &Derived) -> Panel {
     let (id, title) = (id.to_string(), title.to_string());
     match body {
@@ -522,6 +558,11 @@ fn panel(frame: Option<&Frame>, id: &str, title: &str, body: &Body, derived: &De
             id,
             title,
             items: specs.iter().map(|s| toggle(frame, s)).collect(),
+        },
+        Body::Guns => Panel::Guns {
+            id,
+            title,
+            items: guns(frame),
         },
         Body::Log { only, limit } => Panel::Log {
             id,

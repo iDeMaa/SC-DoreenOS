@@ -1290,6 +1290,19 @@ body[data-fig="true"] .sum .k { font: 600 16px/1.1 "Rajdhani", sans-serif; lette
 .farm { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--dos-color-holo-dim); font: 600 16px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.12em; color: var(--dos-label); white-space: nowrap; }
 .farm[data-on="true"] { border-color: var(--dos-color-good); color: var(--dos-color-good); }
 
+/* Gun list (Combat, Figma 216:24893): a row per kind of gun. With a list, the weapon settings
+   move to the bottom of the panel. */
+.guns { flex: none; margin: -6px 0 14px; }
+.guns ~ .ftitle { margin-top: auto; }
+.gun-cap { display: flex; align-items: center; justify-content: space-between; height: 22px; }
+.gun { display: flex; align-items: center; gap: 10px; height: 32px; }
+.gun .sev { width: 10px; height: 10px; margin: 0 2px; }
+.gun .sev[data-l="warning"] { width: 12px; height: 12px; margin: 0 1px; }
+.gun .name { flex: 1; min-width: 0; overflow: hidden; font: 600 16px/18px "Rajdhani", sans-serif; letter-spacing: 0.12em; color: var(--dos-color-text); text-overflow: ellipsis; white-space: nowrap; }
+.gun .v { flex: none; font: 400 18px/20px "Share Tech Mono", monospace; color: var(--dos-color-text); white-space: nowrap; }
+.gun[data-l="warning"] .v { color: var(--dos-color-warning); }
+.gun[data-out="true"] .name, .gun[data-out="true"]:not([data-l="warning"]) .v { color: var(--dos-label); }
+
 /* Readiness row (Combat) */
 .panel.fig[data-id="readiness"] { flex-direction: row; align-items: center; gap: 28px; padding: 10px 20px; }
 .ready-count { display: flex; flex-direction: column; gap: 2px; }
@@ -2118,6 +2131,11 @@ body[data-swipe] .page-title { border-bottom-color: transparent; }
   .p-segs i.lit { background: var(--v, var(--dos-color-holo)); }
   .p-bar .v { flex: none; min-width: 60px; text-align: right; font: 400 16px/1.1 "Share Tech Mono", monospace; white-space: nowrap; }
   .p-bar + .p-cells { margin-top: 10px; }
+
+  .guns { margin: 10px 0 0; }
+  .gun-cap { height: 24px; }
+  #app .gun-cap .k { font: 600 14px/15px "Rajdhani", sans-serif; letter-spacing: 0.1em; color: var(--dos-label); }
+  .gun { height: 34px; }
 
   .p-row { display: flex; align-items: center; gap: 10px; min-height: 36px; border-bottom: 1px solid var(--dos-color-grid); }
   .p-row:last-of-type { border-bottom: 0; }

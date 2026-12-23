@@ -8,7 +8,7 @@ import type { Annunciator, Contract, Panel, Readout, Row, Toggle, View } from ".
 import { clearChecks, isTicked, tickTime, toggleTick } from "./checks";
 import { onViewForPresses, pressLook, tapButton } from "./presses";
 import {
-  FIGMA_PAGES, MERGED, PROC_NOTES, addMark, clock, figmaReadouts, localButtons, mark, pageStatus, pinged, readiness,
+  FIGMA_PAGES, MERGED, PROC_NOTES, addMark, clock, figmaReadouts, gunList, localButtons, mark, pageStatus, pinged, readiness,
   noHeading, recent, resetSession, shown, trackClocks, worded,
 } from "./pages";
 import { bootView, notInGameHtml, offlineHtml, trackKnown } from "./status";
@@ -480,6 +480,8 @@ function panelHtml(page: string, panel: Panel): string {
           })
           .join("")}</ol>`
       );
+    case "guns":
+      return title(panel.title) + gunList(panel.items);
     case "log":
       return title(panel.title) + recent("", panel.entries);
   }

@@ -71,6 +71,8 @@ pub enum Body {
         /// State names, in order.
         steps: Vec<String>,
     },
+    /// The ship's guns, one row for each kind.
+    Guns,
     /// The session log (DoreenOS's own), newest first.
     Log {
         /// Only these kinds; every kind when empty.
@@ -213,6 +215,7 @@ enum RawKind {
     Toggles,
     Procedure,
     Phases,
+    Guns,
     Log,
 }
 
@@ -365,6 +368,7 @@ fn check_panel(p: RawPanel) -> Result<PanelSpec, LayoutError> {
                 steps: p.steps,
             }
         }
+        RawKind::Guns => Body::Guns,
         RawKind::Log => Body::Log {
             only: p.only,
             limit: p.limit.unwrap_or(8),

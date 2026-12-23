@@ -24,7 +24,7 @@ use doreenos_core::takeover::{Takeover, TakeoverTracker};
 use doreenos_core::view::{PageView, Panel};
 use doreenos_link::input::PageChoice;
 use sc_telemetry_client::{ConnectionStatus, LifeEvent, Receivers};
-use sc_telemetry_proto::v1::TriggerableAction;
+use sc_telemetry_proto::v1::{TelemetryStreamResponse, TriggerableAction};
 use std::collections::{BTreeMap, HashMap};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tokio::sync::{mpsc, watch};
@@ -59,6 +59,7 @@ pub async fn run(
     let mut saving: Option<JoinHandle<()>> = None;
     let mut last_save = Instant::now();
     let mut signs_logged = 0;
+    let mut guns_logged = Guns::new();
     let mut takeovers = TakeoverTracker::default();
     let mut takeover = Takeover::default();
     // Every device that pinned a page since the start. The others follow auto.
@@ -110,6 +111,7 @@ pub async fn run(
         }
         let live = connection == Connection::Connected;
         let live_frame = frame.as_ref().filter(|_| live);
+        log_guns(&mut guns_logged, live_frame);
         let wall = unix_ms();
         deriver.update(live_frame, &snapshot, now, wall);
         if live_frame.is_some() {
@@ -224,6 +226,31 @@ fn log_takeover(before: &Takeover, now: &Takeover) {
     }
 }
 
+/// How many guns a ship has of each name, exactly as the game sends the names.
+type Guns = BTreeMap<String, usize>;
+
+fn guns(frame: &TelemetryStreamResponse) -> Guns {
+    let mut guns = Guns::new();
+    for gun in frame.weapons.iter().flat_map(|w| &w.weapons) {
+        *guns.entry(gun.name.clone()).or_default() += 1;
+    }
+    guns
+}
+
+/// Logs the ship's guns once each time the list changes, not when one is merely ready or not: the
+/// way to see the names the game sends. Being without guns for a while (out of the seat) is no change.
+fn log_guns(logged: &mut Guns, frame: Option<&TelemetryStreamResponse>) {
+    let Some(frame) = frame else { return };
+    let now = guns(frame);
+    if now.is_empty() || now == *logged {
+        return;
+    }
+    for (name, fitted) in &now {
+        info!(?name, fitted, "gun");
+    }
+    *logged = now;
+}
+
 /// The saved journal, ready to go on with. A session that ended while DoreenOS was off (or
 /// crashed) goes to the logbook now.
 fn open_journal(store: &JournalStore, now_ms: i64) -> Journal {
@@ -239,7 +266,7 @@ fn open_journal(store: &JournalStore, now_ms: i64) -> Journal {
 const SAVE_EVERY: Duration = Duration::from_secs(30);
 
 /// Where the player is, for log lines.
-fn place(frame: Option<&sc_telemetry_proto::v1::TelemetryStreamResponse>) -> String {
+fn place(frame: Option<&TelemetryStreamResponse>) -> String {
     frame
         .and_then(|f| {
             f.actor

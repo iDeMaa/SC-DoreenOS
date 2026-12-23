@@ -242,6 +242,18 @@ fn pages() -> BTreeMap<&'static str, View> {
             },
         );
     }
+    // Combat with more kinds of guns than a large device has rows for, and with no list at all.
+    let combat = scenarios::find("combat").unwrap();
+    let fight = (combat.frames)().pop().unwrap();
+    for (name, guns) in [
+        ("combat_many_guns", scenarios::MANY_GUNS),
+        ("combat_no_guns", &[]),
+    ] {
+        let frame = FrameBuilder::from(fight.clone()).guns(guns).build();
+        let mut view = out["combat"].clone();
+        view.content = with_history(&frame, layouts.get(combat.page), false);
+        out.insert(name, view);
+    }
     // The session adds the tracked contract; show one on the flight page.
     let flight = out.get_mut("flight").unwrap();
     flight.content.contract = Some(builder::contract(&ContractDetails {

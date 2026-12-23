@@ -5,8 +5,8 @@ use sc_telemetry_client::stream::{self, GameTask};
 use sc_telemetry_mock::MockServer;
 use sc_telemetry_proto::v1::{
     ActorCrewRole, ActorFrame, ActorLocomotionState, ActorOperatorMode, ActorState, GameFrame,
-    GameState, TelemetryStreamResponse, VehicleComponentDeploymentState, VehicleFlight,
-    VehicleFlightInstruments, VehicleFlightState, VehicleFrame, VehicleState,
+    GameState, VehicleComponentDeploymentState, VehicleFlight, VehicleFlightInstruments,
+    VehicleFlightState, VehicleFrame, VehicleState,
 };
 use tokio::task::JoinHandle;
 use tokio::time::{sleep, timeout};
@@ -413,4 +413,26 @@ async fn every_page_knows_when_the_ship_travels() {
         .unwrap();
     assert_eq!(views.of(1).page, Context::Flight);
     assert!(views.auto.traveling);
+}
+
+#[test]
+fn guns_are_logged_again_only_when_the_list_changes() {
+    use doreenos_core::frames::FrameBuilder;
+    let ship = |ready, name| {
+        FrameBuilder::in_ship("Cutlass Black", "Drake Interplanetary")
+            .guns(&[(name, ready, 2, 0, true), ("RAW_Gun_S1 ", 1, 1, 0, true)])
+            .build()
+    };
+    let mut logged = Guns::new();
+    log_guns(&mut logged, Some(&ship(2, "RAW_Gun_S3")));
+    let first = Guns::from([("RAW_Gun_S3".into(), 2), ("RAW_Gun_S1 ".into(), 1)]);
+    assert_eq!(logged, first, "the names stay as sent");
+
+    // A shot and a walk outside leave the list as it was; another gun changes it.
+    assert_eq!(guns(&ship(0, "RAW_Gun_S3")), first);
+    log_guns(&mut logged, None);
+    log_guns(&mut logged, Some(&FrameBuilder::on_foot().build()));
+    assert_eq!(logged, first);
+    log_guns(&mut logged, Some(&ship(2, "RAW_Gun_S4")));
+    assert!(logged.contains_key("RAW_Gun_S4"));
 }

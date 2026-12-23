@@ -82,6 +82,11 @@ pub const CHECKS: &[Scenario] = &[
         page: Context::Flight,
         frames: takeovers,
     },
+    Scenario {
+        name: "guns",
+        page: Context::Combat,
+        frames: guns,
+    },
 ];
 
 /// The scenario called `name`.
@@ -304,9 +309,78 @@ fn combat() -> Vec<TelemetryStreamResponse> {
             .operator_mode(ActorOperatorMode::Combat)
             .health(lerp(0.94, 0.81, t), lerp(1.0, 0.55, t))
             .shield_faces([lerp(1.0, 0.3, t), 0.9, lerp(1.0, 0.7, t), 0.95])
-            .weapons(if t > 0.5 { 2 } else { 4 }, 4, "Guns", 8, 4)
+            .weapons(0, 0, "Guns", 8, 4)
+            .guns(&[
+                ("CF-337 Panther", 2, 2, 0, true),
+                // Not ready between shots, then one loses its power.
+                (
+                    "M5A Cannon",
+                    if t > 0.5 || (t * 16.0) as u32 % 2 == 1 {
+                        1
+                    } else {
+                        2
+                    },
+                    2,
+                    usize::from(t > 0.5),
+                    true,
+                ),
+                ("Suckerpunch-L Cannon", 2, 2, 0, false),
+            ])
             .fuel(0.7, 0.6)
     })
+}
+
+/// A ship with eight kinds of guns, one with a long name and one with none.
+pub const MANY_GUNS: &[(&str, usize, usize, usize, bool)] = &[
+    ("CF-227 Badger Laser Repeater", 4, 4, 0, true),
+    ("Yellowjacket GT-210 Ballistic Gatling", 2, 2, 0, true),
+    ("Revenant Gatling", 1, 2, 0, true),
+    ("M7A Laser Cannon", 2, 2, 0, true),
+    ("Tarantula GT-870 Mark 3", 1, 2, 0, true),
+    ("Attrition-3 Repeater", 2, 2, 0, true),
+    ("Deadbolt III Cannon", 2, 2, 0, true),
+    ("", 1, 1, 0, true),
+];
+
+/// Every look of the gun list on Combat, 8 s each.
+fn guns() -> Vec<TelemetryStreamResponse> {
+    let fight = |guns: &[(&str, usize, usize, usize, bool)]| {
+        ship()
+            .firing()
+            .location("Stanton", "Yela", "UEE", false)
+            .flying(180.0, 1500.0)
+            .operator_mode(ActorOperatorMode::Combat)
+            .health(0.94, 0.8)
+            .weapons(0, 0, "Guns", 8, 4)
+            .guns(guns)
+            .fuel(0.7, 0.6)
+    };
+    let mut unpowered = MANY_GUNS.to_vec();
+    unpowered[6] = ("Deadbolt III Cannon", 0, 2, 2, true);
+    [
+        // 0:00 Two kinds, all in the preset.
+        step(8.0, |_| {
+            fight(&[
+                ("CF-337 Panther", 2, 2, 0, true),
+                ("M5A Cannon", 1, 2, 0, true),
+            ])
+        }),
+        // 0:08 One gun without power, and one kind outside the preset.
+        step(8.0, |_| {
+            fight(&[
+                ("CF-337 Panther", 2, 2, 0, true),
+                ("M5A Cannon", 1, 2, 1, true),
+                ("Suckerpunch-L Cannon", 2, 2, 0, false),
+            ])
+        }),
+        // 0:16 Eight kinds: a large device folds the last four into one row.
+        step(8.0, |_| fight(MANY_GUNS)),
+        // 0:24 The same, with a folded kind out of power.
+        step(8.0, |_| fight(&unpowered)),
+        // 0:32 No list from the game.
+        step(8.0, |_| fight(&[])),
+    ]
+    .concat()
 }
 
 /// What opens the Combat page and what must not, one after another, always in SCM guns mode

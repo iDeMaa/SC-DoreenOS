@@ -224,6 +224,22 @@ pub struct Row {
     pub press: String,
 }
 
+/// All guns of one kind. The game gives a gun no id or place, so guns with the same name can't
+/// be told apart and share a row.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Gun {
+    /// The gun's name, such as "CF-337 Panther Repeater".
+    pub name: String,
+    /// How many are ready to fire.
+    pub ready: usize,
+    /// How many the ship has.
+    pub fitted: usize,
+    /// How many have no power.
+    pub unpowered: usize,
+    /// Whether they are in the active preset. Also true when the game marks no gun at all.
+    pub in_preset: bool,
+}
+
 /// One panel of a page. The device picks its look from `kind` and its place from `id`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
@@ -267,6 +283,15 @@ pub enum Panel {
         steps: Vec<String>,
         /// Index of the current step. `None` when it is none of them.
         current: Option<usize>,
+    },
+    /// The ship's guns by kind: those in the active preset first, then in the game's order.
+    Guns {
+        /// Panel id from the layout.
+        id: String,
+        /// Panel title.
+        title: String,
+        /// The kinds of guns. Empty when the game sends none.
+        items: Vec<Gun>,
     },
     /// The session log, newest first.
     Log {

@@ -3,7 +3,7 @@
 // In `npm run dev`, open /?fixture=flight (or any name in that file) to draw one without a PC.
 
 /** Protocol version this page speaks. The PC sends its own in `hello`. */
-export const PROTOCOL_VERSION = 8;
+export const PROTOCOL_VERSION = 9;
 
 export type Page =
   | "offline"
@@ -123,6 +123,17 @@ export interface Row {
   press?: string;
 }
 
+/** All guns of one kind (the game can't tell guns with the same name apart). */
+export interface Gun {
+  name: string;
+  ready: number;
+  fitted: number;
+  /** How many have no power. */
+  unpowered: number;
+  /** In the active preset; also true when the game marks no gun at all. */
+  in_preset: boolean;
+}
+
 export type LogKind = "departed" | "landed" | "jump" | "contract" | "boarded" | "left_ship" | "downed" | "revived";
 
 /** One event of the session log, kept on the PC. */
@@ -139,6 +150,7 @@ export type Panel =
   | { kind: "toggles"; id: string; title: string; items: Toggle[] }
   | { kind: "procedure"; id: string; title: string; code: string; rows: Row[] }
   | { kind: "phases"; id: string; title: string; steps: string[]; current: number | null }
+  | { kind: "guns"; id: string; title: string; items: Gun[] }
   | { kind: "log"; id: string; title: string; entries: LogEntry[] };
 
 export interface View {

@@ -1,5 +1,5 @@
 # Turret page (Figma 1:116): the ship read-only, threats and turret guns, the gunner's seat,
-# location and the turret buttons. No per-gun list in the game, so only the ready count.
+# location and the turret buttons. Only the ready count: the list by gun is on Combat (by design).
 # RECENTER stays inert: the game allowlist has no turret recenter action.
 
 [[panel]]

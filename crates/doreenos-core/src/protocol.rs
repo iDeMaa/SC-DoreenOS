@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 
 /// The protocol version the PC sends in `Hello`. Bump it when a message changes shape,
 /// and update `web/src/protocol.ts` to match.
-pub const PROTOCOL_VERSION: u32 = 8;
+pub const PROTOCOL_VERSION: u32 = 9;
 
 /// What one device should show right now. The PC sends a new one each time it changes.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

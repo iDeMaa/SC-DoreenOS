@@ -1,6 +1,6 @@
 # Combat page (Figma 1:114), also shown for missiles: shields by face and hull, threats,
 # countermeasures and flight, weapons, a readiness row and the combat buttons.
-# The game sends no per-weapon list, so only the ready count is shown (by design).
+# The guns have no id or place in the game's data, so guns with the same name share a row.
 # No DECOY, NOISE or STEALTH buttons: the game has no action for them (by design).
 
 [[panel]]
@@ -60,6 +60,10 @@ items = [
   { field = "wpn_total_count", label = "FITTED" },
   { field = "wpn_preset_name", label = "PRESET" },
 ]
+
+[[panel]]
+id = "guns"
+kind = "guns"
 
 [[panel]]
 id = "weapon_chips"

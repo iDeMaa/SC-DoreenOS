@@ -28,6 +28,13 @@ pub use sc_telemetry_proto::v1::{ActorCrewRole, ActorOperatorMode, GameState};
 #[derive(Debug, Clone)]
 pub struct FrameBuilder(TelemetryStreamResponse);
 
+impl From<TelemetryStreamResponse> for FrameBuilder {
+    /// Changes a frame that is already built.
+    fn from(frame: TelemetryStreamResponse) -> FrameBuilder {
+        FrameBuilder(frame)
+    }
+}
+
 fn on(active: bool) -> Option<Availability> {
     Some(Availability {
         enabled: true,
@@ -469,7 +476,7 @@ impl FrameBuilder {
     ) -> FrameBuilder {
         let weapons = (0..total)
             .map(|i| WeaponState {
-                name: format!("Gun {}", i + 1),
+                name: "CF-337 Panther".into(),
                 is_powered: true,
                 ready_to_fire: i < ready,
                 contained_in_preset: true,
@@ -493,6 +500,23 @@ impl FrameBuilder {
             ],
             ..WeaponsFrame::default()
         });
+        self
+    }
+
+    /// The guns by name, after [`FrameBuilder::weapons`]: `ready` of `fitted` ready to fire,
+    /// `unpowered` of them without power, and whether they are in the active preset.
+    pub fn guns(mut self, guns: &[(&str, usize, usize, usize, bool)]) -> FrameBuilder {
+        self.0.weapons.get_or_insert_default().weapons = guns
+            .iter()
+            .flat_map(|&(name, ready, fitted, unpowered, in_preset)| {
+                (0..fitted).map(move |i| WeaponState {
+                    name: name.to_owned(),
+                    is_powered: i < fitted - unpowered,
+                    ready_to_fire: i < ready,
+                    contained_in_preset: in_preset,
+                })
+            })
+            .collect();
         self
     }
 

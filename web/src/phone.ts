@@ -7,7 +7,7 @@ import type { LogEntry, Panel, Readout, Row, Toggle, View } from "./protocol";
 import { isTicked } from "./checks";
 import { makerKey } from "./makers";
 import {
-  esc, jumpPercent, lamp, lastPingAt, level, localButtons, mark, marks, noHeading, pingRing, ring, shown, verdict, worded,
+  esc, gunList, jumpPercent, lamp, lastPingAt, level, localButtons, mark, marks, noHeading, pingRing, ring, shown, verdict, worded,
   type Level,
 } from "./pages";
 import { railHtml } from "./render";
@@ -423,11 +423,12 @@ export function phoneBlocks(view: View): Block[] {
     case "missiles": {
       const readiness = view.panels.find((p) => p.id === "readiness");
       const rows = readiness?.kind === "procedure" ? readiness.rows : [];
+      const guns = view.panels.find((p) => p.kind === "guns");
       return [
         lamps(view),
         shields("Shields & hull", view, v),
         ...buttons(view, "buttons", "Combat controls"),
-        { id: "weapons", html: ptitle("Weapons & flight") + cells([cell("READY", ready(v)), v.cell("speed", "SPEED"), cell("MODE", esc(view.ship?.mode || NO))]) },
+        { id: "weapons", html: ptitle("Weapons & flight") + cells([cell("READY", ready(v)), v.cell("speed", "SPEED"), cell("MODE", esc(view.ship?.mode || NO))]) + (guns?.kind === "guns" ? gunList(guns.items) : "") },
         { id: "readiness", html: ptitle("Readiness", `${rows.filter((r) => r.state === "done").length} / ${rows.length}`) + readinessRows(view, rows, v) },
       ];
     }

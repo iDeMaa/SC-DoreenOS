@@ -337,3 +337,89 @@ fn a_damaged_hull_raises_an_alert_without_catalog_limits() {
 fn no_frame_means_no_alerts() {
     assert!(build(None, None).alerts.is_empty());
 }
+
+/// The gun list of a frame with these guns (see [`FrameBuilder::guns`]).
+fn gun_list(guns: &[(&str, usize, usize, usize, bool)]) -> Vec<Gun> {
+    let frame = cutlass().guns(guns).build();
+    gun_panel(&page(&frame, "[[panel]]\nid = \"g\"\nkind = \"guns\""))
+}
+
+fn gun_panel(view: &PageView) -> Vec<Gun> {
+    match &view.panels[0] {
+        Panel::Guns { items, .. } => items.clone(),
+        other => panic!("not guns: {other:?}"),
+    }
+}
+
+fn gun(name: &str, ready: usize, fitted: usize, unpowered: usize, in_preset: bool) -> Gun {
+    Gun {
+        name: name.into(),
+        ready,
+        fitted,
+        unpowered,
+        in_preset,
+    }
+}
+
+#[test]
+fn guns_with_one_name_share_a_row_in_the_games_order() {
+    let list = gun_list(&[
+        ("M5A Cannon", 1, 1, 0, true),
+        ("CF-337 Panther", 2, 2, 0, true),
+        // The same gun again further on, on its own mount and out of power.
+        (" M5A Cannon ", 0, 1, 1, true),
+    ]);
+    assert_eq!(
+        list,
+        [
+            gun("M5A Cannon", 1, 2, 1, true),
+            gun("CF-337 Panther", 2, 2, 0, true),
+        ]
+    );
+}
+
+#[test]
+fn guns_outside_the_preset_come_last_and_never_mix_with_those_in_it() {
+    let list = gun_list(&[
+        ("Suckerpunch-L Cannon", 2, 2, 0, false),
+        ("M5A Cannon", 1, 1, 0, false),
+        ("M5A Cannon", 1, 1, 0, true),
+    ]);
+    assert_eq!(
+        list,
+        [
+            gun("M5A Cannon", 1, 1, 0, true),
+            gun("Suckerpunch-L Cannon", 2, 2, 0, false),
+            gun("M5A Cannon", 1, 1, 0, false),
+        ]
+    );
+}
+
+#[test]
+fn guns_all_count_as_in_the_preset_when_none_is_marked() {
+    let list = gun_list(&[("M5A Cannon", 0, 2, 0, false), ("", 1, 1, 0, false)]);
+    assert_eq!(
+        list,
+        [
+            gun("M5A Cannon", 0, 2, 0, true),
+            gun("Unnamed gun", 1, 1, 0, true),
+        ]
+    );
+}
+
+#[test]
+fn no_guns_give_an_empty_list() {
+    let layout = Layout::parse("[[panel]]\nid = \"g\"\nkind = \"guns\"").unwrap();
+    assert!(gun_list(&[]).is_empty());
+    assert!(gun_panel(&build(Some(&cutlass().build()), Some(&layout))).is_empty());
+    assert!(gun_panel(&build(None, Some(&layout))).is_empty());
+}
+
+#[test]
+fn the_gun_list_adds_up_to_ready_and_fitted() {
+    let frame = cutlass().guns(crate::scenarios::MANY_GUNS).build();
+    let guns = gun_list(crate::scenarios::MANY_GUNS);
+    let sum = |of: fn(&Gun) -> usize| guns.iter().map(of).sum::<usize>() as f64;
+    assert_eq!(number(&frame, "wpn_ready_count"), Some(sum(|g| g.ready)));
+    assert_eq!(number(&frame, "wpn_total_count"), Some(sum(|g| g.fitted)));
+}

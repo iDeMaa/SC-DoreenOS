@@ -721,14 +721,14 @@
           {
             "id": "wpn_ready_count",
             "label": "READY",
-            "text": "2",
+            "text": "5",
             "severity": "normal",
             "size": "xl"
           },
           {
             "id": "wpn_total_count",
             "label": "FITTED",
-            "text": "4",
+            "text": "6",
             "severity": "normal",
             "size": "m"
           },
@@ -738,6 +738,34 @@
             "text": "Guns",
             "severity": "normal",
             "size": "m"
+          }
+        ]
+      },
+      {
+        "kind": "guns",
+        "id": "guns",
+        "title": "",
+        "items": [
+          {
+            "name": "CF-337 Panther",
+            "ready": 2,
+            "fitted": 2,
+            "unpowered": 0,
+            "in_preset": true
+          },
+          {
+            "name": "M5A Cannon",
+            "ready": 1,
+            "fitted": 2,
+            "unpowered": 1,
+            "in_preset": true
+          },
+          {
+            "name": "Suckerpunch-L Cannon",
+            "ready": 2,
+            "fitted": 2,
+            "unpowered": 0,
+            "in_preset": false
           }
         ]
       },
@@ -852,6 +880,1249 @@
             "id": "weapon_ready",
             "text": "1+ weapon ready",
             "state": "done"
+          },
+          {
+            "id": "preset",
+            "text": "Preset set",
+            "state": "done"
+          },
+          {
+            "id": "scm",
+            "text": "SCM spooled",
+            "state": "done"
+          },
+          {
+            "id": "countermeasures",
+            "text": "CM above 2",
+            "state": "done"
+          }
+        ]
+      },
+      {
+        "kind": "toggles",
+        "id": "buttons",
+        "title": "",
+        "items": [
+          {
+            "id": "wpn_gimbal",
+            "label": "Weapon Gimbals",
+            "button": "GIMBAL",
+            "text": "OFF",
+            "on": false,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": false
+          },
+          {
+            "id": "wpn_stagger",
+            "label": "Staggered Fire",
+            "button": "STAGGER",
+            "text": "OFF",
+            "on": false,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": false
+          },
+          {
+            "id": "ifcs_esp",
+            "label": "Enhanced Stick Precision",
+            "button": "ESP",
+            "text": "ON",
+            "on": true,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": false
+          },
+          {
+            "id": "ifcs_g_safe",
+            "label": "G-Safe",
+            "button": "G-SAFE",
+            "text": "ON",
+            "on": true,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": false
+          },
+          {
+            "id": "ifcs_coupled",
+            "label": "Decoupled Flight Mode",
+            "button": "DECOUPLE",
+            "text": "OFF",
+            "on": false,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": false
+          }
+        ]
+      }
+    ],
+    "header": [
+      {
+        "id": "atc",
+        "label": "Request landing",
+        "button": "ATC",
+        "text": "",
+        "on": null,
+        "available": true,
+        "severity": "normal",
+        "pressable": false,
+        "arm": false,
+        "momentary": true
+      }
+    ],
+    "summary": {
+      "started": 1797850000000,
+      "ended": 1797851100000,
+      "live": true,
+      "play": "0:18",
+      "flights": 1,
+      "jumps": 1,
+      "distance": "151",
+      "distance_unit": "km",
+      "uec": "0",
+      "uec_severity": "normal",
+      "best_landing": "SMOOTH",
+      "first_ship": "Cutlass Black",
+      "log": [
+        {
+          "at": 1797851119000,
+          "kind": "boarded",
+          "title": "Boarded Cutlass Black",
+          "detail": "Yela"
+        },
+        {
+          "at": 1797851117000,
+          "kind": "left_ship",
+          "title": "Left Cutlass Black",
+          "detail": "Port Tressler"
+        },
+        {
+          "at": 1797851112000,
+          "kind": "landed",
+          "title": "Landed Port Tressler",
+          "detail": "SMOOTH · -1.5 m/s"
+        },
+        {
+          "at": 1797850612000,
+          "kind": "jump",
+          "title": "Quantum jump",
+          "detail": "ARC-L1 → CRU-L4 · 31.8 Gm · 3:12 · QT -11 %"
+        },
+        {
+          "at": 1797850007000,
+          "kind": "departed",
+          "title": "Departed Area18",
+          "detail": "ArcCorp"
+        },
+        {
+          "at": 1797850002000,
+          "kind": "boarded",
+          "title": "Boarded Cutlass Black",
+          "detail": "Area18"
+        }
+      ]
+    }
+  },
+  "combat_many_guns": {
+    "rev": 1,
+    "page": "combat",
+    "pinned": false,
+    "auto": "combat",
+    "game": "connected",
+    "player": "J. Doreen",
+    "ship": {
+      "name": "Cutlass Black",
+      "maker": "Drake Interplanetary",
+      "role": "PILOT",
+      "mode": "SCM",
+      "spooled": true
+    },
+    "annunciators": [
+      {
+        "id": "ann_pwr",
+        "label": "PWR",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_wpn",
+        "label": "WPN",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_thr",
+        "label": "THR",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_shld",
+        "label": "SHLD",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_cool",
+        "label": "COOL",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_qdrv",
+        "label": "QDRV",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_radr",
+        "label": "RADR",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_prox",
+        "label": "PROX",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_hit",
+        "label": "HIT",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_misl",
+        "label": "MISL",
+        "severity": "normal",
+        "flashing": false
+      }
+    ],
+    "panels": [
+      {
+        "kind": "readouts",
+        "id": "summary",
+        "title": "",
+        "items": [
+          {
+            "id": "shields",
+            "label": "SHIELDS",
+            "text": "55",
+            "unit": "%",
+            "severity": "normal",
+            "size": "m"
+          },
+          {
+            "id": "hull",
+            "label": "HULL",
+            "text": "81",
+            "unit": "%",
+            "severity": "normal",
+            "size": "m"
+          },
+          {
+            "id": "boost_reserves",
+            "label": "BOOST",
+            "text": "—",
+            "severity": "no_data",
+            "size": "m"
+          },
+          {
+            "id": "wpn_decoys",
+            "label": "DECOYS",
+            "text": "8",
+            "severity": "normal",
+            "size": "m"
+          },
+          {
+            "id": "wpn_noise",
+            "label": "NOISE",
+            "text": "4",
+            "severity": "normal",
+            "size": "m"
+          },
+          {
+            "id": "wpn_preset_name",
+            "label": "PRESET",
+            "text": "Guns",
+            "severity": "normal",
+            "size": "m"
+          }
+        ]
+      },
+      {
+        "kind": "readouts",
+        "id": "shields",
+        "title": "Shields & hull",
+        "items": [
+          {
+            "id": "shields",
+            "label": "SHIELDS",
+            "text": "55",
+            "unit": "%",
+            "severity": "normal",
+            "size": "m"
+          },
+          {
+            "id": "shield_front",
+            "label": "FRONT",
+            "text": "30",
+            "unit": "%",
+            "severity": "normal",
+            "size": "m"
+          },
+          {
+            "id": "shield_back",
+            "label": "BACK",
+            "text": "90",
+            "unit": "%",
+            "severity": "normal",
+            "size": "m"
+          },
+          {
+            "id": "shield_left",
+            "label": "LEFT",
+            "text": "70",
+            "unit": "%",
+            "severity": "normal",
+            "size": "m"
+          },
+          {
+            "id": "shield_right",
+            "label": "RIGHT",
+            "text": "95",
+            "unit": "%",
+            "severity": "normal",
+            "size": "m"
+          },
+          {
+            "id": "hull",
+            "label": "HULL",
+            "text": "81",
+            "unit": "%",
+            "severity": "normal",
+            "size": "m",
+            "bar": {
+              "value": 81.08,
+              "min": 0.0,
+              "max": 100.0
+            }
+          }
+        ]
+      },
+      {
+        "kind": "readouts",
+        "id": "threats",
+        "title": "Threats",
+        "items": [
+          {
+            "id": "wpn_decoys",
+            "label": "DECOYS",
+            "text": "8",
+            "severity": "normal",
+            "size": "l"
+          },
+          {
+            "id": "wpn_noise",
+            "label": "NOISE",
+            "text": "4",
+            "severity": "normal",
+            "size": "l"
+          },
+          {
+            "id": "speed",
+            "label": "SPEED",
+            "text": "140.2",
+            "unit": "m/s",
+            "severity": "normal",
+            "size": "l"
+          },
+          {
+            "id": "g_current",
+            "label": "G",
+            "text": "—",
+            "unit": "G",
+            "severity": "no_data",
+            "size": "l"
+          },
+          {
+            "id": "g_max",
+            "label": "MAX",
+            "text": "—",
+            "unit": "G",
+            "severity": "no_data",
+            "size": "m"
+          },
+          {
+            "id": "boost_reserves",
+            "label": "BOOST",
+            "text": "—",
+            "severity": "no_data",
+            "size": "m"
+          }
+        ]
+      },
+      {
+        "kind": "toggles",
+        "id": "flight_chips",
+        "title": "",
+        "items": [
+          {
+            "id": "ifcs_g_safe",
+            "label": "G-Safe",
+            "button": "G-SAFE",
+            "text": "ON",
+            "on": true,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": false
+          },
+          {
+            "id": "ifcs_esp",
+            "label": "Enhanced Stick Precision",
+            "button": "ESP",
+            "text": "ON",
+            "on": true,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": false
+          },
+          {
+            "id": "ifcs_coupled",
+            "label": "Decoupled Flight Mode",
+            "button": "COUPLED",
+            "text": "ON",
+            "on": true,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": false
+          },
+          {
+            "id": "master_spooled",
+            "label": "Master Mode Spooled",
+            "button": "SPOOLED",
+            "text": "READY",
+            "on": true,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": false
+          }
+        ]
+      },
+      {
+        "kind": "readouts",
+        "id": "weapons",
+        "title": "Weapons",
+        "items": [
+          {
+            "id": "wpn_ready_count",
+            "label": "READY",
+            "text": "15",
+            "severity": "normal",
+            "size": "xl"
+          },
+          {
+            "id": "wpn_total_count",
+            "label": "FITTED",
+            "text": "17",
+            "severity": "normal",
+            "size": "m"
+          },
+          {
+            "id": "wpn_preset_name",
+            "label": "PRESET",
+            "text": "Guns",
+            "severity": "normal",
+            "size": "m"
+          }
+        ]
+      },
+      {
+        "kind": "guns",
+        "id": "guns",
+        "title": "",
+        "items": [
+          {
+            "name": "CF-227 Badger Laser Repeater",
+            "ready": 4,
+            "fitted": 4,
+            "unpowered": 0,
+            "in_preset": true
+          },
+          {
+            "name": "Yellowjacket GT-210 Ballistic Gatling",
+            "ready": 2,
+            "fitted": 2,
+            "unpowered": 0,
+            "in_preset": true
+          },
+          {
+            "name": "Revenant Gatling",
+            "ready": 1,
+            "fitted": 2,
+            "unpowered": 0,
+            "in_preset": true
+          },
+          {
+            "name": "M7A Laser Cannon",
+            "ready": 2,
+            "fitted": 2,
+            "unpowered": 0,
+            "in_preset": true
+          },
+          {
+            "name": "Tarantula GT-870 Mark 3",
+            "ready": 1,
+            "fitted": 2,
+            "unpowered": 0,
+            "in_preset": true
+          },
+          {
+            "name": "Attrition-3 Repeater",
+            "ready": 2,
+            "fitted": 2,
+            "unpowered": 0,
+            "in_preset": true
+          },
+          {
+            "name": "Deadbolt III Cannon",
+            "ready": 2,
+            "fitted": 2,
+            "unpowered": 0,
+            "in_preset": true
+          },
+          {
+            "name": "Unnamed gun",
+            "ready": 1,
+            "fitted": 1,
+            "unpowered": 0,
+            "in_preset": true
+          }
+        ]
+      },
+      {
+        "kind": "toggles",
+        "id": "weapon_chips",
+        "title": "Weapon settings",
+        "items": [
+          {
+            "id": "wpn_gimbal",
+            "label": "Weapon Gimbals",
+            "button": "GIMBAL LOCK",
+            "text": "OFF",
+            "on": false,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": false
+          },
+          {
+            "id": "wpn_stagger",
+            "label": "Staggered Fire",
+            "button": "STAGGER",
+            "text": "OFF",
+            "on": false,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": false
+          },
+          {
+            "id": "wpn_lag_pip",
+            "label": "Lag Pips",
+            "button": "LAG PIP",
+            "text": "OFF",
+            "on": false,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": false
+          },
+          {
+            "id": "wpn_single_pip",
+            "label": "Single Pip Mode",
+            "button": "SINGLE PIP",
+            "text": "OFF",
+            "on": false,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": false
+          },
+          {
+            "id": "wpn_pip_fade",
+            "label": "Fading Pips",
+            "button": "PIP FADE",
+            "text": "ON",
+            "on": true,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": false
+          },
+          {
+            "id": "wpn_prec_lines",
+            "label": "Precision Aiming Lines",
+            "button": "PREC LINES",
+            "text": "ON",
+            "on": true,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": false
+          },
+          {
+            "id": "wpn_magnified",
+            "label": "Magnified Weapon UI",
+            "button": "MAGNIFIED",
+            "text": "OFF",
+            "on": false,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": false
+          }
+        ]
+      },
+      {
+        "kind": "procedure",
+        "id": "readiness",
+        "title": "Readiness",
+        "code": "",
+        "rows": [
+          {
+            "id": "shields",
+            "text": "Shields powered",
+            "state": "done"
+          },
+          {
+            "id": "weapons",
+            "text": "Weapons powered",
+            "state": "done"
+          },
+          {
+            "id": "weapon_ready",
+            "text": "1+ weapon ready",
+            "state": "done"
+          },
+          {
+            "id": "preset",
+            "text": "Preset set",
+            "state": "done"
+          },
+          {
+            "id": "scm",
+            "text": "SCM spooled",
+            "state": "done"
+          },
+          {
+            "id": "countermeasures",
+            "text": "CM above 2",
+            "state": "done"
+          }
+        ]
+      },
+      {
+        "kind": "toggles",
+        "id": "buttons",
+        "title": "",
+        "items": [
+          {
+            "id": "wpn_gimbal",
+            "label": "Weapon Gimbals",
+            "button": "GIMBAL",
+            "text": "OFF",
+            "on": false,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": false
+          },
+          {
+            "id": "wpn_stagger",
+            "label": "Staggered Fire",
+            "button": "STAGGER",
+            "text": "OFF",
+            "on": false,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": false
+          },
+          {
+            "id": "ifcs_esp",
+            "label": "Enhanced Stick Precision",
+            "button": "ESP",
+            "text": "ON",
+            "on": true,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": false
+          },
+          {
+            "id": "ifcs_g_safe",
+            "label": "G-Safe",
+            "button": "G-SAFE",
+            "text": "ON",
+            "on": true,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": false
+          },
+          {
+            "id": "ifcs_coupled",
+            "label": "Decoupled Flight Mode",
+            "button": "DECOUPLE",
+            "text": "OFF",
+            "on": false,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": false
+          }
+        ]
+      }
+    ],
+    "header": [
+      {
+        "id": "atc",
+        "label": "Request landing",
+        "button": "ATC",
+        "text": "",
+        "on": null,
+        "available": true,
+        "severity": "normal",
+        "pressable": false,
+        "arm": false,
+        "momentary": true
+      }
+    ],
+    "summary": {
+      "started": 1797850000000,
+      "ended": 1797851100000,
+      "live": true,
+      "play": "0:18",
+      "flights": 1,
+      "jumps": 1,
+      "distance": "151",
+      "distance_unit": "km",
+      "uec": "0",
+      "uec_severity": "normal",
+      "best_landing": "SMOOTH",
+      "first_ship": "Cutlass Black",
+      "log": [
+        {
+          "at": 1797851119000,
+          "kind": "boarded",
+          "title": "Boarded Cutlass Black",
+          "detail": "Yela"
+        },
+        {
+          "at": 1797851117000,
+          "kind": "left_ship",
+          "title": "Left Cutlass Black",
+          "detail": "Port Tressler"
+        },
+        {
+          "at": 1797851112000,
+          "kind": "landed",
+          "title": "Landed Port Tressler",
+          "detail": "SMOOTH · -1.5 m/s"
+        },
+        {
+          "at": 1797850612000,
+          "kind": "jump",
+          "title": "Quantum jump",
+          "detail": "ARC-L1 → CRU-L4 · 31.8 Gm · 3:12 · QT -11 %"
+        },
+        {
+          "at": 1797850007000,
+          "kind": "departed",
+          "title": "Departed Area18",
+          "detail": "ArcCorp"
+        },
+        {
+          "at": 1797850002000,
+          "kind": "boarded",
+          "title": "Boarded Cutlass Black",
+          "detail": "Area18"
+        }
+      ]
+    }
+  },
+  "combat_no_guns": {
+    "rev": 1,
+    "page": "combat",
+    "pinned": false,
+    "auto": "combat",
+    "game": "connected",
+    "player": "J. Doreen",
+    "ship": {
+      "name": "Cutlass Black",
+      "maker": "Drake Interplanetary",
+      "role": "PILOT",
+      "mode": "SCM",
+      "spooled": true
+    },
+    "annunciators": [
+      {
+        "id": "ann_pwr",
+        "label": "PWR",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_wpn",
+        "label": "WPN",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_thr",
+        "label": "THR",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_shld",
+        "label": "SHLD",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_cool",
+        "label": "COOL",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_qdrv",
+        "label": "QDRV",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_radr",
+        "label": "RADR",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_prox",
+        "label": "PROX",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_hit",
+        "label": "HIT",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_misl",
+        "label": "MISL",
+        "severity": "normal",
+        "flashing": false
+      }
+    ],
+    "panels": [
+      {
+        "kind": "readouts",
+        "id": "summary",
+        "title": "",
+        "items": [
+          {
+            "id": "shields",
+            "label": "SHIELDS",
+            "text": "55",
+            "unit": "%",
+            "severity": "normal",
+            "size": "m"
+          },
+          {
+            "id": "hull",
+            "label": "HULL",
+            "text": "81",
+            "unit": "%",
+            "severity": "normal",
+            "size": "m"
+          },
+          {
+            "id": "boost_reserves",
+            "label": "BOOST",
+            "text": "—",
+            "severity": "no_data",
+            "size": "m"
+          },
+          {
+            "id": "wpn_decoys",
+            "label": "DECOYS",
+            "text": "8",
+            "severity": "normal",
+            "size": "m"
+          },
+          {
+            "id": "wpn_noise",
+            "label": "NOISE",
+            "text": "4",
+            "severity": "normal",
+            "size": "m"
+          },
+          {
+            "id": "wpn_preset_name",
+            "label": "PRESET",
+            "text": "Guns",
+            "severity": "normal",
+            "size": "m"
+          }
+        ]
+      },
+      {
+        "kind": "readouts",
+        "id": "shields",
+        "title": "Shields & hull",
+        "items": [
+          {
+            "id": "shields",
+            "label": "SHIELDS",
+            "text": "55",
+            "unit": "%",
+            "severity": "normal",
+            "size": "m"
+          },
+          {
+            "id": "shield_front",
+            "label": "FRONT",
+            "text": "30",
+            "unit": "%",
+            "severity": "normal",
+            "size": "m"
+          },
+          {
+            "id": "shield_back",
+            "label": "BACK",
+            "text": "90",
+            "unit": "%",
+            "severity": "normal",
+            "size": "m"
+          },
+          {
+            "id": "shield_left",
+            "label": "LEFT",
+            "text": "70",
+            "unit": "%",
+            "severity": "normal",
+            "size": "m"
+          },
+          {
+            "id": "shield_right",
+            "label": "RIGHT",
+            "text": "95",
+            "unit": "%",
+            "severity": "normal",
+            "size": "m"
+          },
+          {
+            "id": "hull",
+            "label": "HULL",
+            "text": "81",
+            "unit": "%",
+            "severity": "normal",
+            "size": "m",
+            "bar": {
+              "value": 81.08,
+              "min": 0.0,
+              "max": 100.0
+            }
+          }
+        ]
+      },
+      {
+        "kind": "readouts",
+        "id": "threats",
+        "title": "Threats",
+        "items": [
+          {
+            "id": "wpn_decoys",
+            "label": "DECOYS",
+            "text": "8",
+            "severity": "normal",
+            "size": "l"
+          },
+          {
+            "id": "wpn_noise",
+            "label": "NOISE",
+            "text": "4",
+            "severity": "normal",
+            "size": "l"
+          },
+          {
+            "id": "speed",
+            "label": "SPEED",
+            "text": "140.2",
+            "unit": "m/s",
+            "severity": "normal",
+            "size": "l"
+          },
+          {
+            "id": "g_current",
+            "label": "G",
+            "text": "—",
+            "unit": "G",
+            "severity": "no_data",
+            "size": "l"
+          },
+          {
+            "id": "g_max",
+            "label": "MAX",
+            "text": "—",
+            "unit": "G",
+            "severity": "no_data",
+            "size": "m"
+          },
+          {
+            "id": "boost_reserves",
+            "label": "BOOST",
+            "text": "—",
+            "severity": "no_data",
+            "size": "m"
+          }
+        ]
+      },
+      {
+        "kind": "toggles",
+        "id": "flight_chips",
+        "title": "",
+        "items": [
+          {
+            "id": "ifcs_g_safe",
+            "label": "G-Safe",
+            "button": "G-SAFE",
+            "text": "ON",
+            "on": true,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": false
+          },
+          {
+            "id": "ifcs_esp",
+            "label": "Enhanced Stick Precision",
+            "button": "ESP",
+            "text": "ON",
+            "on": true,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": false
+          },
+          {
+            "id": "ifcs_coupled",
+            "label": "Decoupled Flight Mode",
+            "button": "COUPLED",
+            "text": "ON",
+            "on": true,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": false
+          },
+          {
+            "id": "master_spooled",
+            "label": "Master Mode Spooled",
+            "button": "SPOOLED",
+            "text": "READY",
+            "on": true,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": false
+          }
+        ]
+      },
+      {
+        "kind": "readouts",
+        "id": "weapons",
+        "title": "Weapons",
+        "items": [
+          {
+            "id": "wpn_ready_count",
+            "label": "READY",
+            "text": "0",
+            "severity": "normal",
+            "size": "xl"
+          },
+          {
+            "id": "wpn_total_count",
+            "label": "FITTED",
+            "text": "0",
+            "severity": "normal",
+            "size": "m"
+          },
+          {
+            "id": "wpn_preset_name",
+            "label": "PRESET",
+            "text": "Guns",
+            "severity": "normal",
+            "size": "m"
+          }
+        ]
+      },
+      {
+        "kind": "guns",
+        "id": "guns",
+        "title": "",
+        "items": []
+      },
+      {
+        "kind": "toggles",
+        "id": "weapon_chips",
+        "title": "Weapon settings",
+        "items": [
+          {
+            "id": "wpn_gimbal",
+            "label": "Weapon Gimbals",
+            "button": "GIMBAL LOCK",
+            "text": "OFF",
+            "on": false,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": false
+          },
+          {
+            "id": "wpn_stagger",
+            "label": "Staggered Fire",
+            "button": "STAGGER",
+            "text": "OFF",
+            "on": false,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": false
+          },
+          {
+            "id": "wpn_lag_pip",
+            "label": "Lag Pips",
+            "button": "LAG PIP",
+            "text": "OFF",
+            "on": false,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": false
+          },
+          {
+            "id": "wpn_single_pip",
+            "label": "Single Pip Mode",
+            "button": "SINGLE PIP",
+            "text": "OFF",
+            "on": false,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": false
+          },
+          {
+            "id": "wpn_pip_fade",
+            "label": "Fading Pips",
+            "button": "PIP FADE",
+            "text": "ON",
+            "on": true,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": false
+          },
+          {
+            "id": "wpn_prec_lines",
+            "label": "Precision Aiming Lines",
+            "button": "PREC LINES",
+            "text": "ON",
+            "on": true,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": false
+          },
+          {
+            "id": "wpn_magnified",
+            "label": "Magnified Weapon UI",
+            "button": "MAGNIFIED",
+            "text": "OFF",
+            "on": false,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": false
+          }
+        ]
+      },
+      {
+        "kind": "procedure",
+        "id": "readiness",
+        "title": "Readiness",
+        "code": "",
+        "rows": [
+          {
+            "id": "shields",
+            "text": "Shields powered",
+            "state": "done"
+          },
+          {
+            "id": "weapons",
+            "text": "Weapons powered",
+            "state": "done"
+          },
+          {
+            "id": "weapon_ready",
+            "text": "1+ weapon ready",
+            "state": "open"
           },
           {
             "id": "preset",
@@ -5601,6 +6872,20 @@
             "text": "Missiles",
             "severity": "normal",
             "size": "m"
+          }
+        ]
+      },
+      {
+        "kind": "guns",
+        "id": "guns",
+        "title": "",
+        "items": [
+          {
+            "name": "CF-337 Panther",
+            "ready": 4,
+            "fitted": 4,
+            "unpowered": 0,
+            "in_preset": true
           }
         ]
       },

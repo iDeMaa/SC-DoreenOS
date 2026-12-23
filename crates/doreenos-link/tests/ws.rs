@@ -151,7 +151,7 @@ async fn first_messages_are_hello_then_the_current_view() {
 
     assert_eq!(
         next(&mut client).await,
-        serde_json::json!({"type": "hello", "protocol": 8})
+        serde_json::json!({"type": "hello", "protocol": 9})
     );
     assert_eq!(
         next(&mut client).await,

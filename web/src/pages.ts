@@ -4,7 +4,7 @@
 // Values DoreenOS works out itself (estimates, Recent, your last ship) arrive as "—".
 
 import { graphHtml, type Point } from "./graph";
-import type { Annunciator, LogEntry, Panel, Readout, Severity, Toggle, View } from "./protocol";
+import type { Annunciator, Gun, LogEntry, Panel, Readout, Severity, Toggle, View } from "./protocol";
 
 export type Level = "good" | "nominal" | "warning" | "danger" | "off" | "nodata";
 
@@ -581,14 +581,55 @@ function threats(page: string, items: Readout[], view: View, extra: Panel[]): st
   );
 }
 
+/** A gun row's mark and count: amber only without power, since "not ready" flips between shots. */
+function gunRow(name: string, g: Omit<Gun, "name">): string {
+  const l: Level = g.unpowered ? "warning" : g.ready === g.fitted ? "good" : "nominal";
+  return (
+    `<div class="gun" data-l="${l}"${g.in_preset ? "" : ' data-out="true"'}>${mark(l)}<span class="name">${esc(name.toUpperCase())}</span>` +
+    `<span class="v">${g.unpowered ? `${g.unpowered} NO POWER` : `${g.ready} / ${g.fitted}`}</span></div>`
+  );
+}
+
+/** One row per kind of gun, those outside the active preset below the others. More kinds than
+ *  `max` fold into a last row with their totals. */
+export function gunList(guns: Gun[], max = Infinity): string {
+  if (!guns.length) return "";
+  const fold = guns.length > max;
+  const shown = fold ? guns.slice(0, max - 1) : guns;
+  const rest = guns.slice(shown.length);
+  const row = (g: Gun) => gunRow(g.name, g);
+  const inside = shown.filter((g) => g.in_preset);
+  const outside = shown.filter((g) => !g.in_preset);
+  const caption = (text: string, right = "") => `<div class="gun-cap"><span class="k">${text}</span><span class="k">${right}</span></div>`;
+  const sum = (of: (g: Gun) => number) => rest.reduce((n, g) => n + of(g), 0);
+  return (
+    `<div class="guns">${caption(guns.every((g) => g.in_preset) ? "GUNS" : "IN PRESET", "READY")}${inside.map(row).join("")}` +
+    (outside.length ? caption("NOT IN PRESET") + outside.map(row).join("") : "") +
+    (fold
+      ? gunRow(`+ ${rest.length} more types`, {
+          ready: sum((g) => g.ready),
+          fitted: sum((g) => g.fitted),
+          unpowered: sum((g) => g.unpowered),
+          in_preset: rest.some((g) => g.in_preset),
+        })
+      : "") +
+    `</div>`
+  );
+}
+
+/** How many gun rows fit over the weapon settings (Figma 216:24914). */
+const GUN_ROWS = 5;
+
 function weapons(items: Readout[], extra: Panel[]): string {
   const ready = get(items, "wpn_ready_count");
   const total = get(items, "wpn_total_count");
   const preset = get(items, "wpn_preset_name");
   const settings = extra.find((p) => p.id === "weapon_chips");
+  const guns = extra.find((p) => p.kind === "guns");
   return (
     ftitle(`Weapons · preset ${preset && preset.text !== NO ? preset.text : NO}`) +
     `<div class="stat xl-ish"><span class="k">READY</span><span class="v">${value(ready)} / ${value(total)}</span></div>` +
+    (guns?.kind === "guns" ? gunList(guns.items, GUN_ROWS) : "") +
     (settings?.kind === "toggles" ? ftitle("Weapon settings") + chips(settings.items) : "")
   );
 }
@@ -869,8 +910,8 @@ export const FIGMA_PAGES = new Set([
 ]);
 export const MERGED: Record<string, Record<string, string[]>> = {
   eva: { procedure: ["your_ship"] },
-  combat: { threats: ["flight_chips"], weapons: ["weapon_chips"] },
-  missiles: { threats: ["flight_chips"], weapons: ["weapon_chips"] },
+  combat: { threats: ["flight_chips"], weapons: ["guns", "weapon_chips"] },
+  missiles: { threats: ["flight_chips"], weapons: ["guns", "weapon_chips"] },
   mining: { hold: ["hold_chips"] },
   salvage: { station: ["station_chips"] },
   refuel: { station: ["station_chips"], procedure: ["ship"] },
