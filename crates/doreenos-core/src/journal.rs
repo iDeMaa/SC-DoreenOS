@@ -230,6 +230,9 @@ pub struct Journal {
     /// The ship the player last left.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub last_ship: Option<LastShip>,
+    /// When the volatile cargo timer was started, as Unix ms. `None` while it's stopped.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub volatile_since: Option<i64>,
 }
 
 impl Journal {
@@ -247,15 +250,27 @@ impl Journal {
         session
     }
 
+    /// Whether the game was away longer than [`SESSION_GAP_MS`].
+    fn is_stale(&self, now_ms: i64) -> bool {
+        self.current
+            .as_ref()
+            .is_some_and(|s| now_ms - s.last_seen > SESSION_GAP_MS)
+    }
+
+    /// When the volatile cargo timer was started. It ends with the session, also while the game
+    /// is still away.
+    pub fn volatile_at(&self, now_ms: i64) -> Option<i64> {
+        self.volatile_since.filter(|_| !self.is_stale(now_ms))
+    }
+
     /// Ends the current session when the game was away longer than [`SESSION_GAP_MS`]: it
     /// becomes `previous`. Returns whether one ended.
     pub fn end_stale(&mut self, now_ms: i64) -> bool {
-        let stale = self
-            .current
-            .as_ref()
-            .is_some_and(|s| now_ms - s.last_seen > SESSION_GAP_MS);
+        let stale = self.is_stale(now_ms);
         if stale {
             self.previous = self.current.take();
+            // Whatever was in the hold belonged to that session.
+            self.volatile_since = None;
         }
         stale
     }

@@ -790,6 +790,14 @@ impl Deriver {
         self.journal = journal;
     }
 
+    /// Starts or stops the volatile cargo timer. Starting one that runs changes nothing, so a
+    /// second tap (or a second device) can't reset it.
+    pub fn run_volatile_timer(&mut self, run: bool, now_ms: i64) {
+        let since = run.then(|| self.journal.volatile_since.unwrap_or(now_ms));
+        self.changed |= since != self.journal.volatile_since;
+        self.journal.volatile_since = since;
+    }
+
     /// Whether the journal gained something worth saving since the last call.
     pub fn take_changed(&mut self) -> bool {
         std::mem::take(&mut self.changed)

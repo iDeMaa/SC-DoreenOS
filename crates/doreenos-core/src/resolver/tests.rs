@@ -202,17 +202,56 @@ fn turret_mode_is_turret() {
 }
 
 #[test]
-fn mining_salvage_and_refuel_seats_keep_the_flight_pages() {
-    for mode in [
-        OperatorMode::Mining,
-        OperatorMode::Salvage,
-        OperatorMode::Refuel,
-    ] {
+fn salvage_and_refuel_seats_keep_the_flight_pages() {
+    for mode in [OperatorMode::Salvage, OperatorMode::Refuel] {
         let snapshot = Snapshot {
             operator_mode: Some(mode),
             ..pilot_in(flying(2000.0, 0.0))
         };
         assert_eq!(classify_connected(&snapshot), Context::Flight, "{mode:?}");
+    }
+}
+
+#[test]
+fn mining_mode_is_mining_also_low_and_slow() {
+    let mining = |vehicle| Snapshot {
+        operator_mode: Some(OperatorMode::Mining),
+        ..pilot_in(vehicle)
+    };
+    // Over a rock, coming from any page.
+    let rock = mining(flying(40.0, 0.4));
+    assert_eq!(classify_connected(&rock), Context::Mining);
+    assert_eq!(classify_from(&rock, Context::Approach), Context::Mining);
+    // The gear says the pilot wants to land.
+    let gear = mining(VehicleSnapshot {
+        gear: Some(Deployment::Deploying),
+        ..flying(40.0, 0.4)
+    });
+    assert_eq!(classify_from(&gear, Context::Mining), Context::Approach);
+    // Landed, a fight and a jump come first.
+    let landed = mining(VehicleSnapshot {
+        is_landed: true,
+        ..flying(0.0, 0.0)
+    });
+    assert_eq!(classify_connected(&landed), Context::Landed);
+    assert_eq!(classify_fighting(&rock), Context::Combat);
+    let jump = mining(vehicle_with_quantum(QuantumState::Aligning).unwrap());
+    assert_eq!(classify_connected(&jump), Context::Quantum);
+}
+
+#[test]
+fn a_laser_seat_is_mining_whatever_its_role_and_the_gear() {
+    let vehicle = VehicleSnapshot {
+        gear: Some(Deployment::Deployed),
+        ..flying(40.0, 0.4)
+    };
+    for role in [CrewRole::Gunner, CrewRole::Crew] {
+        let snapshot = Snapshot {
+            crew_role: Some(role),
+            vehicle: Some(vehicle.clone()),
+            ..seated(Some(OperatorMode::Mining))
+        };
+        assert_eq!(classify_connected(&snapshot), Context::Mining, "{role:?}");
     }
 }
 

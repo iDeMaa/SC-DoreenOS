@@ -8,7 +8,7 @@ use std::time::Duration;
 use doreenos_core::context::Context;
 use doreenos_core::protocol::{View, Views};
 use doreenos_core::resolver::Connection;
-use doreenos_link::input::PageChoice;
+use doreenos_link::input::{Choice, PageChoice};
 use doreenos_link::server::{LinkState, bind, serve};
 use doreenos_link::store::MemoryStore;
 use futures_util::{SinkExt, StreamExt};
@@ -44,8 +44,8 @@ struct Link {
     state: LinkState,
     /// `dos_device=<token>`, ready for a `Cookie` header.
     cookie: String,
-    /// The session's side of the page choice channel.
-    choices: mpsc::Receiver<PageChoice>,
+    /// The session's side of the choice channel.
+    choices: mpsc::Receiver<Choice>,
 }
 
 /// Starts the link on 127.0.0.1 with a free port and pairs one device through `POST /pair`.
@@ -54,7 +54,7 @@ async fn start_link(first: View) -> Link {
     let (choices_tx, choices) = mpsc::channel(4);
     let state = LinkState::new(rx, Arc::new(MemoryStore::default()))
         .unwrap()
-        .with_page_choices(choices_tx);
+        .with_choices(choices_tx);
     let listener = bind("127.0.0.1:0".parse().unwrap()).await.unwrap();
     let addr = listener.local_addr().unwrap();
     tokio::spawn(serve(listener, state.clone()));
@@ -151,7 +151,7 @@ async fn first_messages_are_hello_then_the_current_view() {
 
     assert_eq!(
         next(&mut client).await,
-        serde_json::json!({"type": "hello", "protocol": 9})
+        serde_json::json!({"type": "hello", "protocol": 10})
     );
     assert_eq!(
         next(&mut client).await,
@@ -437,11 +437,11 @@ async fn a_message_the_pc_does_not_understand_is_ignored() {
     assert_eq!(next_view["page"], "landed");
 }
 
-/// The next page choice the session gets.
-async fn next_choice(link: &mut Link) -> PageChoice {
+/// The next choice the session gets.
+async fn next_choice(link: &mut Link) -> Choice {
     timeout(Duration::from_secs(5), link.choices.recv())
         .await
-        .expect("a page choice within 5 s")
+        .expect("a choice within 5 s")
         .unwrap()
 }
 
@@ -456,7 +456,20 @@ async fn pin_and_follow_auto_reach_the_session_with_the_device() {
         (r#"{"type":"follow_auto"}"#, None),
     ] {
         client.send(Message::Text(message.into())).await.unwrap();
-        assert_eq!(next_choice(&mut link).await, PageChoice { device, page });
+        let choice = Choice::Page(PageChoice { device, page });
+        assert_eq!(next_choice(&mut link).await, choice);
+    }
+}
+
+#[tokio::test]
+async fn the_volatile_timer_reaches_the_session() {
+    let mut link = start_link(view(1, Context::Mining)).await;
+    let mut client = connect_and_greet(&link).await;
+
+    for run in [true, false] {
+        let message = format!(r#"{{"type":"volatile_timer","run":{run}}}"#);
+        client.send(Message::Text(message.into())).await.unwrap();
+        assert_eq!(next_choice(&mut link).await, Choice::VolatileTimer(run));
     }
 }
 

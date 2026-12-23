@@ -12,6 +12,7 @@ fn approach_view() -> View {
         traveling: false,
         missile: None,
         critical: Vec::new(),
+        volatile: None,
         content: PageView::default(),
     }
 }
@@ -58,7 +59,7 @@ fn traveling_is_sent_only_while_true() {
 }
 
 #[test]
-fn takeovers_are_sent_only_while_on() {
+fn takeovers_and_the_volatile_timer_are_sent_only_while_on() {
     let view = View {
         missile: Some(1_797_945_000_000),
         critical: vec![Critical {
@@ -67,6 +68,7 @@ fn takeovers_are_sent_only_while_on() {
             text: "40".into(),
             notes: vec!["TURN BACK".into(), "~9 min left".into()],
         }],
+        volatile: Some(1_797_945_100_000),
         ..approach_view()
     };
     let sent = to_value(&view);
@@ -80,7 +82,9 @@ fn takeovers_are_sent_only_while_on() {
             "notes": ["TURN BACK", "~9 min left"]
         }])
     );
+    assert_eq!(sent["volatile"], json!(1_797_945_100_000_i64));
     let quiet = to_value(&approach_view());
+    assert!(quiet.get("volatile").is_none());
     assert!(quiet.get("missile").is_none() && quiet.get("critical").is_none());
 }
 

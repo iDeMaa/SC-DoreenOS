@@ -59,6 +59,11 @@ pub const ALL: &[Scenario] = &[
         frames: missiles,
     },
     Scenario {
+        name: "mining",
+        page: Context::Mining,
+        frames: mining,
+    },
+    Scenario {
         name: "scanning",
         page: Context::Scanning,
         frames: scanning,
@@ -86,6 +91,11 @@ pub const CHECKS: &[Scenario] = &[
         name: "guns",
         page: Context::Combat,
         frames: guns,
+    },
+    Scenario {
+        name: "mining_seat",
+        page: Context::Mining,
+        frames: mining_seat,
     },
 ];
 
@@ -538,17 +548,31 @@ fn operating(ship: &str, maker: &str, mode: ActorOperatorMode) -> FrameBuilder {
         .player("J. Doreen")
 }
 
-/// Holding over a rock at Aberdeen while the wallet grows; the cooler runs hot.
-#[allow(dead_code)] // Page switched off for now (by design); kept for when it returns.
+/// Holding over a rock at Aberdeen, drifting a little; halfway the cooler runs hot.
 fn mining() -> Vec<TelemetryStreamResponse> {
-    step(6.0, |t| {
-        operating("Prospector", "MISC", ActorOperatorMode::Mining)
+    step(8.0, |t| {
+        let rock = operating("Prospector", "MISC", ActorOperatorMode::Mining)
             .location("Stanton", "Aberdeen", "Hurston Dynamics", false)
-            .flying(0.4, 42.6)
-            .vertical(-0.1, 88.0)
+            .flying(lerp(1.6, 0.4, t), 43.0)
+            .fuel(0.71, 0.58);
+        if t < 0.5 {
+            rock
+        } else {
+            rock.lamp("cool", AnnunciatorState::MinorOn)
+        }
+    })
+}
+
+/// At a MOLE's laser while someone else flies.
+fn mining_seat() -> Vec<TelemetryStreamResponse> {
+    step(6.0, |_| {
+        FrameBuilder::in_ship("MOLE", "ARGO")
+            .location("Stanton", "Aberdeen", "Hurston Dynamics", false)
+            .seat(ActorCrewRole::Crew, "Mining seat")
+            .operator_mode(ActorOperatorMode::Mining)
+            .player("J. Doreen")
+            .flying(0.4, 43.0)
             .fuel(0.71, 0.58)
-            .lamp("cool", AnnunciatorState::MinorOn)
-            .wallet(184_250 + (t * 2_000.0) as i64, 0)
     })
 }
 

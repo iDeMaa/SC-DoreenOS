@@ -83,3 +83,19 @@ fn a_session_from_before_the_logbook_ends_and_stays_out_of_it() {
     j.end_unrecorded();
     assert!(j.current.is_some(), "a recorded session goes on");
 }
+
+#[test]
+fn the_volatile_timer_survives_a_restart_but_not_a_new_session() {
+    let mut j = Journal::default();
+    j.session_at(1000);
+    j.volatile_since = Some(1000);
+    let saved = serde_json::to_string(&j).unwrap();
+    let mut j: Journal = serde_json::from_str(&saved).unwrap();
+    assert_eq!(j.volatile_at(1000 + SESSION_GAP_MS), Some(1000));
+
+    // The game has been away too long: gone at once, and for good with the next session.
+    let later = 1001 + SESSION_GAP_MS;
+    assert_eq!(j.volatile_at(later), None);
+    j.session_at(later);
+    assert_eq!(j.volatile_at(later), None);
+}

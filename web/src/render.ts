@@ -6,7 +6,7 @@
 
 import type { Annunciator, Contract, Panel, Readout, Row, Toggle, View } from "./protocol";
 import { clearChecks, isTicked, tickTime, toggleTick } from "./checks";
-import { onViewForPresses, pressLook, tapButton } from "./presses";
+import { onViewForPresses, pressLook, tapButton, tapTimer } from "./presses";
 import {
   FIGMA_PAGES, MERGED, PROC_NOTES, addMark, clock, figmaReadouts, gunList, localButtons, mark, pageStatus, pinged, readiness,
   noHeading, recent, resetSession, shown, trackClocks, worded,
@@ -17,7 +17,8 @@ import { hiddenPanels, pickProcedure, procTabs, shipPanelHtml, touchdownCard, tr
 import { logbookSub } from "./logbook";
 import { prefs } from "./settings";
 import { makerBadge, setSkin } from "./makers";
-import { frozen, openProblem, renderAlerts } from "./alerts";
+import { frozen, lampCounts, openProblem, renderAlerts } from "./alerts";
+import { miningPanel, timerChip } from "./mining";
 import { swapHtml } from "./motion";
 import { blockClass, isPhone, onPhoneChange, phoneBlocks, phoneSub, phoneSummary } from "./phone";
 
@@ -36,11 +37,18 @@ const AREAS: Partial<Record<View["page"], string>> = {
   missiles: `"shields threats weapons" "readiness readiness readiness" "buttons buttons buttons"`,
   turret: `"shields threats gunner" "location location location" "buttons buttons buttons"`,
   crew: `"shields journey you" "location location location" "recent recent recent"`,
-  mining: `"safety hold session" "location location location" "buttons buttons buttons"`,
   salvage: `"safety station session" "location location location" "buttons buttons buttons"`,
   scanning: `"signature ping search_log" "location location location" "buttons buttons buttons"`,
   refuel: `"fuel station procedure" "location location location" "buttons buttons buttons"`,
 };
+
+/** Someone at a laser seat doesn't fly, so there is no position to hold. */
+const areas = (view: View) =>
+  view.page !== "mining"
+    ? (AREAS[view.page] ?? "")
+    : view.panels.some((p) => p.id === "hold")
+      ? `"hold volatile" "controls controls"`
+      : `"controls volatile"`;
 
 /** Panels that take turns in one place, such as the two Landed procedures. */
 const AREA_OF: Record<string, string> = {
@@ -48,6 +56,7 @@ const AREA_OF: Record<string, string> = {
   shutdown: "procedure",
   prejump: "procedure",
   arrival: "procedure",
+  controls_off: "controls",
 };
 
 /** Toggle panels drawn as big buttons only (state under the label), not label rows. */
@@ -75,7 +84,6 @@ export function renderView(view: View): void {
   bootView(view);
   document.body.dataset.fig = String(FIGMA_PAGES.has(view.page));
   document.body.dataset.page = view.page;
-  document.body.dataset.ship = String(!!view.ship);
   onViewForPresses(view);
   renderHeader(view);
   renderAlerts(view);
@@ -101,6 +109,7 @@ function renderHeader(view: View): void {
   $("pin").textContent = view.pinned ? "PINNED" : "AUTO";
   $("pin").dataset.on = String(view.pinned);
   $("bar-auto").dataset.on = String(!view.pinned);
+  setHtml($("volatile"), timerChip(view));
   renderPageName();
 
   // Maker color on brackets and title slashes; values and states keep their own colors.
@@ -125,9 +134,18 @@ export function renderPageName(): void {
         : status === "not_in_game"
           ? "NOT IN GAME"
           : (current?.page ?? "—").replace(/_/g, " ").toUpperCase();
+  placeTimer();
   $("bar-pages").dataset.on = String(picker);
   $("bar-settings").dataset.on = String(settings);
   if (phone) $("phone-sub").textContent = settings ? "DEVICE AND SESSION" : logbook ? logbookSub() : picker ? "PICK A PAGE TO PIN IT" : phoneSub(current);
+}
+
+/** Keeps the volatile timer just left of the page's name, however long that is. */
+function placeTimer(): void {
+  const el = $("volatile");
+  el.hidden = !el.dataset.html;
+  document.body.dataset.volatile = String(!el.hidden);
+  if (!el.hidden) el.style.setProperty("--title", `${$("page").offsetWidth}px`);
 }
 
 /** The header box: the ship maker's logo, its short code without one, or "UEE" on foot. */
@@ -196,7 +214,13 @@ function armistice(view: View): boolean {
 function renderStrip(view: View): void {
   if (isPhone()) {
     setHtml($("summary"), phoneSummary(view));
-    setHtml($("lamps"), "");
+    setHtml($("lamps"), view.page === "mining" ? lampsHtml(view) : "");
+    return;
+  }
+  // Mining keeps the strip for one line: all is well, or what isn't.
+  if (view.page === "mining") {
+    setHtml($("summary"), "");
+    setHtml($("lamps"), lampsHtml(view));
     return;
   }
   const summary = view.panels.find((p) => p.id === "summary");
@@ -242,10 +266,10 @@ function lampsHtml(view: View): string {
     return `<span class="lamp" data-sev="warning"><i></i>GAME NOT LINKED</span>`;
   }
   if (!view.ship) return "";
-  const lit = view.annunciators.filter((a) => a.severity !== "normal" && a.severity !== "off");
+  const lit = view.annunciators.filter((a) => a.severity !== "normal" && a.severity !== "off" && lampCounts(view, a.id));
   const low = openProblem();
   if (lit.length === 0 && !low && summaryEmpty(view)) {
-    return `<span class="lamp" data-sev="no_data">${mark("nodata")}NO DATA</span>`;
+    return "";
   }
   if (lit.length === 0 && low) {
     return `<span class="lamp" data-sev="${low.severity}">${mark(low.severity === "danger" ? "danger" : "warning")}${esc(low.text)}</span>`;
@@ -323,7 +347,7 @@ function renderPanels(view: View | undefined): void {
     renderPhone(host, view);
     return;
   }
-  host.style.gridTemplateAreas = AREAS[view.page] ?? "";
+  host.style.gridTemplateAreas = areas(view);
 
   const merged = MERGED[view.page] ?? {};
   const children = new Set(Object.values(merged).flat());
@@ -348,7 +372,9 @@ function renderPanels(view: View | undefined): void {
     const panel: Panel =
       raw.id === "buttons" && raw.kind === "toggles" ? { ...raw, items: localButtons(view, raw.items) } : raw;
     const extra = (merged[panel.id] ?? []).map((id) => all.find((p) => p.id === id)).filter((p): p is Panel => !!p);
-    const html = panel.id === "location" && panel.kind === "readouts"
+    const html = view.page === "mining"
+      ? miningPanel(view, panel)
+      : panel.id === "location" && panel.kind === "readouts"
       ? FIGMA_PAGES.has(view.page)
         ? figmaLocationHtml(panel.items, view.contract)
         : locationHtml(panel.items, view.contract, view.page === "landed" || view.page === "quantum")
@@ -363,9 +389,8 @@ function renderPanels(view: View | undefined): void {
     }
     el.className = `panel panel-${panel.kind}${RAILS.has(panel.id) ? " rail" : ""}${FIGMA_PAGES.has(view.page) ? " fig" : ""}`;
     el.dataset.alert = alertOf(view, panel);
-    el.dataset.nodata = String(noData(panel));
     if (drawn.get(panel.id) !== html) {
-      replaceKeepingScroll(el, BRACKETS + html + NO_DATA_TAG);
+      replaceKeepingScroll(el, BRACKETS + html);
       drawn.set(panel.id, html);
     }
     before = el;
@@ -390,9 +415,8 @@ function renderPhone(host: HTMLElement, view: View): void {
     }
     el.className = blockClass(b);
     el.dataset.alert = b.tone ?? "";
-    el.dataset.nodata = String(!!b.nodata);
     if (drawn.get(b.id) !== b.html) {
-      swapHtml(el, b.bare ? b.html : BRACKETS + b.html + NO_DATA_TAG);
+      swapHtml(el, b.bare ? b.html : BRACKETS + b.html);
       drawn.set(b.id, b.html);
     }
     before = el;
@@ -423,20 +447,6 @@ function alertOf(view: View, panel: Panel): string {
     ? "warning"
     : "";
 }
-
-/** Whether the game sends nothing for this panel (such as fuel from a gunner's seat). */
-function noData(panel: Panel): boolean {
-  if (panel.kind === "readouts") {
-    const values = panel.items.filter((r) => !r.id.startsWith("note_"));
-    return values.length > 1 && values.every((r) => r.severity === "no_data" && r.at === undefined && r.since === undefined);
-  }
-  if (panel.kind !== "toggles") return false;
-  const states = panel.items.filter((t) => !t.momentary);
-  return states.length > 1 && states.every((t) => t.on === null);
-}
-
-/** Shown by CSS on panels with data-nodata (Figma Flight/no data 93:11819). */
-const NO_DATA_TAG = `<span class="nodata-tag"><i class="sev" data-l="nodata"></i>NO DATA<em>&nbsp;· not reported in this seat</em></span>`;
 
 /** The two bright corner brackets of the panel frame (see .bracket in style.css). */
 const BRACKETS = `<i class="bracket tl"></i><i class="bracket br"></i>`;
@@ -503,7 +513,7 @@ function airHtml(items: Readout[]): string {
   if (!air) return "";
   const known = air.severity !== "no_data" && air.text !== "—";
   const ok = air.text === "BREATHABLE";
-  const verdict = !known ? "NO DATA" : ok ? "AIR OK · HELMET OPTIONAL" : "HAZARDOUS · HELMET ON";
+  const verdict = !known ? "—" : ok ? "AIR OK · HELMET OPTIONAL" : "HAZARDOUS · HELMET ON";
   const sev = !known ? "no_data" : ok ? "good" : "warning";
   return (
     `<div class="air-verdict" data-sev="${sev}"><i></i><span>${verdict}</span></div>` +
@@ -765,6 +775,7 @@ export function initPanelTaps(): void {
     if (Math.hypot(event.clientX - tap.x, event.clientY - tap.y) > 12) return;
     if (tap.local || tap.item === "todo_mark") {
       // Tablet-only buttons: they never reach the game.
+      if (tap.local === "timer") return tapTimer(current);
       if (tap.local === "reset") resetSession(current.page);
       else if (tap.local?.startsWith("tab:")) pickProcedure(current, tap.local.slice(4));
       else addMark(current);

@@ -630,7 +630,6 @@ button.chip { background: none; cursor: pointer; }
 .panels[data-page="downed"] { grid-template-rows: minmax(0, 1fr) auto; }
 .panels[data-page="combat"],
 .panels[data-page="missiles"],
-.panels[data-page="mining"],
 .panels[data-page="salvage"],
 .panels[data-page="scanning"],
 .panels[data-page="refuel"] { grid-template-rows: minmax(0, 1fr) auto auto; }
@@ -1369,8 +1368,8 @@ body[data-page="downed"] #app { background: radial-gradient(ellipse 80% 70% at 5
 .panel.fig.rail .tbtn::before { top: 0; height: 4px; }
 body[data-fig="true"] .sum .v { text-transform: uppercase; } body[data-fig="true"] .sum .u { text-transform: none; }
 
-/* Mining, Salvage, Scanning, Refuel (Figma 1:118, 1:120, 1:122, 1:124) */
-.panels[data-page="mining"], .panels[data-page="salvage"],
+/* Salvage, Scanning, Refuel (Figma 1:120, 1:122, 1:124) */
+.panels[data-page="salvage"],
 .panels[data-page="scanning"], .panels[data-page="refuel"] {
   grid-template-columns: minmax(0, 500fr) minmax(0, 380fr) minmax(0, 352fr);
   grid-template-rows: minmax(0, 1fr) 78px 88px;
@@ -1384,7 +1383,7 @@ body[data-fig="true"] .sum .v { text-transform: uppercase; } body[data-fig="true
 .panel.fig .flamps .flamp { height: 84px; }
 .stat[data-l="good"] .v { color: var(--dos-color-good); text-shadow: 0 0 6px var(--dos-glow-good); }
 .stat.small .v { font-size: 18px; letter-spacing: 0.04em; }
-.panel.fig[data-id="hold"] .stat, .panel.fig[data-id="station"] .stat { margin-bottom: 22px; }
+.panel.fig[data-id="station"] .stat { margin-bottom: 22px; }
 .panel.fig[data-id="session"] .stat { margin-bottom: 14px; }
 .panel.fig[data-id="session"] .stat.big .v { font-size: 44px; }
 .panel.fig[data-id="fuel"] .pair { margin-bottom: 12px; }
@@ -1855,8 +1854,8 @@ html[data-wipe="left"]::view-transition-group(wipe) { animation-name: dos-wipe-l
 html[data-ambient="on"] body[data-link="live"] :is(.sum, .stat, .cell, .jcell, .sstat):not([data-sev="no_data"]) .v { animation: dos-live 6s steps(24) infinite; }
 @keyframes dos-live { 0%, 100% { text-shadow: 0 0 0 transparent; } 50% { text-shadow: 0 0 6px color-mix(in srgb, currentColor 22%, transparent); } }
 
-/* ---- Warning, danger and link lost banner, frozen page, no data (Figma 93:9166, 93:10520,
-   93:13171, 93:11819, src/alerts.ts) ---- */
+/* ---- Warning, danger and link lost banner, frozen page (Figma 93:9166, 93:10520,
+   93:13171, src/alerts.ts) ---- */
 .alert {
   --level: var(--dos-color-warning);
   position: absolute;
@@ -1886,18 +1885,6 @@ html[data-ambient="on"] body[data-link="live"] :is(.sum, .stat, .cell, .jcell, .
 
 body[data-frozen="true"] .panels { opacity: 0.5; pointer-events: none; }
 body[data-frozen="true"] .atc { opacity: 0.5; pointer-events: none; }
-
-.nodata-tag { display: none; }
-.panel[data-nodata="true"] > .nodata-tag {
-  position: absolute; top: 12px; right: 16px;
-  display: flex; align-items: center; gap: 8px;
-  font: 400 13px "Share Tech Mono", monospace; color: var(--dos-label);
-}
-/* Out of a ship (a pinned ship page on foot) every panel is empty: the header and the dashes say it. */
-body[data-ship="false"] .panel > .nodata-tag { display: none; }
-.nodata-tag em { font-style: normal; margin-left: -8px; }
-.panel[data-id="assists"] .nodata-tag em { display: none; }
-.panel[data-nodata="true"] .segs, .panel[data-nodata="true"] .bar { opacity: 0.35; }
 
 /* ---- Accessibility (Figma Spec/accessibility 89:1551) ---- */
 
@@ -2096,7 +2083,6 @@ body[data-swipe] .page-title { border-bottom-color: transparent; }
   .ph { padding: 18px 20px 16px; }
   .ph[data-alert="warning"]::before, .ph[data-alert="warning"] > .bracket { background: var(--dos-color-warning); }
   .ph[data-alert="danger"]::before, .ph[data-alert="danger"] > .bracket { background: var(--dos-color-danger); }
-  .ph[data-nodata="true"] > .nodata-tag { font-size: 14px; }
 
   .p-head { display: flex; align-items: center; justify-content: space-between; min-height: 20px; margin-bottom: 14px; }
   .p-head h2 { margin: 0; font: 600 16px/20px "Rajdhani", sans-serif; letter-spacing: 0.12em; color: var(--dos-color-text); }

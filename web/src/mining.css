@@ -1,0 +1,117 @@
+/* Mining (Figma 223:25579, phone 224:28111) and the volatile timer in the header. See mining.ts.
+   Sizes are the frames' own. A panel's frame stands 4 px inside its box, so the boxes touch. */
+
+/* ---- The page's one line: all is well, or what isn't ---- */
+body[data-page="mining"] .strip .summary { display: none; }
+body[data-page="mining"] .strip .lamps { margin: 0; padding: 0; gap: 24px; }
+body[data-page="mining"] .lamp { font-size: 16px; letter-spacing: 0.12em; }
+body[data-page="mining"] .lamp > i:not(.sev) { width: 13px; height: 13px; margin: 0 1.5px; }
+
+/* ---- Large devices ---- */
+.panels[data-page="mining"] {
+  gap: 0;
+  padding: 6px 12px 12px;
+  grid-template-columns: minmax(0, 748fr) minmax(0, 508fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.panels[data-page="mining"]:has(> [data-id="hold"]) { grid-template-rows: minmax(0, 388fr) minmax(0, 286fr); }
+.panels[data-page="mining"] > .panel.fig { padding: 16px 24px 20px; }
+
+.mi-vals { display: grid; grid-template-columns: 464px 1fr; align-items: baseline; margin-top: 30px; }
+.mi-val, .mi-timer { display: flex; flex-direction: column; }
+#app :is(.mi-val, .mi-timer) .k { font: 600 16px/18px "Rajdhani", sans-serif; letter-spacing: 0.12em; color: var(--dos-label); }
+:is(.mi-val, .mi-timer) .v { margin-left: -4px; font: 400 72px/1.1 "Share Tech Mono", monospace; color: var(--dos-color-text); white-space: nowrap; }
+.mi-val[data-v="speed"] .v { margin: -2px 0 0 -6px; font-size: 112px; }
+/* Both labels on one line, both values on one baseline. */
+.mi-val[data-v="height"] .v { margin-top: 33px; }
+.mi-val .v small { margin-left: 12px; font-size: 28px; color: var(--dos-label); }
+.mi-vals { align-items: start; }
+.mi-drift { margin-top: auto; margin-bottom: 36px; }
+.mi-bar { display: flex; gap: 4px; height: 32px; }
+.mi-bar i { flex: 1; background: var(--dos-color-off); }
+.mi-bar i.lit { background: var(--dos-color-holo); }
+.mi-scale { display: flex; justify-content: space-between; margin-top: 8px; font: 400 13px/14px "Share Tech Mono", monospace; color: var(--dos-label); }
+
+.mi-timer { margin-top: 30px; }
+.mi-timer .v { margin-top: 4px; }
+.mi-timer[data-running="false"] .v { color: var(--dos-label); }
+.mi-timer .since { margin-top: 9px; font: 400 16px/18px "Share Tech Mono", monospace; color: var(--dos-label); }
+
+/* Buttons without a lamp: the game doesn't say what is on. */
+.mi-btns { display: flex; margin: 0 -4px; }
+.mi-btns .act { flex: 1; }
+[data-id="volatile"] .mi-btns { margin-top: auto; }
+[data-id="volatile"] .mi-btns .act { height: 112px; }
+[data-id^="controls"] > .mi-btns { flex: 1; min-height: 0; }
+[data-id^="controls"] > .mi-btns .act { --size: 28px; --note: 16px; }
+.act {
+  --cut: 12px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  padding: 0; text-align: center; white-space: nowrap; user-select: none;
+}
+.act span { font: 700 var(--size, 20px)/normal "Rajdhani", sans-serif; letter-spacing: 0.1em; color: var(--dos-color-text); }
+.act small { font: 400 var(--note, 14px)/normal "Share Tech Mono", monospace; color: var(--dos-label); }
+.act[data-pressable="true"] { cursor: pointer; }
+.act[data-pressable="true"]:active { filter: brightness(1.35); }
+.act[data-pressable="true"]:active::after { background: var(--dos-tint-holo-25); }
+.act[data-pressable="false"] { opacity: 0.4; }
+.act:is([data-press="armed"], [data-press="refused"]) { --edge: var(--dos-color-danger); }
+.act:is([data-press="sending"], [data-press="waiting"]) { --edge: var(--dos-color-holo); }
+.act:not([data-press=""])::before, .act:not([data-press=""]) .bracket { background: var(--edge); }
+.act[data-press="armed"] small { color: var(--dos-color-warning); }
+.act:is([data-press="sending"], [data-press="waiting"]) small { color: var(--dos-color-holo); }
+.act[data-press="refused"] small { color: var(--dos-color-danger); }
+
+/* At a laser seat: the buttons two by two, over the whole height. */
+.panels[data-page="mining"]:not(:has(> [data-id="hold"])) > [data-id="controls"] .mi-btns { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; }
+.panels[data-page="mining"]:not(:has(> [data-id="hold"])) > [data-id="volatile"] .mi-btns { flex-direction: column; }
+.panels[data-page="mining"]:not(:has(> [data-id="hold"])) > [data-id="volatile"] .act { flex: none; height: 154px; }
+
+/* Pinned with mining mode off: the note stays below the button's word. */
+@media (min-width: 701px) { body[data-page="mining"] .pin-toast { bottom: 24px; } }
+
+/* ---- The timer in the header of every other page ---- */
+.volatile {
+  position: absolute; top: 14px; right: calc(50% + var(--title, 140px) / 2 + 14px);
+  display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 10px;
+  border: 1px solid var(--dos-label); white-space: nowrap; pointer-events: none;
+}
+.volatile[hidden] { display: none; }
+#app .volatile .k { font: 600 14px/1.1 "Rajdhani", sans-serif; letter-spacing: 0.1em; color: var(--dos-label); }
+.volatile .v { font: 400 18px/1.1 "Share Tech Mono", monospace; color: var(--dos-color-text); }
+/* A long ship name ends before it. */
+body[data-volatile="true"] .ship { max-width: 270px; }
+body[data-volatile="true"] .ship > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- Phones ---- */
+@media (max-width: 700px) {
+  .volatile { top: 7px; right: 99px; height: 26px; }
+  body[data-volatile="true"] .ship { max-width: none; }
+
+  body[data-page="mining"] .strip, body[data-page="mining"] .strip:has(.alert:not([hidden])) { height: 50px; min-height: 0; padding: 10px 16px 0; }
+  body[data-page="mining"] .strip .lamps { display: flex; align-items: center; height: 40px; overflow: hidden; }
+  body[data-page="mining"] .alert { inset: 10px 16px 0; flex-direction: row; align-items: center; gap: 14px; padding: 0 20px; }
+  body[data-page="mining"] .alert span { flex: 1; display: block; white-space: nowrap; }
+  body[data-page="mining"] .alert em { display: none; }
+
+  .panels[data-page="mining"] { gap: 0; padding: 4px 12px 8px; }
+  .panels[data-page="mining"] > .ph { padding: 16px 20px 20px; }
+  .panels[data-page="mining"] > .p-group { padding: 8px 4px 0; gap: 0; }
+  .mi-vals { grid-template-columns: 212px 1fr; margin-top: 0; }
+  #app :is(.mi-val, .mi-timer) .k { font-size: 14px; line-height: 15px; letter-spacing: 0.1em; }
+  :is(.mi-val, .mi-timer) .v { margin-left: -2px; font-size: 44px; }
+  .mi-val[data-v="speed"] .v { margin: -3px 0 0 -3px; font-size: 64px; }
+  .mi-val[data-v="height"] .v { margin-top: 14px; }
+  .mi-val .v small { margin-left: 8px; font-size: 20px; }
+  .mi-drift { margin: 8px 0 -6px; }
+  .mi-bar { gap: 3px; height: 12px; }
+  .mi-scale { margin-top: 6px; }
+  .mi-timer { position: relative; margin-top: 0; }
+  .mi-timer .v { margin-top: -1px; }
+  .mi-timer .since { position: absolute; left: 168px; bottom: 8px; margin: 0; font-size: 14px; line-height: 14px; }
+  [data-id="p-volatile"] .mi-btns { margin-top: 10px; }
+  [data-id="p-volatile"] .mi-btns .act { height: 80px; }
+  [data-id^="p-controls"] .mi-btns { display: grid; grid-template-columns: 1fr 1fr; margin: -10px -4px 0; }
+  [data-id="p-controls_off"] .mi-btns { grid-template-columns: 1fr; }
+  [data-id^="p-controls"] .act { height: 108px; }
+}

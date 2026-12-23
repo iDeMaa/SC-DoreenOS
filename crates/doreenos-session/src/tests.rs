@@ -62,7 +62,7 @@ fn hold(frame: TelemetryStreamResponse, seconds: f32) -> Vec<TelemetryStreamResp
 
 /// Everything a test keeps alive: dropping the mock stops the fake game.
 struct Running {
-    choices: mpsc::Sender<PageChoice>,
+    choices: mpsc::Sender<Choice>,
     _mock: Option<MockServer>,
     stream: GameTask,
     session: JoinHandle<()>,
@@ -251,8 +251,8 @@ async fn a_new_value_on_the_same_page_is_sent() {
 
 /// Picks a page on `device`, as the link server passes it on.
 async fn choose(running: &Running, device: u32, page: Option<Context>) {
-    let choice = PageChoice { device, page };
-    running.choices.send(choice).await.unwrap();
+    let choice = doreenos_link::input::PageChoice { device, page };
+    running.choices.send(Choice::Page(choice)).await.unwrap();
 }
 
 /// Waits up to 10 s until `device` shows `page` and returns that view.
@@ -435,4 +435,29 @@ fn guns_are_logged_again_only_when_the_list_changes() {
     assert_eq!(logged, first);
     log_guns(&mut logged, Some(&ship(2, "RAW_Gun_S4")));
     assert!(logged.contains_key("RAW_Gun_S4"));
+}
+
+#[tokio::test]
+async fn every_device_sees_the_one_volatile_timer() {
+    let mut running = start(Some(hold(pilot(true), 1.0))).await;
+    device_shows(&mut running, 1, Context::Landed).await;
+    choose(&running, 2, Some(Context::Mining)).await;
+    device_shows(&mut running, 2, Context::Mining).await;
+
+    let mut timer = async |run: bool| {
+        let choice = Choice::VolatileTimer(run);
+        running.choices.send(choice).await.unwrap();
+        let shown = running
+            .views
+            .wait_for(|v| [1, 2].iter().all(|d| v.of(*d).volatile.is_some() == run));
+        let views = timeout(Duration::from_secs(10), shown)
+            .await
+            .expect("both devices follow the timer")
+            .unwrap();
+        (views.of(1).volatile, views.of(2).volatile)
+    };
+    let (first, second) = timer(true).await;
+    assert_eq!(first, second);
+    assert_eq!(timer(true).await.0, first, "a second start resets nothing");
+    assert_eq!(timer(false).await, (None, None));
 }

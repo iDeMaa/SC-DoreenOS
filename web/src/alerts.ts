@@ -40,6 +40,18 @@ const LAMPS: Record<string, string> = {
   ann_hit: "HULL HIT",
 };
 
+/** On Mining only these say something: over a rock the proximity lamp is lit all the time. */
+const MINING_LAMPS = new Set(["ann_cool", "ann_pwr", "ann_thr", "ann_hit"]);
+export const lampCounts = (view: View, id: string) => view.page !== "mining" || MINING_LAMPS.has(id);
+
+/** On Mining the shields count too, with the hull's limits: nobody should be shooting there. */
+function shieldProblem(view: View): Problem | undefined {
+  const summary = view.page === "mining" ? view.panels.find((p) => p.id === "summary") : undefined;
+  const r = summary?.kind === "readouts" ? summary.items.find((i) => i.id === "shields") : undefined;
+  const n = r && r.severity !== "no_data" ? Number.parseFloat(r.text) : NaN;
+  return n <= 50 ? { id: "shields", rank: n <= 25 ? 2 : 1, text: `SHIELDS ${r!.text} %`, note: "" } : undefined;
+}
+
 /** A problem must be gone this long before it can raise the banner again, so a value that hovers
  *  around its limit doesn't. */
 const GONE_MS = 5000;
@@ -61,6 +73,8 @@ function find(view: View): Problem[] {
     text: `${NAMES[a.id] ?? a.id.toUpperCase()} ${a.text}`,
     note: a.left ? `${a.id === "h2_fuel" ? "EMPTY" : "RUNS OUT"} IN ${a.left} AT THIS RATE` : "",
   }));
+  const shields = shieldProblem(view);
+  if (shields) out.push(shields);
   // Whatever takes over the screen stays in the banner afterwards, always as a danger. (The safe
   // return point can be above the oxygen level where the banner starts.)
   for (const c of view.critical ?? []) {
@@ -73,7 +87,7 @@ function find(view: View): Problem[] {
   for (const lamp of view.annunciators) {
     const rank = RANK[lamp.severity];
     // Setting down is what the proximity lamp is about: on Approach the strip's lamp is enough.
-    if (!rank || !LAMPS[lamp.id] || (lamp.id === "ann_prox" && view.page === "approach")) continue;
+    if (!rank || !LAMPS[lamp.id] || !lampCounts(view, lamp.id) || (lamp.id === "ann_prox" && view.page === "approach")) continue;
     out.push({ id: lamp.id, rank, text: `${LAMPS[lamp.id]} ${rank > 1 ? "WARNING" : "CAUTION"}`, note: "" });
   }
   out.sort((a, b) => b.rank - a.rank);

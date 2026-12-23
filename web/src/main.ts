@@ -1,5 +1,6 @@
 import "./style.css";
 import "./logbook.css";
+import "./mining.css";
 import "./takeover.css";
 import { startLink, type LinkState } from "./link";
 import { initAlerts, noteAlertLink } from "./alerts";
@@ -108,6 +109,9 @@ const fixture = import.meta.env.DEV ? new URLSearchParams(location.search).get("
 
 if (fixture !== null) {
   const view = await (await import("./fixtures")).loadFixture(fixture);
+  // &volatile=522 runs the volatile timer since 522 seconds.
+  const carried = new URLSearchParams(location.search).get("volatile");
+  if (view && carried) view.volatile = Date.now() - Number(carried) * 1000;
   document.body.dataset.screen = "app";
   document.body.dataset.link = fixture === "offline" ? "lost" : "live";
   initPicker(() => false);

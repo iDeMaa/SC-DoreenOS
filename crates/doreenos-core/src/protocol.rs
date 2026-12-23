@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 
 /// The protocol version the PC sends in `Hello`. Bump it when a message changes shape,
 /// and update `web/src/protocol.ts` to match.
-pub const PROTOCOL_VERSION: u32 = 9;
+pub const PROTOCOL_VERSION: u32 = 10;
 
 /// What one device should show right now. The PC sends a new one each time it changes.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -38,6 +38,10 @@ pub struct View {
     /// while nothing may cover the page, such as in a fight.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub critical: Vec<Critical>,
+    /// When the volatile cargo timer was started, as Unix ms: one timer for all devices, shown on
+    /// every page. Left out while it's stopped.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub volatile: Option<i64>,
     /// What the page shows: ship strip, annunciators and panels. Flattened into the message.
     #[serde(flatten)]
     pub content: PageView,
@@ -55,6 +59,7 @@ impl Default for View {
             traveling: false,
             missile: None,
             critical: Vec::new(),
+            volatile: None,
             // Offline still draws the header (its ATC button), so start from an empty build.
             content: crate::builder::build(None, None),
         }
@@ -180,6 +185,11 @@ pub enum ClientMessage {
     },
     /// Go back to picking the page automatically.
     FollowAuto,
+    /// Start or stop the volatile cargo timer. The game is not touched.
+    VolatileTimer {
+        /// `true` starts it (one already running goes on), `false` stops it.
+        run: bool,
+    },
     /// Read or change a PC setting from the device's Settings page.
     Settings {
         /// Picked by the device, echoed in [`ServerMessage::Settings`].

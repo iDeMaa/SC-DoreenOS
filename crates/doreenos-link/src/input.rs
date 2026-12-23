@@ -89,6 +89,15 @@ pub struct PageChoice {
     pub page: Option<Context>,
 }
 
+/// What the player chose on a device, on its way to the session. Never a game action.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Choice {
+    /// A page for that device.
+    Page(PageChoice),
+    /// Start (`true`) or stop the volatile cargo timer, which all devices share.
+    VolatileTimer(bool),
+}
+
 /// One ask from a paired device, on its way to whoever can answer it.
 #[derive(Debug)]
 pub struct DeviceRequest<Ask, Reply> {

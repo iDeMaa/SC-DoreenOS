@@ -4,7 +4,7 @@ use doreenos_core::context::Context;
 use doreenos_core::frames::FrameBuilder;
 use doreenos_core::layout::Layouts;
 use doreenos_core::resolver::ModeResolver;
-use doreenos_link::input::PageChoice;
+use doreenos_link::input::{Choice, PageChoice};
 use sc_telemetry_client::Passphrase;
 use sc_telemetry_client::stream::{self, GameTask};
 use sc_telemetry_mock::MockServer;
@@ -19,7 +19,7 @@ struct Rig {
     tasks: Vec<JoinHandle<()>>,
     views: watch::Receiver<Views>,
     presses: mpsc::Sender<Press>,
-    choices: mpsc::Sender<PageChoice>,
+    choices: mpsc::Sender<Choice>,
     log: ActivityLog,
 }
 
@@ -205,7 +205,7 @@ async fn a_press_counts_on_the_page_of_its_own_device() {
         device: 2,
         page: Some(Context::Quantum),
     };
-    rig.choices.send(choice).await.unwrap();
+    rig.choices.send(Choice::Page(choice)).await.unwrap();
     let pinned = rig.views.wait_for(|views| {
         views.of(2).page == Context::Quantum && views.auto.content.header[0].pressable
     });

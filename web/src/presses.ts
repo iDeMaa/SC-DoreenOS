@@ -93,6 +93,29 @@ export function tapButton(view: View, toggle: Toggle, holdMs?: number): void {
   set(k, { look: "sending", text: "SENDING", until: now + ANSWER_MS, baseline: toggle.on, momentary: toggle.momentary });
 }
 
+/** The volatile timer's button, among the looks above. */
+export const TIMER = "volatile_timer";
+
+/** A tap on START TIMER, or on STOP TIMER, which needs two. The timer lives on the PC; the game is
+ *  not touched. */
+export function tapTimer(view: View): void {
+  const k = key(view.page, TIMER);
+  const running = view.volatile !== undefined;
+  const now = performance.now();
+  if (running && states.get(k)?.look !== "armed") {
+    buzz("armed");
+    set(k, { look: "armed", text: "TAP AGAIN", until: now + ARM_MS });
+    return;
+  }
+  if (!send({ type: "volatile_timer", run: !running })) {
+    buzz("refused");
+    set(k, { look: "refused", text: "NO LINK", until: now + REFUSED_MS });
+    return;
+  }
+  states.delete(k);
+  redraw();
+}
+
 /** The PC's answer to one press. */
 export function onPressResult(seq: number, outcome: PressOutcome): void {
   const k = pending.get(seq);

@@ -58,6 +58,7 @@ fn the_session_going_on_is_on_top_and_moves_when_it_ends() {
         previous: Some(old),
         current: Some(now),
         last_ship: None,
+        ..Journal::default()
     };
     store.save(&journal);
     let reply = book.answer(&list, 11 * HOUR);

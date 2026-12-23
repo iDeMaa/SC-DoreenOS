@@ -272,7 +272,7 @@ pub async fn start_with_mock_interval(
     // The session reads the SDK channels and publishes new Views whenever what a device
     // shows changes.
     let (tx, rx) = watch::channel(Views::default());
-    // The player's page choices (pin or follow auto), each for the device it was made on.
+    // What the player chooses on a device: a page to pin there, auto, or the volatile timer.
     let (choices, choices_rx) = mpsc::channel(32);
     // "Clear session log" from Settings: drop the session and the logbook before they load.
     let marker = journal_dir.join(CLEAR_MARKER);
@@ -319,7 +319,7 @@ pub async fn start_with_mock_interval(
     let (update, update_rx) = watch::channel(UpdateCheck::Off);
     let state = LinkState::new(rx.clone(), store.clone())?
         .with_presses(presses)
-        .with_page_choices(choices)
+        .with_choices(choices)
         .with_settings(asks)
         .with_logbook(logbook);
     let settings_task = tokio::spawn(device_settings::run(

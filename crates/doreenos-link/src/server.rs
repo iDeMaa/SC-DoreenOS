@@ -1,4 +1,4 @@
-use crate::input::{PageChoice, Press};
+use crate::input::{Choice, Press};
 use crate::lan_guard::lan_only;
 use crate::pairing::{
     Device, DeviceRegistry, DeviceToken, PairError, Pairing, PairingCode, PairingStatus,
@@ -113,10 +113,10 @@ impl LinkState {
         self
     }
 
-    /// Sends the page a player picks on a device to the session. Without it, page choices are
-    /// ignored.
-    pub fn with_page_choices(mut self, choices: mpsc::Sender<PageChoice>) -> Self {
-        self.inputs.pages = Some(choices);
+    /// Sends what a player chooses on a device (its page, the volatile timer) to the session.
+    /// Without it, choices are ignored.
+    pub fn with_choices(mut self, choices: mpsc::Sender<Choice>) -> Self {
+        self.inputs.choices = Some(choices);
         self
     }
 

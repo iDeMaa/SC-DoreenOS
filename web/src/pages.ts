@@ -1,5 +1,5 @@
 // Panels drawn after their Figma frames (On foot 1:102, EVA 1:104, Downed 1:100, Combat 1:114,
-// Turret 1:116, Crew 1:126, Mining 1:118, Salvage 1:120, Scanning 1:122, Refuel 1:124).
+// Turret 1:116, Crew 1:126, Salvage 1:120, Scanning 1:122, Refuel 1:124).
 // The PC sends the values; these functions only lay them out.
 // Values DoreenOS works out itself (estimates, Recent, your last ship) arrive as "—".
 
@@ -100,7 +100,7 @@ export function shown(r: Readout): string {
 /** The page on screen, for the values the device works out itself. */
 let page = "";
 
-// ---- Work sessions (Mining, Salvage): kept on this device until RESET; never sent anywhere ----
+// ---- Work sessions (Salvage): kept on this device until RESET; never sent anywhere ----
 
 interface Session {
   t: number;
@@ -108,7 +108,7 @@ interface Session {
   place: string;
 }
 
-const SESSION_PAGES = new Set(["mining", "salvage"]);
+const SESSION_PAGES = new Set(["salvage"]);
 const sessionKey = (p: string) => `dos-session:${p}`;
 let wallet: number | undefined;
 
@@ -389,7 +389,7 @@ export function verdict(items: Readout[]): { head: string; sub: string; l: Level
   const known = air && air.severity !== "no_data" && air.text !== NO;
   const ok = known && BREATHABLE.has(air.text.toUpperCase());
   const vacuum = (num(pressure?.text) ?? 1) < 1;
-  const head = !known ? "NO DATA" : ok ? "HELMET OFF OK" : vacuum ? "VACUUM · STAY SEALED" : "HAZARDOUS · HELMET ON";
+  const head = !known ? NO : ok ? "HELMET OFF OK" : vacuum ? "VACUUM · STAY SEALED" : "HAZARDOUS · HELMET ON";
   const sub = !known ? "" : `${ok ? "BREATHABLE" : "NOT BREATHABLE"} · ${value(pressure)}`; // already escaped
   const l: Level = !known ? "nodata" : ok ? "good" : "warning";
   return { head, sub, l };
@@ -714,10 +714,9 @@ export function recent(title: string, entries: LogEntry[]): string {
   return ftitle(title || "Recent") + `<div class="recent">${cells.join("")}</div>`;
 }
 
-// ---- Mining, Salvage, Scanning, Refuel ----
+// ---- Salvage, Scanning, Refuel ----
 
 const LAMPS: Record<string, [string, string, string][]> = {
-  mining: [["COOL", "ann_cool", "RUNNING HOT"], ["PWR", "ann_pwr", "POWER LOW"], ["THR", "ann_thr", "THRUSTER FAULT"]],
   salvage: [["COOL", "ann_cool", "RUNNING HOT"], ["PWR", "ann_pwr", "POWER LOW"]],
 };
 
@@ -748,7 +747,7 @@ const STILL_NOTES: Record<string, string> = {
   refuel: "Hold steady while the arm is connected.",
 };
 
-/** Hold position / Station keeping: drift in big numbers, then the assists that matter here. */
+/** Station keeping: drift in big numbers, then the assists that matter here. */
 function still(pageId: string, panel: Extract<Panel, { kind: "readouts" }>, extra: Panel[]): string {
   const items = panel.items;
   const speed = get(items, "speed");
@@ -762,7 +761,7 @@ function still(pageId: string, panel: Extract<Panel, { kind: "readouts" }>, extr
   return (
     ftitle(panel.title) +
     (speed ? stat(speed, "big", pageId === "salvage" ? "drift shows here first" : "") : "") +
-    (alt ? stat(alt, "big", pageId === "mining" ? "" : "above the surface") : "") +
+    (alt ? stat(alt, "big", "above the surface") : "") +
     (vsi ? stat(vsi, alt ? "mid" : "big") : "") +
     `<div class="${pageId === "refuel" ? "after" : "push"}">${chipHtml}${note(STILL_NOTES[pageId] ?? "")}</div>`
   );
@@ -781,7 +780,7 @@ function workSession(pageId: string, title: string): string {
     `<div class="stat small"><span class="k">STARTED AT</span><span class="v">${esc((s?.place ?? NO).toUpperCase())}</span>` +
     `<span class="sub">${s ? hhmm(s.t) : ""}</span></div>` +
     `<div class="push"><div class="tbtn fbtn" data-local="reset" data-on="false" data-pressable="true" role="button">RESET SESSION</div>` +
-    note(pageId === "mining" ? "" : "Counter only. RESET never touches the game.") +
+    note("Counter only. RESET never touches the game.") +
     `</div>`
   );
 }
@@ -912,7 +911,6 @@ export const MERGED: Record<string, Record<string, string[]>> = {
   eva: { procedure: ["your_ship"] },
   combat: { threats: ["flight_chips"], weapons: ["guns", "weapon_chips"] },
   missiles: { threats: ["flight_chips"], weapons: ["guns", "weapon_chips"] },
-  mining: { hold: ["hold_chips"] },
   salvage: { station: ["station_chips"] },
   refuel: { station: ["station_chips"], procedure: ["ship"] },
   landed: { power: ["subsystems"], debrief: ["touchdown"] },
@@ -957,7 +955,6 @@ export function figmaReadouts(
       return you(items);
     case "safety":
       return safety(page, items, view);
-    case "hold":
     case "station":
       return still(page, panel, extra);
     case "session":
@@ -992,7 +989,6 @@ export function pageStatus(view: View): string {
     crew: ["CREW", "nominal"],
     combat: ["COMBAT", "nominal"],
     missiles: ["MISSILES", "nominal"],
-    mining: ["MINING", "nominal"],
     salvage: ["SALVAGE", "nominal"],
     scanning: ["SCANNING", "nominal"],
     refuel: ["REFUELING", "nominal"],

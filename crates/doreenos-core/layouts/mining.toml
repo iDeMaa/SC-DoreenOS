@@ -1,82 +1,53 @@
-# Mining page (Figma 1:118): ship safety, hold position, a mining session counter, location and
-# the mining buttons. Rock and laser data are not in the telemetry, so the page watches the ship.
-# The session counter (time, aUEC earned, aUEC per hour) runs on the tablet from the wallet.
-# MINING, LASER, FRACTURE, EXTRACT, MOD 1, MOD 2 and JETTISON wait for their game action names.
+# Mining page (Figma 223:25579): hold position, volatile cargo and the mining buttons. Rock and
+# laser data are not in the telemetry, and neither is what the ship carries.
 
+# Not drawn as values: the device's one line for problems reads these.
 [[panel]]
 id = "summary"
 kind = "readouts"
 items = [
-  { field = "h2_fuel", label = "H2" },
-  { field = "qt_fuel", label = "Q FUEL" },
   { field = "hull" },
   { field = "shields" },
-  { derived = "session_rate", label = "AUEC/H" },
-  { derived = "session_time", label = "TIME" },
+  { field = "h2_fuel", label = "H2" },
+  { field = "qt_fuel", label = "Q FUEL" },
 ]
 
-[[panel]]
-id = "safety"
-kind = "readouts"
-title = "Ship safety"
-items = [
-  { field = "hull", bar = true },
-  { field = "shields", bar = true },
-  { field = "h2_fuel", label = "H2", bar = true },
-  { derived = "note_h2_fuel" },
-  { field = "qt_fuel", label = "Q FUEL", bar = true },
-  { derived = "note_qt_fuel" },
-]
-
+# Not at a laser seat, where someone else flies.
 [[panel]]
 id = "hold"
 kind = "readouts"
 title = "Hold position"
+show_when = { field = "crew_role", not = ["GUNNER", "CREW"] }
 items = [
-  { field = "speed", label = "SPEED" },
-  { field = "radar_alt", label = "RADAR ALT" },
-  { field = "vsi", label = "VSI" },
+  { field = "speed", bar = true, bar_min = 0, bar_max = 5 },
+  { field = "radar_alt", label = "HEIGHT" },
 ]
 
+# The device adds the timer and its button: the timer is DoreenOS's own (see `View::volatile`).
 [[panel]]
-id = "hold_chips"
+id = "volatile"
 kind = "toggles"
-items = [
-  { field = "ifcs_gravity_comp", button = "GRAVCOMP" },
-  { field = "ifcs_coupled", button = "COUPLED" },
-  { field = "ifcs_speed_limiter", button = "SPD LIM" },
-]
+title = "Volatile cargo"
+items = [{ action = "v_jettison_volatile_cargo", button = "JETTISON", arm = true }]
 
+# The game doesn't say which laser type or module is active, so these show no state. The label is
+# the small line under the button's word.
 [[panel]]
-id = "session"
-kind = "readouts"
-title = "Session · Mining"
-items = [
-  { field = "uec", label = "AUEC" },
-  { field = "location" },
-]
-
-[[panel]]
-id = "location"
-kind = "readouts"
-items = [
-  { field = "location" },
-  { field = "location_system" },
-  { field = "armistice_zone" },
-  { field = "jurisdiction" },
-  { field = "crime_stat" },
-]
-
-[[panel]]
-id = "buttons"
+id = "controls"
 kind = "toggles"
+title = "Mining controls"
+show_when = { field = "operator_mode", is = "MINING" }
 items = [
-  { action = "v_set_mining_mode", button = "MINING" },
-  { action = "v_toggle_mining_laser_type", button = "LASER" },
-  { button = "FRACTURE" },
-  { button = "EXTRACT" },
-  { action = "v_mining_use_consumable1", button = "MOD 1" },
-  { action = "v_mining_use_consumable2", button = "MOD 2" },
-  { action = "v_jettison_volatile_cargo", button = "JETTISON", arm = true },
-  { field = "ifcs_gravity_comp", button = "GRAV" },
+  { action = "v_toggle_mining_laser_type", button = "LASER TYPE", label = "FRACTURE / EXTRACT" },
+  { action = "v_mining_use_consumable1", button = "MODULE 1", label = "" },
+  { action = "v_mining_use_consumable2", button = "MODULE 2", label = "" },
+  { action = "v_mining_use_consumable3", button = "MODULE 3", label = "" },
 ]
+
+# In their place while mining mode is off, such as on a pinned page.
+[[panel]]
+id = "controls_off"
+kind = "toggles"
+title = "Mining controls"
+show_when = { field = "operator_mode", not = ["MINING"] }
+items = [{ action = "v_set_mining_mode", button = "MINING MODE", label = "OFF" }]

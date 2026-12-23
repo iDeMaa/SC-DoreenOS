@@ -1,4 +1,4 @@
-use crate::input::{DeviceRequest, LogbookRequest, PageChoice, Press, SettingsRequest};
+use crate::input::{Choice, DeviceRequest, LogbookRequest, PageChoice, Press, SettingsRequest};
 use axum::extract::ws::{Message, WebSocket};
 use doreenos_core::context::Context;
 use doreenos_core::logbook::LogbookReply;
@@ -10,13 +10,13 @@ use std::time::Duration;
 use tokio::sync::{broadcast, mpsc, watch};
 use tracing::{debug, info};
 
-/// Where a device's input goes: presses to the action gate, page choices to the session.
+/// Where a device's input goes: presses to the action gate, choices to the session.
 #[derive(Clone, Default)]
 pub(crate) struct Inputs {
     /// The action gate. `None` refuses every press.
     pub(crate) presses: Option<mpsc::Sender<Press>>,
-    /// The session's page choices. `None` ignores them.
-    pub(crate) pages: Option<mpsc::Sender<PageChoice>>,
+    /// The session's choices. `None` ignores them.
+    pub(crate) choices: Option<mpsc::Sender<Choice>>,
     /// The PC's settings. `None` refuses every Settings ask.
     pub(crate) settings: Option<mpsc::Sender<SettingsRequest>>,
     /// The logbook. `None` refuses every Logbook ask.
@@ -24,10 +24,10 @@ pub(crate) struct Inputs {
 }
 
 impl Inputs {
-    /// Passes a page choice on. The session takes them in within 50 ms, so this hardly waits.
-    async fn choose_page(&self, device: u32, page: Option<Context>) {
-        if let Some(pages) = &self.pages {
-            let _ = pages.send(PageChoice { device, page }).await;
+    /// Passes a choice on. The session takes them in within 50 ms, so this hardly waits.
+    async fn choose(&self, choice: Choice) {
+        if let Some(choices) = &self.choices {
+            let _ = choices.send(choice).await;
         }
     }
 }
@@ -139,11 +139,15 @@ async fn push_views(
                             }
                             Ok(ClientMessage::Pin { page }) => {
                                 info!(device, ?page, "page pinned");
-                                inputs.choose_page(device, Some(page)).await;
+                                inputs.choose(Choice::Page(PageChoice { device, page: Some(page) })).await;
                             }
                             Ok(ClientMessage::FollowAuto) => {
                                 info!(device, "following auto");
-                                inputs.choose_page(device, None).await;
+                                inputs.choose(Choice::Page(PageChoice { device, page: None })).await;
+                            }
+                            Ok(ClientMessage::VolatileTimer { run }) => {
+                                info!(device, run, "volatile timer");
+                                inputs.choose(Choice::VolatileTimer(run)).await;
                             }
                             Ok(ClientMessage::Settings { seq, ask }) => {
                                 let refused = |text: &str| SettingsReply {

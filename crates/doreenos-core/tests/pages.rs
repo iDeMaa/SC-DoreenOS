@@ -215,6 +215,7 @@ fn pages() -> BTreeMap<&'static str, View> {
                 traveling: traveling(&frame),
                 missile: None,
                 critical: Vec::new(),
+                volatile: None,
                 content: with_history(&frame, layouts.get(page), name == "landed_shutdown"),
             };
             (name, view)
@@ -238,6 +239,7 @@ fn pages() -> BTreeMap<&'static str, View> {
                 traveling: traveling(&frame),
                 missile: None,
                 critical: Vec::new(),
+                volatile: None,
                 content: with_history(&frame, layouts.get(scenario.page), false),
             },
         );
@@ -254,6 +256,22 @@ fn pages() -> BTreeMap<&'static str, View> {
         view.content = with_history(&frame, layouts.get(combat.page), false);
         out.insert(name, view);
     }
+    // Mining before the cooler runs hot, at a laser seat, and pinned with mining mode off.
+    let first = |name: &str| (scenarios::find(name).unwrap().frames)().remove(0);
+    let elsewhere = FrameBuilder::in_ship("Prospector", "MISC")
+        .flying(86.0, 912.0)
+        .fuel(0.71, 0.58);
+    for (name, frame) in [
+        ("mining_calm", first("mining")),
+        ("mining_seat", first("mining_seat")),
+        ("mining_off", elsewhere.build()),
+    ] {
+        let mut view = out["mining"].clone();
+        view.content = with_history(&frame, layouts.get(Context::Mining), false);
+        out.insert(name, view);
+    }
+    let off = out.get_mut("mining_off").unwrap();
+    (off.pinned, off.pin, off.auto) = (true, Some(Context::Mining), Context::Flight);
     // The session adds the tracked contract; show one on the flight page.
     let flight = out.get_mut("flight").unwrap();
     flight.content.contract = Some(builder::contract(&ContractDetails {
@@ -278,6 +296,7 @@ fn pages() -> BTreeMap<&'static str, View> {
             traveling: false,
             missile: None,
             critical: Vec::new(),
+            volatile: None,
             content: build(None, layouts.get(Context::Flight)),
         },
     );

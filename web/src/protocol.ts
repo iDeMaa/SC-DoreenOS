@@ -3,7 +3,7 @@
 // In `npm run dev`, open /?fixture=flight (or any name in that file) to draw one without a PC.
 
 /** Protocol version this page speaks. The PC sends its own in `hello`. */
-export const PROTOCOL_VERSION = 9;
+export const PROTOCOL_VERSION = 10;
 
 export type Page =
   | "offline"
@@ -179,6 +179,8 @@ export interface View {
   missile?: number;
   /** What takes over the screen, the most important first; absent while nothing may cover the page. */
   critical?: Critical[];
+  /** When the volatile cargo timer was started (Unix ms), one for all devices; absent while stopped. */
+  volatile?: number;
 }
 
 /** A session in short, worked out on the PC from its journal. */
@@ -305,5 +307,6 @@ export type ClientMessage =
   | { type: "press"; seq: number; page: Page; item: string; hold_ms?: number }
   | { type: "pin"; page: Page }
   | { type: "follow_auto" }
+  | { type: "volatile_timer"; run: boolean }
   | { type: "settings"; seq: number; ask: SettingsAsk }
   | { type: "logbook"; seq: number; ask: LogbookAsk };

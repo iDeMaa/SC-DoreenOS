@@ -6552,6 +6552,1087 @@
       ]
     }
   },
+  "mining": {
+    "rev": 1,
+    "page": "mining",
+    "pinned": false,
+    "auto": "mining",
+    "game": "connected",
+    "player": "J. Doreen",
+    "ship": {
+      "name": "Prospector",
+      "maker": "MISC",
+      "role": "PILOT",
+      "mode": "SCM",
+      "spooled": true
+    },
+    "annunciators": [
+      {
+        "id": "ann_pwr",
+        "label": "PWR",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_wpn",
+        "label": "WPN",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_thr",
+        "label": "THR",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_shld",
+        "label": "SHLD",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_cool",
+        "label": "COOL",
+        "severity": "warning",
+        "flashing": false
+      },
+      {
+        "id": "ann_qdrv",
+        "label": "QDRV",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_radr",
+        "label": "RADR",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_prox",
+        "label": "PROX",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_hit",
+        "label": "HIT",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_misl",
+        "label": "MISL",
+        "severity": "normal",
+        "flashing": false
+      }
+    ],
+    "panels": [
+      {
+        "kind": "readouts",
+        "id": "summary",
+        "title": "",
+        "items": [
+          {
+            "id": "hull",
+            "label": "HULL",
+            "text": "100",
+            "unit": "%",
+            "severity": "normal",
+            "size": "m"
+          },
+          {
+            "id": "shields",
+            "label": "SHIELDS",
+            "text": "100",
+            "unit": "%",
+            "severity": "normal",
+            "size": "m"
+          },
+          {
+            "id": "h2_fuel",
+            "label": "H2",
+            "text": "71",
+            "unit": "%",
+            "severity": "normal",
+            "size": "m"
+          },
+          {
+            "id": "qt_fuel",
+            "label": "Q FUEL",
+            "text": "58",
+            "unit": "%",
+            "severity": "normal",
+            "size": "m"
+          }
+        ]
+      },
+      {
+        "kind": "readouts",
+        "id": "hold",
+        "title": "Hold position",
+        "items": [
+          {
+            "id": "speed",
+            "label": "SPEED",
+            "text": "0.4",
+            "unit": "m/s",
+            "severity": "normal",
+            "size": "m",
+            "bar": {
+              "value": 0.41,
+              "min": 0.0,
+              "max": 5.0
+            }
+          },
+          {
+            "id": "radar_alt",
+            "label": "HEIGHT",
+            "text": "43.0",
+            "unit": "m",
+            "severity": "normal",
+            "size": "m"
+          }
+        ]
+      },
+      {
+        "kind": "toggles",
+        "id": "volatile",
+        "title": "Volatile cargo",
+        "items": [
+          {
+            "id": "v_jettison_volatile_cargo",
+            "label": "JETTISON",
+            "button": "JETTISON",
+            "text": "",
+            "on": null,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": true,
+            "momentary": true
+          }
+        ]
+      },
+      {
+        "kind": "toggles",
+        "id": "controls",
+        "title": "Mining controls",
+        "items": [
+          {
+            "id": "v_toggle_mining_laser_type",
+            "label": "FRACTURE / EXTRACT",
+            "button": "LASER TYPE",
+            "text": "",
+            "on": null,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": true
+          },
+          {
+            "id": "v_mining_use_consumable1",
+            "label": "",
+            "button": "MODULE 1",
+            "text": "",
+            "on": null,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": true
+          },
+          {
+            "id": "v_mining_use_consumable2",
+            "label": "",
+            "button": "MODULE 2",
+            "text": "",
+            "on": null,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": true
+          },
+          {
+            "id": "v_mining_use_consumable3",
+            "label": "",
+            "button": "MODULE 3",
+            "text": "",
+            "on": null,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": true
+          }
+        ]
+      }
+    ],
+    "header": [
+      {
+        "id": "atc",
+        "label": "Request landing",
+        "button": "ATC",
+        "text": "",
+        "on": null,
+        "available": true,
+        "severity": "normal",
+        "pressable": false,
+        "arm": false,
+        "momentary": true
+      }
+    ],
+    "summary": {
+      "started": 1797850000000,
+      "ended": 1797851100000,
+      "live": true,
+      "play": "0:18",
+      "flights": 1,
+      "jumps": 1,
+      "distance": "148",
+      "distance_unit": "km",
+      "uec": "0",
+      "uec_severity": "normal",
+      "best_landing": "SMOOTH",
+      "first_ship": "Cutlass Black",
+      "log": [
+        {
+          "at": 1797851119000,
+          "kind": "boarded",
+          "title": "Boarded Prospector",
+          "detail": "Aberdeen"
+        },
+        {
+          "at": 1797851117000,
+          "kind": "left_ship",
+          "title": "Left Cutlass Black",
+          "detail": "Port Tressler"
+        },
+        {
+          "at": 1797851112000,
+          "kind": "landed",
+          "title": "Landed Port Tressler",
+          "detail": "SMOOTH · -1.5 m/s"
+        },
+        {
+          "at": 1797850612000,
+          "kind": "jump",
+          "title": "Quantum jump",
+          "detail": "ARC-L1 → CRU-L4 · 31.8 Gm · 3:12 · QT -11 %"
+        },
+        {
+          "at": 1797850007000,
+          "kind": "departed",
+          "title": "Departed Area18",
+          "detail": "ArcCorp"
+        },
+        {
+          "at": 1797850002000,
+          "kind": "boarded",
+          "title": "Boarded Cutlass Black",
+          "detail": "Area18"
+        }
+      ]
+    }
+  },
+  "mining_calm": {
+    "rev": 1,
+    "page": "mining",
+    "pinned": false,
+    "auto": "mining",
+    "game": "connected",
+    "player": "J. Doreen",
+    "ship": {
+      "name": "Prospector",
+      "maker": "MISC",
+      "role": "PILOT",
+      "mode": "SCM",
+      "spooled": true
+    },
+    "annunciators": [
+      {
+        "id": "ann_pwr",
+        "label": "PWR",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_wpn",
+        "label": "WPN",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_thr",
+        "label": "THR",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_shld",
+        "label": "SHLD",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_cool",
+        "label": "COOL",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_qdrv",
+        "label": "QDRV",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_radr",
+        "label": "RADR",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_prox",
+        "label": "PROX",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_hit",
+        "label": "HIT",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_misl",
+        "label": "MISL",
+        "severity": "normal",
+        "flashing": false
+      }
+    ],
+    "panels": [
+      {
+        "kind": "readouts",
+        "id": "summary",
+        "title": "",
+        "items": [
+          {
+            "id": "hull",
+            "label": "HULL",
+            "text": "100",
+            "unit": "%",
+            "severity": "normal",
+            "size": "m"
+          },
+          {
+            "id": "shields",
+            "label": "SHIELDS",
+            "text": "100",
+            "unit": "%",
+            "severity": "normal",
+            "size": "m"
+          },
+          {
+            "id": "h2_fuel",
+            "label": "H2",
+            "text": "71",
+            "unit": "%",
+            "severity": "normal",
+            "size": "m"
+          },
+          {
+            "id": "qt_fuel",
+            "label": "Q FUEL",
+            "text": "58",
+            "unit": "%",
+            "severity": "normal",
+            "size": "m"
+          }
+        ]
+      },
+      {
+        "kind": "readouts",
+        "id": "hold",
+        "title": "Hold position",
+        "items": [
+          {
+            "id": "speed",
+            "label": "SPEED",
+            "text": "1.6",
+            "unit": "m/s",
+            "severity": "normal",
+            "size": "m",
+            "bar": {
+              "value": 1.6,
+              "min": 0.0,
+              "max": 5.0
+            }
+          },
+          {
+            "id": "radar_alt",
+            "label": "HEIGHT",
+            "text": "43.0",
+            "unit": "m",
+            "severity": "normal",
+            "size": "m"
+          }
+        ]
+      },
+      {
+        "kind": "toggles",
+        "id": "volatile",
+        "title": "Volatile cargo",
+        "items": [
+          {
+            "id": "v_jettison_volatile_cargo",
+            "label": "JETTISON",
+            "button": "JETTISON",
+            "text": "",
+            "on": null,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": true,
+            "momentary": true
+          }
+        ]
+      },
+      {
+        "kind": "toggles",
+        "id": "controls",
+        "title": "Mining controls",
+        "items": [
+          {
+            "id": "v_toggle_mining_laser_type",
+            "label": "FRACTURE / EXTRACT",
+            "button": "LASER TYPE",
+            "text": "",
+            "on": null,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": true
+          },
+          {
+            "id": "v_mining_use_consumable1",
+            "label": "",
+            "button": "MODULE 1",
+            "text": "",
+            "on": null,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": true
+          },
+          {
+            "id": "v_mining_use_consumable2",
+            "label": "",
+            "button": "MODULE 2",
+            "text": "",
+            "on": null,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": true
+          },
+          {
+            "id": "v_mining_use_consumable3",
+            "label": "",
+            "button": "MODULE 3",
+            "text": "",
+            "on": null,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": true
+          }
+        ]
+      }
+    ],
+    "header": [
+      {
+        "id": "atc",
+        "label": "Request landing",
+        "button": "ATC",
+        "text": "",
+        "on": null,
+        "available": true,
+        "severity": "normal",
+        "pressable": false,
+        "arm": false,
+        "momentary": true
+      }
+    ],
+    "summary": {
+      "started": 1797850000000,
+      "ended": 1797851100000,
+      "live": true,
+      "play": "0:18",
+      "flights": 1,
+      "jumps": 1,
+      "distance": "148",
+      "distance_unit": "km",
+      "uec": "0",
+      "uec_severity": "normal",
+      "best_landing": "SMOOTH",
+      "first_ship": "Cutlass Black",
+      "log": [
+        {
+          "at": 1797851119000,
+          "kind": "boarded",
+          "title": "Boarded Prospector",
+          "detail": "Aberdeen"
+        },
+        {
+          "at": 1797851117000,
+          "kind": "left_ship",
+          "title": "Left Cutlass Black",
+          "detail": "Port Tressler"
+        },
+        {
+          "at": 1797851112000,
+          "kind": "landed",
+          "title": "Landed Port Tressler",
+          "detail": "SMOOTH · -1.5 m/s"
+        },
+        {
+          "at": 1797850612000,
+          "kind": "jump",
+          "title": "Quantum jump",
+          "detail": "ARC-L1 → CRU-L4 · 31.8 Gm · 3:12 · QT -11 %"
+        },
+        {
+          "at": 1797850007000,
+          "kind": "departed",
+          "title": "Departed Area18",
+          "detail": "ArcCorp"
+        },
+        {
+          "at": 1797850002000,
+          "kind": "boarded",
+          "title": "Boarded Cutlass Black",
+          "detail": "Area18"
+        }
+      ]
+    }
+  },
+  "mining_off": {
+    "rev": 1,
+    "page": "mining",
+    "pinned": true,
+    "pin": "mining",
+    "auto": "flight",
+    "game": "connected",
+    "player": "---",
+    "ship": {
+      "name": "Prospector",
+      "maker": "MISC",
+      "role": "PILOT",
+      "mode": "SCM",
+      "spooled": true
+    },
+    "annunciators": [
+      {
+        "id": "ann_pwr",
+        "label": "PWR",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_wpn",
+        "label": "WPN",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_thr",
+        "label": "THR",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_shld",
+        "label": "SHLD",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_cool",
+        "label": "COOL",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_qdrv",
+        "label": "QDRV",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_radr",
+        "label": "RADR",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_prox",
+        "label": "PROX",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_hit",
+        "label": "HIT",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_misl",
+        "label": "MISL",
+        "severity": "normal",
+        "flashing": false
+      }
+    ],
+    "panels": [
+      {
+        "kind": "readouts",
+        "id": "summary",
+        "title": "",
+        "items": [
+          {
+            "id": "hull",
+            "label": "HULL",
+            "text": "100",
+            "unit": "%",
+            "severity": "normal",
+            "size": "m"
+          },
+          {
+            "id": "shields",
+            "label": "SHIELDS",
+            "text": "100",
+            "unit": "%",
+            "severity": "normal",
+            "size": "m"
+          },
+          {
+            "id": "h2_fuel",
+            "label": "H2",
+            "text": "71",
+            "unit": "%",
+            "severity": "normal",
+            "size": "m"
+          },
+          {
+            "id": "qt_fuel",
+            "label": "Q FUEL",
+            "text": "58",
+            "unit": "%",
+            "severity": "normal",
+            "size": "m"
+          }
+        ]
+      },
+      {
+        "kind": "readouts",
+        "id": "hold",
+        "title": "Hold position",
+        "items": [
+          {
+            "id": "speed",
+            "label": "SPEED",
+            "text": "86.0",
+            "unit": "m/s",
+            "severity": "normal",
+            "size": "m",
+            "bar": {
+              "value": 86.0,
+              "min": 0.0,
+              "max": 5.0
+            }
+          },
+          {
+            "id": "radar_alt",
+            "label": "HEIGHT",
+            "text": "912.0",
+            "unit": "m",
+            "severity": "normal",
+            "size": "m"
+          }
+        ]
+      },
+      {
+        "kind": "toggles",
+        "id": "volatile",
+        "title": "Volatile cargo",
+        "items": [
+          {
+            "id": "v_jettison_volatile_cargo",
+            "label": "JETTISON",
+            "button": "JETTISON",
+            "text": "",
+            "on": null,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": true,
+            "momentary": true
+          }
+        ]
+      },
+      {
+        "kind": "toggles",
+        "id": "controls_off",
+        "title": "Mining controls",
+        "items": [
+          {
+            "id": "v_set_mining_mode",
+            "label": "OFF",
+            "button": "MINING MODE",
+            "text": "",
+            "on": null,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": true
+          }
+        ]
+      }
+    ],
+    "header": [
+      {
+        "id": "atc",
+        "label": "Request landing",
+        "button": "ATC",
+        "text": "",
+        "on": null,
+        "available": true,
+        "severity": "normal",
+        "pressable": false,
+        "arm": false,
+        "momentary": true
+      }
+    ],
+    "summary": {
+      "started": 1797850000000,
+      "ended": 1797851100000,
+      "live": true,
+      "play": "0:18",
+      "flights": 1,
+      "jumps": 1,
+      "distance": "150",
+      "distance_unit": "km",
+      "uec": "0",
+      "uec_severity": "normal",
+      "best_landing": "SMOOTH",
+      "first_ship": "Cutlass Black",
+      "log": [
+        {
+          "at": 1797851119000,
+          "kind": "boarded",
+          "title": "Boarded Prospector",
+          "detail": "Crusader"
+        },
+        {
+          "at": 1797851117000,
+          "kind": "left_ship",
+          "title": "Left Cutlass Black",
+          "detail": "Port Tressler"
+        },
+        {
+          "at": 1797851112000,
+          "kind": "landed",
+          "title": "Landed Port Tressler",
+          "detail": "SMOOTH · -1.5 m/s"
+        },
+        {
+          "at": 1797850612000,
+          "kind": "jump",
+          "title": "Quantum jump",
+          "detail": "ARC-L1 → CRU-L4 · 31.8 Gm · 3:12 · QT -11 %"
+        },
+        {
+          "at": 1797850007000,
+          "kind": "departed",
+          "title": "Departed Area18",
+          "detail": "ArcCorp"
+        },
+        {
+          "at": 1797850002000,
+          "kind": "boarded",
+          "title": "Boarded Cutlass Black",
+          "detail": "Area18"
+        }
+      ]
+    }
+  },
+  "mining_seat": {
+    "rev": 1,
+    "page": "mining",
+    "pinned": false,
+    "auto": "mining",
+    "game": "connected",
+    "player": "J. Doreen",
+    "ship": {
+      "name": "MOLE",
+      "maker": "ARGO",
+      "role": "CREW",
+      "mode": "SCM",
+      "spooled": true
+    },
+    "annunciators": [
+      {
+        "id": "ann_pwr",
+        "label": "PWR",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_wpn",
+        "label": "WPN",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_thr",
+        "label": "THR",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_shld",
+        "label": "SHLD",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_cool",
+        "label": "COOL",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_qdrv",
+        "label": "QDRV",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_radr",
+        "label": "RADR",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_prox",
+        "label": "PROX",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_hit",
+        "label": "HIT",
+        "severity": "normal",
+        "flashing": false
+      },
+      {
+        "id": "ann_misl",
+        "label": "MISL",
+        "severity": "normal",
+        "flashing": false
+      }
+    ],
+    "panels": [
+      {
+        "kind": "readouts",
+        "id": "summary",
+        "title": "",
+        "items": [
+          {
+            "id": "hull",
+            "label": "HULL",
+            "text": "100",
+            "unit": "%",
+            "severity": "normal",
+            "size": "m"
+          },
+          {
+            "id": "shields",
+            "label": "SHIELDS",
+            "text": "100",
+            "unit": "%",
+            "severity": "normal",
+            "size": "m"
+          },
+          {
+            "id": "h2_fuel",
+            "label": "H2",
+            "text": "71",
+            "unit": "%",
+            "severity": "normal",
+            "size": "m"
+          },
+          {
+            "id": "qt_fuel",
+            "label": "Q FUEL",
+            "text": "58",
+            "unit": "%",
+            "severity": "normal",
+            "size": "m"
+          }
+        ]
+      },
+      {
+        "kind": "toggles",
+        "id": "volatile",
+        "title": "Volatile cargo",
+        "items": [
+          {
+            "id": "v_jettison_volatile_cargo",
+            "label": "JETTISON",
+            "button": "JETTISON",
+            "text": "",
+            "on": null,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": true,
+            "momentary": true
+          }
+        ]
+      },
+      {
+        "kind": "toggles",
+        "id": "controls",
+        "title": "Mining controls",
+        "items": [
+          {
+            "id": "v_toggle_mining_laser_type",
+            "label": "FRACTURE / EXTRACT",
+            "button": "LASER TYPE",
+            "text": "",
+            "on": null,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": true
+          },
+          {
+            "id": "v_mining_use_consumable1",
+            "label": "",
+            "button": "MODULE 1",
+            "text": "",
+            "on": null,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": true
+          },
+          {
+            "id": "v_mining_use_consumable2",
+            "label": "",
+            "button": "MODULE 2",
+            "text": "",
+            "on": null,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": true
+          },
+          {
+            "id": "v_mining_use_consumable3",
+            "label": "",
+            "button": "MODULE 3",
+            "text": "",
+            "on": null,
+            "available": true,
+            "severity": "normal",
+            "pressable": false,
+            "arm": false,
+            "momentary": true
+          }
+        ]
+      }
+    ],
+    "header": [
+      {
+        "id": "atc",
+        "label": "Request landing",
+        "button": "ATC",
+        "text": "",
+        "on": null,
+        "available": true,
+        "severity": "normal",
+        "pressable": false,
+        "arm": false,
+        "momentary": true
+      }
+    ],
+    "summary": {
+      "started": 1797850000000,
+      "ended": 1797851100000,
+      "live": true,
+      "play": "0:18",
+      "flights": 1,
+      "jumps": 1,
+      "distance": "148",
+      "distance_unit": "km",
+      "uec": "0",
+      "uec_severity": "normal",
+      "best_landing": "SMOOTH",
+      "first_ship": "Cutlass Black",
+      "log": [
+        {
+          "at": 1797851119000,
+          "kind": "boarded",
+          "title": "Boarded MOLE",
+          "detail": "Aberdeen"
+        },
+        {
+          "at": 1797851117000,
+          "kind": "left_ship",
+          "title": "Left Cutlass Black",
+          "detail": "Port Tressler"
+        },
+        {
+          "at": 1797851112000,
+          "kind": "landed",
+          "title": "Landed Port Tressler",
+          "detail": "SMOOTH · -1.5 m/s"
+        },
+        {
+          "at": 1797850612000,
+          "kind": "jump",
+          "title": "Quantum jump",
+          "detail": "ARC-L1 → CRU-L4 · 31.8 Gm · 3:12 · QT -11 %"
+        },
+        {
+          "at": 1797850007000,
+          "kind": "departed",
+          "title": "Departed Area18",
+          "detail": "ArcCorp"
+        },
+        {
+          "at": 1797850002000,
+          "kind": "boarded",
+          "title": "Boarded Cutlass Black",
+          "detail": "Area18"
+        }
+      ]
+    }
+  },
   "missiles": {
     "rev": 1,
     "page": "missiles",

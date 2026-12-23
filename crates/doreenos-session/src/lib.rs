@@ -22,7 +22,7 @@ use doreenos_core::resolver::{Connection, ModeResolver, ResolverInput};
 use doreenos_core::snapshot::{QuantumState, Snapshot};
 use doreenos_core::takeover::{Takeover, TakeoverTracker};
 use doreenos_core::view::{PageView, Panel};
-use doreenos_link::input::PageChoice;
+use doreenos_link::input::Choice;
 use sc_telemetry_client::{ConnectionStatus, LifeEvent, Receivers};
 use sc_telemetry_proto::v1::{TelemetryStreamResponse, TriggerableAction};
 use std::collections::{BTreeMap, HashMap};
@@ -38,7 +38,7 @@ use tracing::info;
 ///
 /// `choices` carries what the player picks on a device: a page to pin there, or auto. It changes
 /// only that device (see [`DevicePage`]) and holds until the session ends, also while the device
-/// is away.
+/// is away. The volatile cargo timer comes the same way, but all devices share it.
 ///
 /// Stops when every receiver of `views` is gone.
 pub async fn run(
@@ -46,7 +46,7 @@ pub async fn run(
     mut resolver: ModeResolver,
     layouts: watch::Receiver<Layouts>,
     views: watch::Sender<Views>,
-    mut choices: mpsc::Receiver<PageChoice>,
+    mut choices: mpsc::Receiver<Choice>,
     store: JournalStore,
 ) {
     let mut tick = tokio::time::interval(Duration::from_millis(50));
@@ -94,11 +94,15 @@ pub async fn run(
             downed,
             snapshot: &snapshot,
         };
+        let wall = unix_ms();
         while let Ok(choice) = choices.try_recv() {
-            own_pages
-                .entry(choice.device)
-                .or_default()
-                .choose(choice.page);
+            match choice {
+                Choice::Page(choice) => own_pages
+                    .entry(choice.device)
+                    .or_default()
+                    .choose(choice.page),
+                Choice::VolatileTimer(run) => deriver.run_volatile_timer(run, wall),
+            }
         }
         let auto = resolver.update(&input, now);
         // What opened Combat, once per kind and fight: the way to see which signals a ship sends.
@@ -112,7 +116,6 @@ pub async fn run(
         let live = connection == Connection::Connected;
         let live_frame = frame.as_ref().filter(|_| live);
         log_guns(&mut guns_logged, live_frame);
-        let wall = unix_ms();
         deriver.update(live_frame, &snapshot, now, wall);
         if live_frame.is_some() {
             deriver.note_downed(downed, &place(live_frame), wall);
@@ -133,6 +136,7 @@ pub async fn run(
             deriver.note_contract(contract.as_ref(), wall);
         }
 
+        let volatile = deriver.journal().volatile_at(wall);
         let quantum = snapshot.vehicle.as_ref().and_then(|v| v.quantum);
         let traveling = live && quantum == Some(QuantumState::Traveling);
         // Each page is filled once, however many devices show it.
@@ -159,6 +163,7 @@ pub async fn run(
                 traveling,
                 missile: takeover.missile,
                 critical: takeover.critical_on(page).to_vec(),
+                volatile,
                 content: content.clone(),
             }
         };

@@ -6,6 +6,7 @@
 import type { LogEntry, Panel, Readout, Row, Toggle, View } from "./protocol";
 import { isTicked } from "./checks";
 import { makerKey } from "./makers";
+import { miningBlocks } from "./mining";
 import {
   esc, gunList, jumpPercent, lamp, lastPingAt, level, localButtons, mark, marks, noHeading, pingRing, ring, shown, verdict, worded,
   type Level,
@@ -27,7 +28,6 @@ export interface Block {
   /** Buttons stand on the page without a frame. */
   bare?: boolean;
   tone?: "warning" | "danger" | "";
-  nodata?: boolean;
 }
 
 // ---- Building blocks (also used by the phone's Offline and Not in game, status.ts) ----
@@ -364,7 +364,6 @@ export function phoneBlocks(view: View): Block[] {
       return [
         {
           id: "fuel",
-          nodata: v.text("h2_fuel") === NO && v.text("qt_fuel") === NO,
           html:
             ptitle("Fuel & range") +
             hero(main.label, main.label === "RANGE" ? v.html("range") : v.html("h2_fuel"), v.tone("h2_fuel"), mid("TO EMPTY", v.html("time_to_empty"))) +
@@ -432,6 +431,8 @@ export function phoneBlocks(view: View): Block[] {
         { id: "readiness", html: ptitle("Readiness", `${rows.filter((r) => r.state === "done").length} / ${rows.length}`) + readinessRows(view, rows, v) },
       ];
     }
+    case "mining":
+      return miningBlocks(view);
     case "turret":
       return [
         lamps(view),

@@ -30,15 +30,20 @@ pub struct ResolverInput<'a> {
     pub snapshot: &'a Snapshot,
 }
 
+/// Whether the landing gear is out or on its way.
+fn gear_down(vehicle: &VehicleSnapshot) -> bool {
+    matches!(
+        vehicle.gear,
+        Some(Deployment::Deploying | Deployment::Deployed)
+    )
+}
+
 /// Whether a pilot's vehicle counts on approach
 ///
 /// Entering and leaving use different limits (hysteresis), so hovering near one limit
 /// doesn't flip the page back and forth
 fn on_approach(vehicle: &VehicleSnapshot, current: Context) -> bool {
-    let gear_down = matches!(
-        vehicle.gear,
-        Some(Deployment::Deploying | Deployment::Deployed)
-    );
+    let gear_down = gear_down(vehicle);
 
     if current == Context::Approach {
         // Stay until the gear is up AND (higher than 400m OR faster than 120m/s)
@@ -111,9 +116,11 @@ pub fn classify(input: &ResolverInput, current: Context, fighting: bool) -> Cont
         return Context::Quantum;
     }
 
-    // 7. Turret
-    if snapshot.operator_mode == Some(OperatorMode::Turret)
-        || snapshot.crew_role == Some(CrewRole::Gunner)
+    // 7. Turret. A laser seat (MOLE) may count as a gunner's seat: in mining mode it isn't one.
+    let mining = snapshot.operator_mode == Some(OperatorMode::Mining);
+    if !mining
+        && (snapshot.operator_mode == Some(OperatorMode::Turret)
+            || snapshot.crew_role == Some(CrewRole::Gunner))
     {
         return Context::Turret;
     }
@@ -137,18 +144,25 @@ pub fn classify(input: &ResolverInput, current: Context, fighting: bool) -> Cont
         };
     }
 
-    if let Some(vehicle) = snapshot.vehicle.as_ref().filter(|_| pilot) {
-        // 10. Approach
+    // 10. Mining, above Approach: low and slow is normal over a rock. Only the gear says the pilot
+    // wants to land.
+    let flown = snapshot.vehicle.as_ref().filter(|_| pilot);
+    if mining && !flown.is_some_and(gear_down) {
+        return Context::Mining;
+    }
+
+    if let Some(vehicle) = flown {
+        // 11. Approach
         if on_approach(vehicle, current) {
             return Context::Approach;
         }
     }
 
-    // 11. Scanning
+    // 12. Scanning
     match snapshot.operator_mode {
         Some(OperatorMode::Scanning) => return Context::Scanning,
-        // Mining, Salvage and Refuel are switched off for now (by design): those seats keep
-        // the flight pages. Their layouts stay, to come back later.
+        // Salvage and Refuel are switched off for now (by design): those seats keep the flight
+        // pages. Their layouts stay, to come back later. Mining was handled above.
         Some(
             OperatorMode::Mining
             | OperatorMode::Salvage
