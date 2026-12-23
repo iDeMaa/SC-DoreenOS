@@ -1079,7 +1079,7 @@ dependencies = [
 
 [[package]]
 name = "doreenos"
-version = "0.5.0"
+version = "1.0.0"
 dependencies = [
  "anyhow",
  "doreenos-core",
@@ -1099,7 +1099,7 @@ dependencies = [
 
 [[package]]
 name = "doreenos-core"
-version = "0.5.0"
+version = "1.0.0"
 dependencies = [
  "proptest",
  "sc-field-catalog",
@@ -1113,7 +1113,7 @@ dependencies = [
 
 [[package]]
 name = "doreenos-host"
-version = "0.5.0"
+version = "1.0.0"
 dependencies = [
  "anyhow",
  "doreenos",
@@ -1140,7 +1140,7 @@ dependencies = [
 
 [[package]]
 name = "doreenos-link"
-version = "0.5.0"
+version = "1.0.0"
 dependencies = [
  "axum",
  "axum-extra",
@@ -1174,7 +1174,7 @@ dependencies = [
 
 [[package]]
 name = "doreenos-session"
-version = "0.5.0"
+version = "1.0.0"
 dependencies = [
  "doreenos-core",
  "doreenos-link",

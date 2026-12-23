@@ -1,8 +1,8 @@
 # DoreenOS
 
 A second screen for Star Citizen. DoreenOS runs on your PC, reads the game's official telemetry, and
-shows the page that fits what you are doing (flight, approach, landed, quantum, on foot, EVA, combat
-and more) on your phone, another device or the PC itself. Buttons on the page press the matching game
+shows the page that fits what you are doing (flight, approach, landed, quantum, mining, on foot, EVA,
+combat and more) on your phone, another device or the PC itself. Buttons on the page press the matching game
 action.
 
 > **This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space
@@ -51,6 +51,14 @@ trust, such as your home network.
 Each device has its own page. Tap the page name, or swipe, to pick one: it stays on that device until you choose another
 page or **AUTO**, also when you leave your seat. Other devices keep their own page. Only Offline, Not in game and Downed
 cover it, for as long as they last. Swiping to the page AUTO would show turns **AUTO** back on. After DoreenOS restarts, every device is on **AUTO** again.
+
+## Mining
+
+The Mining page opens when you turn on mining mode in a ship. It shows your speed and height for holding position, and the
+buttons for the laser type and the three modules. Start the **volatile cargo timer** when you pick up volatile ore: all your
+devices show the same time, also on the other pages. It keeps running when you restart DoreenOS, and ends when you stop it
+or when the game has been closed for more than 15 minutes. It only counts up: the game doesn't say what you carry or
+when it becomes dangerous.
 
 ## Make the checklists yours
 

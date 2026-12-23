@@ -28,6 +28,7 @@ applies. Turn it off with **Check for updates** under **Settings** in the Doreen
 | Settings | `%APPDATA%\DoreenOS` on the PC | Until you delete them |
 | Your own checklists | `%APPDATA%\DoreenOS` on the PC | Until you press **Reset to original** on the Checklists page, or delete them |
 | Logbook: sessions, flights, landings, jumps, your last ship | `%APPDATA%\DoreenOS` on the PC | Until you press **CLEAR LOG**. You can have the travel log's entries removed after 1, 7 or 30 days |
+| Volatile cargo timer: when you started it | `%APPDATA%\DoreenOS` on the PC | Until you stop it, or the game has been closed for more than 15 minutes |
 | Game passphrase, paired devices, certificate key | Windows Credential Manager on the PC | Until you delete them |
 | Display settings, ticks, marks, last known values | The paired device's browser | Until you press **CLEAR** under Settings › Data, or clear the browser's site data |
 
