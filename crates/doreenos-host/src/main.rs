@@ -427,8 +427,6 @@ fn main() {
             let start_choice = StartChoice::in_dir(&dir);
             // Start DoreenOS on Tauri's own tokio runtime, and wait for it to be up.
             let game = Game::from_args();
-            let mock = game.is_fake();
-            let typed = matches!(&game, Game::Live { passphrase, .. } if !passphrase.is_empty());
             let mut running = tauri::async_runtime::block_on(doreenos::start(game.clone()))?;
             listen(app.handle(), &mut running);
             let saved = passphrase_saved();
@@ -451,10 +449,10 @@ fn main() {
             app.notification()
                 .on_action(move |_| window::open(&handle, "update"))?;
             tauri::async_runtime::spawn(check_for_updates(app.handle().clone()));
-            // First start: no passphrase anywhere, so Home asks for it. Started at sign-in: stay
+            // Show the window, so it's clear that DoreenOS is running. Started at sign-in: stay
             // quiet in the tray.
             let quiet = std::env::args().any(|arg| arg == doreenos::AUTOSTART_ARG);
-            if !mock && !typed && !saved && !quiet {
+            if !quiet {
                 window::open(app.handle(), "home");
             }
             Ok(())

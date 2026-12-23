@@ -30,14 +30,15 @@ game memory or game files.
 1. Download the newest `DoreenOS_..._x64-setup.exe` from the
    [Releases page](https://github.com/iDeMaa/SC-DoreenOS/releases/latest) and run it. If SmartScreen warns, choose **More info › Run anyway**.
 2. In Star Citizen, turn on telemetry in the options and copy its passphrase.
-3. DoreenOS opens its window the first time. Paste the passphrase and choose **Link the game**.
+3. Start DoreenOS. Its window opens on **Home**. Paste the passphrase and choose **Link the game**.
 4. To start DoreenOS with Windows, choose it on **Home** the first time, or later under **Settings**.
+   Started with Windows, it waits in the tray without opening its window.
 
 Leave the game's **Local Services Access** on **Local Only**. DoreenOS doesn't need more.
 
 ## Use it on another device
 
-1. Click the DoreenOS icon in the Windows tray and choose **Pair a device**.
+1. In the DoreenOS window, open **Pair a device**. It's also in the panel that opens when you click the tray icon.
 2. On the device, scan the first QR code and install the certificate. A device needs this only once.
 3. Choose **Next: Pair** on the PC and scan the second QR code, or open the address shown and type the 6-digit code.
 4. Add the page to the home screen to use it as an app.
