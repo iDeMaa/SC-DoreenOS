@@ -4,53 +4,61 @@ fn v4(a: u8, b: u8, c: u8, d: u8) -> IpAddr {
     IpAddr::V4(Ipv4Addr::new(a, b, c, d))
 }
 
-// ---- Picking the network address ----
+// ---- The network address ----
 
-#[test]
-fn home_wifi_address_wins_over_wsl() {
-    let found = [
-        v4(127, 0, 0, 1),
-        v4(172, 23, 96, 1), // WSL / Hyper-V
-        v4(192, 168, 1, 42),
-    ];
-
-    assert_eq!(
-        pick_lan_ip(found.into_iter()),
-        Some(Ipv4Addr::new(192, 168, 1, 42))
-    );
+fn lan(ip: IpAddr) -> Address {
+    Address {
+        ip,
+        gateway: true,
+        tunnel: false,
+        metric: 25,
+    }
 }
 
 #[test]
-fn ten_dot_beats_172() {
-    let found = [v4(172, 16, 0, 5), v4(10, 0, 0, 7)];
+fn a_first_start_takes_an_address_and_has_no_old_one() {
+    let mut settings = Settings::default();
 
-    assert_eq!(
-        pick_lan_ip(found.into_iter()),
-        Some(Ipv4Addr::new(10, 0, 0, 7))
-    );
+    let pick = settings.use_current_address(&[lan(v4(192, 168, 1, 42))]);
+
+    assert_eq!(pick.ip, v4(192, 168, 1, 42));
+    assert_eq!(settings.link_ip, Some(pick.ip));
+    assert_eq!(settings.old_link_ip, None);
 }
 
 #[test]
-fn first_listed_wins_within_a_group() {
-    let found = [v4(192, 168, 1, 42), v4(192, 168, 56, 1)];
+fn a_new_address_remembers_the_one_devices_know() {
+    let mut settings = Settings {
+        link_ip: Some(v4(192, 168, 0, 214)),
+        ..Settings::default()
+    };
 
-    assert_eq!(
-        pick_lan_ip(found.into_iter()),
-        Some(Ipv4Addr::new(192, 168, 1, 42))
-    );
+    settings.use_current_address(&[lan(v4(192, 168, 0, 212))]);
+    assert_eq!(settings.link_ip, Some(v4(192, 168, 0, 212)));
+    assert_eq!(settings.old_link_ip, Some(v4(192, 168, 0, 214)));
+
+    settings.use_current_address(&[lan(v4(192, 168, 0, 213))]);
+    assert_eq!(settings.link_ip, Some(v4(192, 168, 0, 213)));
+    assert_eq!(settings.old_link_ip, Some(v4(192, 168, 0, 214)));
+
+    // Back where the devices expect it: nothing to tell.
+    settings.use_current_address(&[lan(v4(192, 168, 0, 214))]);
+    assert_eq!(settings.link_ip, Some(v4(192, 168, 0, 214)));
+    assert_eq!(settings.old_link_ip, None);
 }
 
 #[test]
-fn loopback_public_link_local_and_ipv6_are_skipped() {
-    let found = [
-        v4(127, 0, 0, 1),
-        v4(8, 8, 8, 8),
-        v4(169, 254, 3, 4),
-        "fe80::1".parse().unwrap(),
-        "fd00::1".parse().unwrap(),
-    ];
+fn without_a_network_the_saved_address_is_kept() {
+    let mut settings = Settings {
+        link_ip: Some(v4(192, 168, 0, 214)),
+        ..Settings::default()
+    };
+    let before = settings.clone();
 
-    assert_eq!(pick_lan_ip(found.into_iter()), None);
+    let pick = settings.use_current_address(&[]);
+
+    assert_eq!(pick.ip, v4(127, 0, 0, 1));
+    assert_eq!(settings, before);
 }
 
 // ---- The file ----
@@ -60,6 +68,7 @@ fn settings_round_trip_through_toml() {
     let settings = Settings {
         version: 1,
         link_ip: Some(v4(192, 168, 1, 42)),
+        old_link_ip: Some(v4(192, 168, 1, 41)),
         https_port: 8443,
         http_port: 8080,
         log_days: 30,
@@ -140,21 +149,13 @@ fn save_creates_the_folder_and_writes_a_header() {
 }
 
 #[test]
-fn first_run_picks_an_address_and_saves_it() {
+fn reading_a_missing_file_writes_nothing() {
     let dir = tempfile::tempdir().unwrap();
 
     let settings = Settings::load_or_create(dir.path()).unwrap();
 
-    // This machine may or may not have a private address, so check that the two agree.
-    let saved = dir.path().join("settings.toml");
-    match settings.link_ip {
-        Some(ip) => {
-            assert!(matches!(ip, IpAddr::V4(v4) if v4.is_private()), "{ip}");
-            let text = std::fs::read_to_string(saved).unwrap();
-            assert!(text.contains(&ip.to_string()), "{text}");
-        }
-        None => assert!(!saved.exists(), "nothing found, so nothing saved"),
-    }
+    assert_eq!(settings, Settings::default());
+    assert!(!dir.path().join("settings.toml").exists());
 }
 
 #[test]

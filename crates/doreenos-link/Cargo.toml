@@ -1,6 +1,6 @@
 [package]
 name = "doreenos-link"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2024"
 authors = ["DeMaa"]
 license = "MIT"
@@ -21,7 +21,6 @@ base64 = "0.23"
 axum-extra = { version = "0.12", features = ["cookie"] }
 serde = { workspace = true }
 toml = "1"
-if-addrs = "0.16"
 rcgen = { version = "0.14", features = ["x509-parser"] }
 time = "0.3"
 axum-server = { version = "0.9", features = ["tls-rustls"] }
@@ -33,6 +32,15 @@ testing = []
 [target.'cfg(windows)'.dependencies]
 keyring-core = "1"
 windows-native-keyring-store = { version = "1", default-features = false }
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_NetworkManagement_IpHelper",
+    "Win32_NetworkManagement_Ndis",
+    "Win32_Networking_WinSock",
+] }
+
+[target.'cfg(not(windows))'.dependencies]
+if-addrs = "0.16"
 
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }

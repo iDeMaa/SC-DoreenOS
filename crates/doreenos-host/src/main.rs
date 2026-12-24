@@ -5,6 +5,7 @@
 // In release builds, don't open a console window next to the tray icon.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod failure;
 mod tray;
 mod updates;
 mod window;
@@ -12,6 +13,7 @@ mod window;
 use std::sync::Mutex;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+use anyhow::Context;
 use doreenos::{Game, HostRequest, Running};
 use doreenos_link::pairing::PairingStatus;
 use qrcode::QrCode;
@@ -60,12 +62,13 @@ impl Host {
             match doreenos::start(self.game()).await {
                 Ok(mut running) => {
                     listen(app, &mut running);
+                    tell_new_address(app, &running);
                     *self.running.lock().unwrap() = Some(running);
                     tell_devices(app);
                     info!("DoreenOS restarted");
                     return Ok(());
                 }
-                Err(error) => last_error = format!("{error:#}"),
+                Err(error) => last_error = failure::why(&error),
             }
         }
         error!(%last_error, "DoreenOS could not restart");
@@ -81,6 +84,30 @@ impl Host {
             },
             fake => fake.clone(),
         }
+    }
+}
+
+/// The window page a click on the newest Windows notification opens.
+struct NotificationPage(Mutex<&'static str>);
+
+/// Shows a Windows notification. A click on it opens `page`.
+fn notify(app: &AppHandle, page: &'static str, title: String, body: String) {
+    *app.state::<NotificationPage>().0.lock().unwrap() = page;
+    let shown = app.notification().builder().title(title).body(body).show();
+    if let Err(error) = shown {
+        warn!(%error, page, "could not show the notification");
+    }
+}
+
+/// Says that paired devices need the new address, once: at the start that took it. The window
+/// keeps saying it until you close the notice there.
+fn tell_new_address(app: &AppHandle, running: &Running) {
+    if running.just_moved {
+        let body = format!(
+            "Open {} on your devices and pair them again.",
+            running.app_url
+        );
+        notify(app, "devices", "This PC has a new address".to_owned(), body);
     }
 }
 
@@ -300,15 +327,13 @@ async fn check_for_updates(app: AppHandle) {
         };
         if let Some(version) = news {
             info!(%version, "a newer version is out");
-            let shown = app
-                .notification()
-                .builder()
-                .title(format!("Version {version} is out"))
-                .body("Click to see what is new.")
-                .show();
-            if let Err(error) = shown {
-                warn!(%error, "could not show the update notification");
-            }
+            let title = format!("Version {version} is out");
+            notify(
+                &app,
+                "update",
+                title,
+                "Click to see what is new.".to_owned(),
+            );
         }
     }
 }
@@ -340,8 +365,8 @@ fn tell_devices(app: &AppHandle) {
         .with(|running| running.update.send_replace(state));
 }
 
-/// Acts on what the device's Settings page asks: restart DoreenOS after the session log or
-/// its days changed. Ends with the `Running` it listens to.
+/// Restarts DoreenOS when it asks for it: a device's Settings page changed the session log or its
+/// days, or this PC's network address changed. Ends with the `Running` it listens to.
 fn listen(app: &AppHandle, running: &mut Running) {
     let Some(mut requests) = running.host_requests.take() else {
         return;
@@ -349,8 +374,10 @@ fn listen(app: &AppHandle, running: &mut Running) {
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
         // The new start gets its own listener.
-        if let Some(HostRequest::Restart) = requests.recv().await {
-            let _ = app.state::<Host>().restart(&app).await;
+        if let Some(HostRequest::Restart) = requests.recv().await
+            && let Err(error) = app.state::<Host>().restart(&app).await
+        {
+            failure::show_aside(error);
         }
     });
 }
@@ -382,6 +409,51 @@ fn change_update_checks(app: &AppHandle, on: bool) {
     tell_devices(app);
 }
 
+/// Starts everything the app keeps running. The error ends the app.
+fn set_up(app: &tauri::App) -> anyhow::Result<()> {
+    let dir = doreenos_link::settings::default_dir().context("APPDATA is not set")?;
+    app.manage(Updates::load(&dir));
+    let start_choice = StartChoice::in_dir(&dir);
+    // Start DoreenOS on Tauri's own tokio runtime, and wait for it to be up.
+    let game = Game::from_args();
+    let mut running = tauri::async_runtime::block_on(doreenos::start(game.clone()))?;
+    listen(app.handle(), &mut running);
+    let saved = passphrase_saved();
+    // Set up before this version, or started at sign-in: nothing left to choose.
+    let was_set_up = saved && !running.state.devices().is_empty();
+    if !start_choice.made() && (was_set_up || app.autolaunch().is_enabled().unwrap_or(false)) {
+        start_choice.remember();
+    }
+    app.manage(start_choice);
+    app.manage(NotificationPage(Mutex::new("home")));
+    tell_new_address(app.handle(), &running);
+    app.manage(Host {
+        running: Mutex::new(Some(running)),
+        game,
+    });
+    tell_devices(app.handle());
+    tray::build(app.handle())?;
+    let handle = app.handle().clone();
+    app.notification().on_action(move |_| {
+        let page = *handle.state::<NotificationPage>().0.lock().unwrap();
+        window::open(&handle, page);
+    })?;
+    tauri::async_runtime::spawn(check_for_updates(app.handle().clone()));
+    // Show the window, so it's clear that DoreenOS is running. Started at sign-in: stay
+    // quiet in the tray.
+    let quiet = std::env::args().any(|arg| arg == doreenos::AUTOSTART_ARG);
+    if !quiet {
+        window::open(app.handle(), "home");
+    }
+    Ok(())
+}
+
+/// Says why DoreenOS can't start and ends it.
+fn quit_with(error: &anyhow::Error) -> ! {
+    failure::show(&format!("DoreenOS can't start.\n\n{}", failure::why(error)));
+    std::process::exit(1)
+}
+
 fn main() {
     tracing_subscriber::fmt()
         .with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()))
@@ -390,6 +462,10 @@ fn main() {
     let app = tauri::Builder::default()
         // First: a second copy of the app hands over to this one and quits.
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            // Still starting, or showing why it can't.
+            if app.try_state::<Host>().is_none() {
+                return;
+            }
             info!("DoreenOS is already running; showing its window");
             window::open(app, "home");
         }))
@@ -407,6 +483,7 @@ fn main() {
             save_passphrase,
             get_installer,
             window::window_state,
+            window::dismiss_address_notice,
             window::certificate_info,
             window::checklists,
             window::edit_checklist,
@@ -422,43 +499,13 @@ fn main() {
             tray::quit
         ])
         .setup(|app| {
-            let dir = doreenos_link::settings::default_dir().ok_or("APPDATA is not set")?;
-            app.manage(Updates::load(&dir));
-            let start_choice = StartChoice::in_dir(&dir);
-            // Start DoreenOS on Tauri's own tokio runtime, and wait for it to be up.
-            let game = Game::from_args();
-            let mut running = tauri::async_runtime::block_on(doreenos::start(game.clone()))?;
-            listen(app.handle(), &mut running);
-            let saved = passphrase_saved();
-            // Set up before this version, or started at sign-in: nothing left to choose.
-            let was_set_up = saved && !running.state.devices().is_empty();
-            if !start_choice.made()
-                && (was_set_up || app.autolaunch().is_enabled().unwrap_or(false))
-            {
-                start_choice.remember();
-            }
-            app.manage(start_choice);
-            app.manage(Host {
-                running: Mutex::new(Some(running)),
-                game,
-            });
-            tell_devices(app.handle());
-            tray::build(app.handle())?;
-            // Our only notification is the update one, so any click on it opens that page.
-            let handle = app.handle().clone();
-            app.notification()
-                .on_action(move |_| window::open(&handle, "update"))?;
-            tauri::async_runtime::spawn(check_for_updates(app.handle().clone()));
-            // Show the window, so it's clear that DoreenOS is running. Started at sign-in: stay
-            // quiet in the tray.
-            let quiet = std::env::args().any(|arg| arg == doreenos::AUTOSTART_ARG);
-            if !quiet {
-                window::open(app.handle(), "home");
+            if let Err(error) = set_up(app) {
+                quit_with(&error);
             }
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("DoreenOS could not start");
+        .unwrap_or_else(|error| quit_with(&error.into()));
 
     app.run(|_app, event| {
         // Closing the last window must not end the app: it lives on in the tray.

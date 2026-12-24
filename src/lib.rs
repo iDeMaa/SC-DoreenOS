@@ -7,6 +7,7 @@ pub mod checklists;
 mod device_settings;
 pub use device_settings::{CLEAR_MARKER, HostRequest};
 
+use std::net::IpAddr;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
@@ -18,6 +19,7 @@ use doreenos_core::protocol::{PressOutcome, UpdateCheck, Views};
 use doreenos_core::resolver::ModeResolver;
 use doreenos_core::scenarios;
 use doreenos_link::input::LogbookRequest;
+use doreenos_link::network;
 use doreenos_link::server::LinkState;
 use doreenos_link::settings::{self, Settings};
 use doreenos_link::store::SecretStore;
@@ -123,8 +125,17 @@ pub struct Running {
     pub app_url: String,
     /// The helper page's address, such as `http://192.168.1.42:7321`.
     pub setup_url: String,
+    /// This PC had to take a new network address, so paired devices need [`Running::app_url`].
+    /// Stays, also over restarts, until [`Running::dismiss_moved`].
+    pub moved: bool,
+    /// This very start took the new address.
+    pub just_moved: bool,
+    /// No network was found: only this PC can open DoreenOS. It moves on its own once there is one.
+    pub offline: bool,
+    /// The settings folder, for [`Running::dismiss_moved`].
+    settings_dir: PathBuf,
     /// What the device's Settings page asks of the app that runs DoreenOS (restart, open the
-    /// pairing window). Take it once and act on each request.
+    /// pairing window), and a restart after this PC's network address changed. Take it once and act on each request.
     pub host_requests: Option<mpsc::UnboundedReceiver<HostRequest>>,
     /// What the device's Settings page says about updates. Starts as `Off`: the app that runs
     /// DoreenOS does the looking and sends each change here.
@@ -223,7 +234,7 @@ pub async fn start_with_mock_interval(
         }
         None => None,
     };
-    let settings = Settings::load_or_create(settings_dir)?;
+    let mut settings = Settings::load_or_create(settings_dir)?;
     info!(dir = %settings_dir.display(), "settings loaded");
     doreenos_core::derive::set_safe_return(settings.safe_return);
     let (addr, pasted, record) = match (&mock, game) {
@@ -295,9 +306,17 @@ pub async fn start_with_mock_interval(
         journal_store,
     ));
 
-    // Listen only on the chosen network address, not on every network card.
-    let link_addr = settings.link_addr();
-    let helper_addr = settings.helper_addr();
+    // Listen only on one network address, not on every network card. The router may have given
+    // this PC another one since the last start.
+    let before = settings.link_ip;
+    let pick = settings.use_current_address(&network::addresses());
+    let new_address = settings.link_ip != before;
+    let listen_on = Settings {
+        link_ip: Some(pick.ip),
+        ..settings.clone()
+    };
+    let link_addr = listen_on.link_addr();
+    let helper_addr = listen_on.helper_addr();
     // Open both ports first, so a busy port stops the program with a clear message.
     let listener = doreenos_link::server::bind(link_addr).await?;
     let helper_listener = doreenos_link::server::bind(helper_addr).await?;
@@ -322,6 +341,15 @@ pub async fn start_with_mock_interval(
         .with_choices(choices)
         .with_settings(asks)
         .with_logbook(logbook);
+    if new_address {
+        info!(address = %pick.ip, "this PC has a new network address");
+        if state.devices().is_empty() {
+            settings.old_link_ip = None; // nobody to tell
+        }
+        settings.save(settings_dir)?;
+    }
+    let moved = settings.old_link_ip.is_some();
+    let address_task = tokio::spawn(watch_address(pick.ip, settings.link_ip, host_tx.clone()));
     let settings_task = tokio::spawn(device_settings::run(
         asks_rx,
         device_settings::Ctx {
@@ -356,6 +384,10 @@ pub async fn start_with_mock_interval(
         game_actions,
         app_url,
         setup_url,
+        moved,
+        just_moved: moved && new_address,
+        offline: pick.ip.is_loopback() && !pick.sure,
+        settings_dir: settings_dir.to_owned(),
         host_requests: Some(host_requests),
         update,
         checklists,
@@ -366,6 +398,7 @@ pub async fn start_with_mock_interval(
             settings_task.abort_handle(),
             logbook_task.abort_handle(),
             reload.abort_handle(),
+            address_task.abort_handle(),
             allowlist.abort_handle(),
             link.abort_handle(),
             helper.abort_handle(),
@@ -378,6 +411,15 @@ pub async fn start_with_mock_interval(
 }
 
 impl Running {
+    /// Closes the notice that this PC's address changed ([`Running::moved`]).
+    pub fn dismiss_moved(&mut self) -> anyhow::Result<()> {
+        let mut settings = Settings::load_or_create(&self.settings_dir)?;
+        settings.old_link_ip = None;
+        settings.save(&self.settings_dir)?;
+        self.moved = false;
+        Ok(())
+    }
+
     /// What `--mock`'s fake game has fired so far, by action name. `None` with the real game.
     pub fn mock_trigger_calls(&self) -> Option<Vec<String>> {
         self._mock
@@ -388,6 +430,35 @@ impl Running {
     /// How many frames `--mock` has sent so far. `None` with the real game.
     pub fn mock_frames_sent(&self) -> Option<usize> {
         self._mock.as_ref().map(|mock| mock.counters().frames_sent)
+    }
+}
+
+/// How often this PC's network address is checked.
+const ADDRESS_POLL: Duration = Duration::from_secs(5);
+
+/// Asks for a restart when this PC should listen on another address than `used`: the router gave
+/// it a new one, or the network came up after DoreenOS. Two checks in a row must agree, because
+/// an address can be gone for a moment.
+async fn watch_address(
+    used: IpAddr,
+    saved: Option<IpAddr>,
+    host: mpsc::UnboundedSender<HostRequest>,
+) {
+    let mut last = None;
+    loop {
+        tokio::time::sleep(ADDRESS_POLL).await;
+        let found = tokio::task::spawn_blocking(network::addresses)
+            .await
+            .unwrap_or_default();
+        let next = network::moved(used, saved, &found);
+        if let Some(address) = next
+            && next == last
+        {
+            info!(%address, "this PC's network address changed: restarting");
+            let _ = host.send(HostRequest::Restart);
+            return;
+        }
+        last = next;
     }
 }
 

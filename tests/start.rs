@@ -430,3 +430,82 @@ async fn checklist_changes_reach_the_devices_while_doreenos_runs() {
     let steps = eva_steps(&mut running, |steps| steps.len() == 1).await;
     assert_eq!(steps, ["O2 above safe return"]);
 }
+
+/// Settings with an address no PC has (it's reserved for examples), on free ports.
+fn write_lost_address(dir: &std::path::Path) {
+    std::fs::write(
+        dir.join("settings.toml"),
+        "version = 1\nlink_ip = \"203.0.113.9\"\nhttps_port = 0\nhttp_port = 0\n",
+    )
+    .unwrap();
+}
+
+/// What stopped 1.0.0 from opening: the router had given the PC another address.
+#[tokio::test]
+async fn a_lost_address_does_not_stop_the_start() {
+    let dir = tempfile::tempdir().unwrap();
+    write_lost_address(dir.path());
+
+    let running = start_in(Game::Mock, dir.path(), Arc::new(MemoryStore::default()))
+        .await
+        .unwrap();
+
+    assert!(!running.app_url.contains("203.0.113.9"));
+    let response = http_get(addr_of(&running.setup_url), "/ca.crt").await;
+    assert!(response.starts_with("HTTP/1.0 200"), "{response}");
+    // Nobody is paired, so there's nobody to tell.
+    assert!(!running.moved);
+}
+
+#[tokio::test]
+async fn a_new_address_is_told_until_dismissed_and_keeps_the_certificate_and_devices() {
+    use doreenos_link::settings::Settings;
+    let dir = tempfile::tempdir().unwrap();
+    let store = Arc::new(MemoryStore::default());
+    // A normal start makes the certificate and pairs a device.
+    std::fs::write(
+        dir.path().join("settings.toml"),
+        "version = 1\nlink_ip = \"127.0.0.1\"\nhttps_port = 0\nhttp_port = 0\n",
+    )
+    .unwrap();
+    drop(
+        start_in(Game::Mock, dir.path(), store.clone())
+            .await
+            .unwrap(),
+    );
+    let certificate = std::fs::read_to_string(dir.path().join("ca.crt")).unwrap();
+    let mut devices = doreenos_link::pairing::DeviceRegistry::default();
+    let now = std::time::Instant::now();
+    let mut pairing = doreenos_link::pairing::Pairing::default();
+    let code = pairing.start(now);
+    let token = pairing.try_code(code.as_str(), now).unwrap();
+    devices.add("Phone", &token, std::time::SystemTime::now());
+    devices.save(store.as_ref()).unwrap();
+
+    write_lost_address(dir.path());
+    let mut running = start_in(Game::Mock, dir.path(), store.clone())
+        .await
+        .unwrap();
+    assert_eq!(
+        std::fs::read_to_string(dir.path().join("ca.crt")).unwrap(),
+        certificate
+    );
+    assert_eq!(running.state.devices().len(), 1);
+
+    // A PC without any network keeps the old address and has nothing to tell yet.
+    let saved = Settings::load_or_create(dir.path()).unwrap();
+    if saved.link_ip == Some("203.0.113.9".parse().unwrap()) {
+        assert!(!running.moved && !running.just_moved);
+        return;
+    }
+    assert!(running.moved && running.just_moved);
+    drop(running);
+    running = start_in(Game::Mock, dir.path(), store.clone())
+        .await
+        .unwrap();
+    assert!(running.moved && !running.just_moved);
+    running.dismiss_moved().unwrap();
+    drop(running);
+    running = start_in(Game::Mock, dir.path(), store).await.unwrap();
+    assert!(!running.moved);
+}

@@ -22,6 +22,7 @@ export function open(app) {
   let known; // the ids paired before this page opened
   let paired; // the id of the device that paired here
   let newest; // the newest state
+  let url; // where devices open DoreenOS
   let watch = () => {};
   let closed = false;
 
@@ -158,7 +159,11 @@ export function open(app) {
         go("paired");
         return;
       }
-      watch(state);
+      // The codes on screen hold the old address.
+      const moved = url !== undefined && url !== state.address.url;
+      url = state.address.url;
+      if (moved && step !== "paired") go(step);
+      else watch(state);
     },
     close: () => (closed = true),
   };

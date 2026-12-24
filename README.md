@@ -43,6 +43,10 @@ Leave the game's **Local Services Access** on **Local Only**. DoreenOS doesn't n
 3. Choose **Next: Pair** on the PC and scan the second QR code, or open the address shown and type the 6-digit code.
 4. Add the page to the home screen to use it as an app.
 
+DoreenOS finds your PC's network address by itself. If the router gives the PC another one, DoreenOS moves along and tells
+you. Devices only know the old address, so open the new one on each device and pair it again. To avoid that, reserve the
+PC's address in your router.
+
 Paired devices and the game link are managed only in the DoreenOS window on the PC. Use DoreenOS on a network you
 trust, such as your home network.
 

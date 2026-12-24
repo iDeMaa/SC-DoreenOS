@@ -1,6 +1,7 @@
 // Devices: every paired device with the page it shows, Rename and Forget, and the newest button presses.
 
 import { button, el, head, icon, onChange, panel, state as stateMark } from "../dom.js";
+import { addressNotice } from "../address.js";
 import { pageName, pageTag } from "./home.js";
 
 /** How long Forget waits for its second click. */
@@ -13,6 +14,7 @@ const day = (seconds) =>
 export function open(app, options) {
   const pairButton = button("Pair a device", () => app.show("pair"), "primary");
   const title = head("Devices", "", pairButton);
+  const notice = addressNotice(app);
   const list = panel("device-list");
   const rows = el("div", { class: "rows scroll" });
   list.append(rows);
@@ -132,8 +134,9 @@ export function open(app, options) {
   });
 
   return {
-    node: el("div", { class: "page devices" }, title.node, list, presses),
+    node: el("div", { class: "page devices" }, title.node, notice.node, list, presses),
     update(state) {
+      notice.update(state.address);
       const full = state.devices.length >= state.max_devices;
       title.set("Devices", `${state.devices.length} of ${state.max_devices} paired${full ? ". Forget one to pair another." : ""}`);
       pairButton.disabled = full;

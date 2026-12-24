@@ -5,6 +5,8 @@
 pub mod helper;
 /// Button presses from paired devices: the only input the action gate takes.
 pub mod input;
+/// This PC's network addresses, and which one to listen on.
+pub mod network;
 /// Pairing codes, device tokens and the list of paired devices.
 pub mod pairing;
 /// HTTP routes and the server loop.

@@ -17,7 +17,8 @@ use tracing::warn;
 /// What the device's Settings page asks the app that runs DoreenOS to do.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HostRequest {
-    /// Stop DoreenOS and start it again, so a cleared session log or new log days take effect.
+    /// Stop DoreenOS and start it again, so a cleared session log, new log days or a new
+    /// network address take effect.
     Restart,
 }
 

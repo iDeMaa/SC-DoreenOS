@@ -47,7 +47,7 @@ pub fn open(app: &AppHandle, page: &str) {
         .center()
         .build();
     if let Err(error) = built {
-        error!(%error, "could not open the DoreenOS window");
+        failure::show_aside(format!("The DoreenOS window can't open: {error}"));
     }
 }
 
@@ -78,6 +78,7 @@ impl StartChoice {
 #[derive(Serialize)]
 pub struct WindowState {
     version: String,
+    address: AddressState,
     game: GameState,
     now: Now,
     devices: Vec<DeviceState>,
@@ -89,6 +90,16 @@ pub struct WindowState {
     start_with_windows: bool,
     /// You chose whether DoreenOS starts with Windows.
     start_chosen: bool,
+}
+
+/// Where devices open DoreenOS.
+#[derive(Serialize)]
+struct AddressState {
+    url: String,
+    /// It changed, and you haven't closed the notice yet.
+    moved: bool,
+    /// There is no network, so only this PC can open it.
+    offline: bool,
 }
 
 #[derive(Serialize)]
@@ -189,6 +200,11 @@ pub fn window_state(app: AppHandle, host: State<'_, Host>) -> Result<WindowState
         let views = running.views.borrow().clone();
         WindowState {
             version: app.package_info().version.to_string(),
+            address: AddressState {
+                url: running.app_url.clone(),
+                moved: running.moved,
+                offline: running.offline,
+            },
             game: GameState {
                 link: Link::from(&*running.game_status.borrow()),
                 actions: running.game_actions.borrow().as_ref().map(|all| all.len()),
@@ -215,6 +231,17 @@ pub fn window_state(app: AppHandle, host: State<'_, Host>) -> Result<WindowState
             start_chosen: app.state::<StartChoice>().made(),
         }
     })
+}
+
+/// "Got it" on the notice about the new address.
+#[tauri::command]
+pub fn dismiss_address_notice(host: State<'_, Host>) -> Result<(), String> {
+    match host.running.lock().unwrap().as_mut() {
+        Some(running) => running
+            .dismiss_moved()
+            .map_err(|error| format!("Could not save that: {error:#}")),
+        None => Ok(()), // restarting: the notice stays for another click
+    }
 }
 
 /// The address of the certificate page and its QR code. Makes no pairing code.

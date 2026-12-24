@@ -415,7 +415,7 @@ function about(): string {
         "GitHub sees your internet address, as with any website. Turn it off with Check for updates in the DoreenOS window on your PC, under Settings.";
   return (
     `<h2 class="set-title" id="set-title"><b>//</b> ABOUT</h2>` +
-    `<p class="set-text">DoreenOS 1.0.0 by DeMaa.</p>` +
+    `<p class="set-text">DoreenOS 1.0.1 by DeMaa.</p>` +
     `<p class="set-text">This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games. ` +
     `It reads the game's local telemetry and sends actions only when you tap a button.</p>` +
     line +

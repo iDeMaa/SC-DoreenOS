@@ -1,3 +1,4 @@
+use crate::network::{self, Address, Pick};
 use serde::{Deserialize, Serialize};
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::path::{Path, PathBuf};
@@ -13,7 +14,9 @@ const VERSION: u32 = 1;
 
 /// Written above the values, so someone opening the file knows what it is.
 const HEADER: &str = "# DoreenOS settings. Edit while DoreenOS is closed.\n\
-                      # link_ip: the network address the device connects to.\n\
+                      # link_ip: the network address the device connects to. DoreenOS changes it when this PC\n\
+                      # no longer has it.\n\
+                      # old_link_ip: the address before that, until you close the notice about it.\n\
                       # version: leave this one alone.\n\
                       # log_days: days of log entries to keep (0 keeps everything).\n\
                       # game_port: the game's telemetry port (always on 127.0.0.1).\n\
@@ -30,8 +33,11 @@ pub struct Settings {
     /// logbook have none and read as 0.
     #[serde(default)]
     pub version: u32,
-    /// The address to listen on. `None` until one is picked; see [`Settings::load_or_create`].
+    /// The address to listen on. `None` until one is picked; see
+    /// [`Settings::use_current_address`].
     pub link_ip: Option<IpAddr>,
+    /// The address devices were paired on, while the window says that it changed.
+    pub old_link_ip: Option<IpAddr>,
     /// The port for the device app (HTTPS).
     pub https_port: u16,
     /// The helper port that serves the CA certificate and the install guide.
@@ -49,6 +55,7 @@ impl Default for Settings {
         Settings {
             version: VERSION,
             link_ip: None,
+            old_link_ip: None,
             https_port: crate::server::LINK_PORT,
             http_port: 7321,
             log_days: 0,
@@ -80,9 +87,7 @@ pub enum SettingsError {
 }
 
 impl Settings {
-    /// Reads `settings.toml` from `dir`. A missing file or a missing `link_ip` is filled in:
-    /// the best private network address is picked and the file is saved, so you can see and
-    /// change the choice.
+    /// Reads `settings.toml` from `dir`. A missing file gives the defaults.
     ///
     /// A file from before the logbook gets `log_days = 0` once: its 7 was only the default then,
     /// and the logbook is meant to keep everything unless the player picks a shorter time.
@@ -102,24 +107,26 @@ impl Settings {
             settings.version = VERSION;
             settings.log_days = 0;
         }
-        let mut found_ip = false;
-        if settings.link_ip.is_none() {
-            let found = if_addrs::get_if_addrs()
-                .map(|interfaces| pick_lan_ip(interfaces.iter().map(|i| i.ip())))
-                .unwrap_or(None);
-            match found {
-                Some(ip) => {
-                    settings.link_ip = Some(IpAddr::V4(ip));
-                    found_ip = true;
-                }
-                // Not saved, so the next start looks again (the Wi-Fi may be up by then).
-                None => tracing::warn!("no private network address found, using this PC only"),
-            }
-        }
-        if old || found_ip {
+        if old {
             settings.save(dir)?;
         }
         Ok(settings)
+    }
+
+    /// Makes sure `link_ip` is an address this PC has (`found`, see [`network::pick`]), and
+    /// returns the one to listen on. An address that isn't sure is not kept, so the next look
+    /// picks again. Saves nothing: compare `link_ip` to see whether it changed.
+    pub fn use_current_address(&mut self, found: &[Address]) -> Pick {
+        let pick = network::pick(self.link_ip, found);
+        if pick.sure && self.link_ip != Some(pick.ip) {
+            // After two changes in a row, devices still know the first address.
+            self.old_link_ip = self.old_link_ip.or(self.link_ip);
+            if self.old_link_ip == Some(pick.ip) {
+                self.old_link_ip = None;
+            }
+            self.link_ip = Some(pick.ip);
+        }
+        pick
     }
 
     /// Writes the settings to `dir/settings.toml`, creating the folder if needed.
@@ -158,25 +165,6 @@ impl Settings {
 /// The settings folder: `%APPDATA%\DoreenOS` on Windows. `None` if `APPDATA` isn't set.
 pub fn default_dir() -> Option<PathBuf> {
     std::env::var_os("APPDATA").map(|appdata| PathBuf::from(appdata).join("DoreenOS"))
-}
-
-/// Picks the address a device on your home Wi-Fi is most likely to reach.
-///
-/// Only private IPv4 addresses count. Home routers almost always use `192.168.x.x`, so those
-/// win, then `10.x.x.x`, then `172.16-31.x.x`, which is also what WSL and Hyper-V adapters
-/// use. Within a group, the first one listed wins.
-pub fn pick_lan_ip(addresses: impl Iterator<Item = IpAddr>) -> Option<Ipv4Addr> {
-    addresses
-        .filter_map(|ip| match ip {
-            IpAddr::V4(v4) if v4.is_private() => Some(v4),
-            _ => None,
-        })
-        // min_by_key keeps the first of equal keys, so the OS order breaks ties.
-        .min_by_key(|ip| match ip.octets() {
-            [192, 168, ..] => 0,
-            [10, ..] => 1,
-            _ => 2,
-        })
 }
 
 #[cfg(test)]

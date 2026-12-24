@@ -1,6 +1,7 @@
 // Home: the live status, or the three steps of the first start until they are done.
 
 import { button, busy, el, head, icon, mark, onChange, panel, state as stateMark, toggle } from "../dom.js";
+import { addressNotice } from "../address.js";
 import { KEPT, passphraseBox } from "../passphrase.js";
 
 const PAGE_NAMES = {
@@ -47,6 +48,7 @@ function setupSteps(state) {
 // ---- Set up: the live status ----
 
 function status(app) {
+  const notice = addressNotice(app);
   const title = head("", "");
   const chain = el("div", { class: "chain" });
   const link = panel("link", el("h2", {}, "Link"), chain);
@@ -117,8 +119,9 @@ function status(app) {
   });
 
   return {
-    node: el("div", { class: "page home" }, title.node, link, devices, last),
+    node: el("div", { class: "page home" }, title.node, notice.node, link, devices, last),
     update(state) {
+      notice.update(state.address);
       const connected = state.devices.filter((device) => device.connected).length;
       drawLink({ game: state.game, connected });
       drawNow({ now: state.now, linked: state.game.link === "linked" });
@@ -146,6 +149,7 @@ const station = (picture, name, mark, on, refused = false) =>
 // ---- First start: three steps ----
 
 function firstStart(app) {
+  const notice = addressNotice(app);
   const count = el("div", { class: "mono-m" });
   const title = head("First start", "Three steps, about five minutes. You can stop and come back.", count);
   const start = toggle("Start with Windows", choose);
@@ -182,8 +186,9 @@ function firstStart(app) {
   });
 
   return {
-    node: el("div", { class: "page" }, title.node, slots),
+    node: el("div", { class: "page" }, title.node, notice.node, slots),
     update(state, steps) {
+      notice.update(state.address);
       draw({ steps, saved: state.game.saved, full: state.devices.length >= state.max_devices });
       start.set(state.start_with_windows);
       game.update(state);
