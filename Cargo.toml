@@ -28,7 +28,7 @@ tempfile = "3"
 tokio = { workspace = true, features = ["io-util"] }
 
 [workspace]
-members = ["crates/doreenos-core", "crates/doreenos-host", "crates/doreenos-link", "crates/doreenos-session"]
+members = ["crates/doreenos-core", "crates/doreenos-host", "crates/doreenos-link", "crates/doreenos-session", "crates/doreenos-vr"]
 
 [workspace.dependencies]
 sc-telemetry-proto = { git = "https://github.com/cig-oss/starcitizen-sdk", tag = "sc-5.0.4" }
@@ -42,3 +42,11 @@ thiserror = "2"
 anyhow = "1"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# The VR panel draws its own frame: unoptimised, that takes a tenth of a second each time.
+[profile.dev.package]
+tiny-skia = { opt-level = 3 }
+tiny-skia-path = { opt-level = 3 }
+ab_glyph = { opt-level = 3 }
+ab_glyph_rasterizer = { opt-level = 3 }
+doreenos-vr = { opt-level = 2 }

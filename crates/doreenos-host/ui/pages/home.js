@@ -16,6 +16,9 @@ export const pageName = (page) => PAGE_NAMES[page] ?? page.toUpperCase();
 /** Whether a device's page is pinned there or follows auto. */
 export const pageTag = (pinned) => el("span", { class: `mono-xs page-tag ${pinned ? "pinned" : ""}` }, pinned ? "PINNED" : "AUTO");
 
+/** Every paired device, and the VR panel while it is connected. */
+export const allDevices = ({ devices, vr }) => (vr.panel.connected ? [...devices, vr.panel] : devices);
+
 export function open(app) {
   const node = el("div", { class: "scroll-page" });
   let view;
@@ -122,10 +125,11 @@ function status(app) {
     node: el("div", { class: "page home" }, title.node, notice.node, link, devices, last),
     update(state) {
       notice.update(state.address);
-      const connected = state.devices.filter((device) => device.connected).length;
+      const devices = allDevices(state);
+      const connected = devices.filter((device) => device.connected).length;
       drawLink({ game: state.game, connected });
       drawNow({ now: state.now, linked: state.game.link === "linked" });
-      drawDevices(state.devices);
+      drawDevices(devices);
       drawLast(state.presses[0] ?? null);
       pairButton.disabled = state.devices.length >= state.max_devices;
     },

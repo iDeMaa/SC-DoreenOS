@@ -43,7 +43,7 @@ impl PairingCode {
 
 impl DeviceToken {
     /// Makes a new token from 32 bytes of secure randomness.
-    fn random() -> Self {
+    pub fn random() -> Self {
         let mut bytes = [0u8; 32];
         rand::fill(&mut bytes);
         DeviceToken(BASE64_URL_SAFE_NO_PAD.encode(bytes))
@@ -62,8 +62,13 @@ impl DeviceToken {
 
 impl TokenHash {
     /// Hashes a token, for storing and for looking it up later.
-    fn of(token: &DeviceToken) -> Self {
+    pub(crate) fn of(token: &DeviceToken) -> Self {
         TokenHash(Sha256::digest(token.0.as_bytes()).into())
+    }
+
+    /// Compares in constant time, so how long it takes doesn't hint at how close a guess was.
+    pub(crate) fn is(&self, other: &TokenHash) -> bool {
+        self.0.ct_eq(&other.0).into()
     }
 }
 
@@ -271,6 +276,11 @@ pub struct Device {
     pub paired_at: SystemTime,
 }
 
+/// The VR panel's id. It isn't in the list below: DoreenOS starts the panel itself and lets it in
+/// with a new token each time (see [`LinkState::let_panel_in`](crate::server::LinkState::let_panel_in)).
+/// Paired devices count from 1.
+pub const PANEL: u32 = 0;
+
 /// Every paired device. Only token hashes are kept, so a copy of this list can't be used to connect.
 #[derive(Debug, Default, Serialize, Deserialize)]
 pub struct DeviceRegistry {
@@ -300,13 +310,11 @@ impl DeviceRegistry {
     }
 
     /// Finds the device that owns `token`, if any.
-    ///
-    /// Compares in constant time, so how long it takes doesn't hint at how close a guess was.
     pub fn find(&self, token: &DeviceToken) -> Option<&Device> {
         let wanted = TokenHash::of(token);
         self.devices
             .iter()
-            .find(|device| bool::from(device.token_hash.0.ct_eq(&wanted.0)))
+            .find(|device| device.token_hash.is(&wanted))
     }
 
     /// Gives a device a new name, chosen on the PC. Spaces at either end and control

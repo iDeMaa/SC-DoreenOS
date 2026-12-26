@@ -249,6 +249,8 @@ main { flex: 1; min-width: 0; height: 100%; overflow-y: auto; padding: 20px 24px
 /* The page a connected device shows. */
 .device-page { flex: none; width: 120px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
 .device-page > .mono-s { max-width: 100%; }
+/* In line with the rows that have Rename and Forget. */
+.vr-row .device-page { margin-right: 232px; }
 .device-list .page-tag { margin: 0; }
 .device-facts { display: flex; align-items: center; gap: 14px; margin-top: 3px; }
 .device-facts .mono-xs { margin: 0; white-space: nowrap; }
@@ -382,6 +384,16 @@ main { flex: 1; min-width: 0; height: 100%; overflow-y: auto; padding: 20px 24px
 .setting p { margin-top: 2px; }
 .setting .state { gap: 10px; color: var(--dos-color-text); }
 .settings-rows { padding-block: 5px 6px; }
+.setting[hidden] { display: none; }
+.vr-state .state { gap: 8px; color: var(--dos-color-text); }
+.vr-state .state[data-mark="good"] { color: var(--dos-color-good); }
+.vr-state .state[data-mark="warning"] { color: var(--dos-color-warning); }
+.vr-state .state[data-mark="danger"] { color: var(--dos-color-danger); }
+.vr-state .state[data-mark="off"] { color: var(--dos-label); }
+.vr-state p { margin-top: 4px; }
+.setting.keys { gap: 40px; height: 57px; }
+.key { display: flex; align-items: center; gap: 12px; }
+.key .mono-xs { padding: 5px 10px; border: 1px solid var(--dos-color-holo-dim); color: var(--dos-color-text); }
 .version { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 23px; }
 .version p { margin-top: 4px; }
 .version .btn { width: 150px; }

@@ -1,0 +1,19 @@
+{
+  "default_bindings": [
+    { "controller_type": "knuckles", "binding_url": "knuckles.json" },
+    { "controller_type": "oculus_touch", "binding_url": "oculus_touch.json" }
+  ],
+  "action_sets": [{ "name": "/actions/panel", "usage": "leftright" }],
+  "actions": [
+    { "name": "/actions/panel/in/left_hand", "type": "skeleton", "skeleton": "/skeleton/hand/left" },
+    { "name": "/actions/panel/in/right_hand", "type": "skeleton", "skeleton": "/skeleton/hand/right" }
+  ],
+  "localization": [
+    {
+      "language_tag": "en_US",
+      "/actions/panel": "DoreenOS panel",
+      "/actions/panel/in/left_hand": "Left hand",
+      "/actions/panel/in/right_hand": "Right hand"
+    }
+  ]
+}

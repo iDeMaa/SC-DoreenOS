@@ -2,7 +2,7 @@
 // `fit_tray_panel` shows it once it is drawn. It closes when you click elsewhere (tray.rs).
 
 import { button, el, icon, mark, onChange, state as stateMark } from "./dom.js";
-import { pageName } from "./pages/home.js";
+import { allDevices, pageName } from "./pages/home.js";
 
 const { invoke } = window.__TAURI__.core;
 
@@ -97,7 +97,7 @@ const draw = onChange((shown) => {
       news: state.updates.available?.version,
       game: { link: state.game.link, saved: state.game.saved },
       now: state.now,
-      devices: state.devices,
+      devices: allDevices(state),
       full: state.devices.length >= state.max_devices,
     });
   } catch {

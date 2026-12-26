@@ -8,6 +8,7 @@
 mod failure;
 mod tray;
 mod updates;
+mod vr;
 mod window;
 
 use std::sync::Mutex;
@@ -15,7 +16,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use anyhow::Context;
 use doreenos::{Game, HostRequest, Running};
-use doreenos_link::pairing::PairingStatus;
+use doreenos_link::pairing::{PANEL, PairingStatus};
 use qrcode::QrCode;
 use qrcode::render::svg;
 use sc_telemetry_client::ConnectionStatus;
@@ -31,6 +32,7 @@ use tauri_plugin_opener::OpenerExt;
 use tracing::{error, info, warn};
 use tracing_subscriber::EnvFilter;
 use updates::Updates;
+use vr::Vr;
 use window::StartChoice;
 
 /// What the tray app keeps for its whole life: the running DoreenOS. `None` only for the
@@ -63,6 +65,7 @@ impl Host {
                 Ok(mut running) => {
                     listen(app, &mut running);
                     tell_new_address(app, &running);
+                    app.state::<Vr>().let_in(&running.state);
                     *self.running.lock().unwrap() = Some(running);
                     tell_devices(app);
                     info!("DoreenOS restarted");
@@ -122,6 +125,9 @@ struct PairingInfo {
     /// How long the code stays valid.
     expires_in_secs: u64,
 }
+
+/// What the VR panel is called in the window.
+const PANEL_NAME: &str = "VR panel";
 
 /// One paired device.
 #[derive(Serialize)]
@@ -256,7 +262,11 @@ fn press_rows(running: &Running) -> Vec<PressRow> {
             device: devices
                 .iter()
                 .find(|d| d.id == press.device)
-                .map_or_else(|| "Forgotten device".to_owned(), |d| d.name.clone()),
+                .map(|d| d.name.clone())
+                .unwrap_or_else(|| match press.device {
+                    PANEL => PANEL_NAME.to_owned(),
+                    _ => "Forgotten device".to_owned(),
+                }),
             button: doreenos::button_label(&press.item),
             outcome: doreenos::outcome_text(press.outcome).to_owned(),
             sent: press.outcome == doreenos_core::protocol::PressOutcome::Sent,
@@ -365,6 +375,18 @@ fn tell_devices(app: &AppHandle) {
         .with(|running| running.update.send_replace(state));
 }
 
+/// Keeps the VR panel running while its switch is on.
+async fn run_vr_panel(app: AppHandle) {
+    let vr = app.state::<Vr>();
+    // An error means DoreenOS is restarting, and the restart lets the panel in.
+    let let_in = || {
+        let _ = app
+            .state::<Host>()
+            .with(|running| vr.let_in(&running.state));
+    };
+    vr.watch_over(let_in).await;
+}
+
 /// Restarts DoreenOS when it asks for it: a device's Settings page changed the session log or its
 /// days, or this PC's network address changed. Ends with the `Running` it listens to.
 fn listen(app: &AppHandle, running: &mut Running) {
@@ -413,6 +435,7 @@ fn change_update_checks(app: &AppHandle, on: bool) {
 fn set_up(app: &tauri::App) -> anyhow::Result<()> {
     let dir = doreenos_link::settings::default_dir().context("APPDATA is not set")?;
     app.manage(Updates::load(&dir));
+    app.manage(Vr::load(&dir));
     let start_choice = StartChoice::in_dir(&dir);
     // Start DoreenOS on Tauri's own tokio runtime, and wait for it to be up.
     let game = Game::from_args();
@@ -439,6 +462,7 @@ fn set_up(app: &tauri::App) -> anyhow::Result<()> {
         window::open(&handle, page);
     })?;
     tauri::async_runtime::spawn(check_for_updates(app.handle().clone()));
+    tauri::async_runtime::spawn(run_vr_panel(app.handle().clone()));
     // Show the window, so it's clear that DoreenOS is running. Started at sign-in: stay
     // quiet in the tray.
     let quiet = std::env::args().any(|arg| arg == doreenos::AUTOSTART_ARG);
@@ -492,6 +516,8 @@ fn main() {
             window::open_link,
             window::set_start_with_windows,
             window::set_update_checks,
+            window::set_vr_panel,
+            window::restart_vr_panel,
             window::check_for_update_now,
             tray::fit_tray_panel,
             tray::close_tray_panel,

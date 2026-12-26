@@ -486,6 +486,53 @@ async fn devices_lists_every_paired_device_in_order_and_drops_forgotten_ones() {
     assert_eq!(after, vec![2]);
 }
 
+// ---- The VR panel ----
+
+/// What `/view` answers to this token.
+async fn view_with(state: &LinkState, token: &DeviceToken) -> StatusCode {
+    let request = Request::get("/view")
+        .header(
+            header::COOKIE,
+            format!("{DEVICE_COOKIE}={}", token.as_str()),
+        )
+        .body(Body::empty())
+        .unwrap();
+    send_from(router(state.clone()), request, tablet()).await.0
+}
+
+#[tokio::test]
+async fn the_vr_panel_gets_in_with_its_newest_token_only() {
+    let (_tx, rx) = watch::channel(Views::default());
+    let state = new_state(rx);
+    let (first, second) = (DeviceToken::random(), DeviceToken::random());
+    assert_eq!(view_with(&state, &first).await, StatusCode::UNAUTHORIZED);
+
+    state.let_panel_in(Some(&first));
+    assert_eq!(view_with(&state, &first).await, StatusCode::OK);
+    assert_eq!(view_with(&state, &second).await, StatusCode::UNAUTHORIZED);
+
+    let mut revoked = state.revoked.subscribe();
+    state.let_panel_in(Some(&second));
+    assert_eq!(view_with(&state, &first).await, StatusCode::UNAUTHORIZED);
+    assert_eq!(view_with(&state, &second).await, StatusCode::OK);
+    assert_eq!(revoked.try_recv(), Ok(PANEL), "the old page ends");
+
+    state.let_panel_in(None);
+    assert_eq!(view_with(&state, &second).await, StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
+async fn the_vr_panel_takes_no_place_and_is_never_saved() {
+    let store: Arc<dyn SecretStore> = Arc::new(MemoryStore::default());
+    let (_tx, rx) = watch::channel(Views::default());
+    let state = LinkState::new(rx, store.clone()).unwrap();
+
+    state.let_panel_in(Some(&DeviceToken::random()));
+
+    assert!(state.devices().is_empty());
+    assert_eq!(store.get("devices").unwrap(), None);
+}
+
 // ---- Pairing status ----
 
 /// `GET /pair/status` with no cookie, from the tablet, parsed as JSON.

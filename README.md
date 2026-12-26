@@ -56,6 +56,21 @@ Each device has its own page. Tap the page name, or swipe, to pick one: it stays
 page or **AUTO**, also when you leave your seat. Other devices keep their own page. Only Offline, Not in game and Downed
 cover it, for as long as they last. Swiping to the page AUTO would show turns **AUTO** back on. After DoreenOS restarts, every device is on **AUTO** again.
 
+## In VR
+
+DoreenOS can show its pages on a panel in your cockpit, which you touch with your bare fingers. It's off until you turn
+on **VR panel** under **Settings** in the DoreenOS window. While it's off, nothing of it runs.
+
+- **Needs:** SteamVR and a headset with hand tracking. It was made with a Quest 3 and Virtual Desktop. There, set the OpenXR
+  runtime to **SteamVR**, and turn on hand tracking and **Forward tracking data to PC**.
+- **Press** by putting your fingertip through the panel. A finger that comes from behind presses nothing.
+- **Move** it by pinching its border, and **resize** it by pinching the border with both hands. It stays where you leave it.
+- **Hide** it with its button. **Ctrl+Alt+F10** shows or hides it, and **Ctrl+Alt+F11** brings it back to you.
+- **Fingertips** lets you move the dots to where you feel your fingertips. You do it once per hand, if at all.
+
+The panel never takes the keyboard or mouse from the game, never starts SteamVR, and doesn't touch the game itself. It
+needs no pairing.
+
 ## Mining
 
 The Mining page opens when you turn on mining mode in a ship. It shows your speed and height for holding position, and the
@@ -92,7 +107,8 @@ cargo tauri build
 ```
 
 The installer lands in `target/release/bundle/nsis/`. Run without installing:
-`cargo run -p doreenos-host` (add `-- --mock` for a fake game).
+`cargo build -p doreenos-host`, then `cargo run -p doreenos-host` (add `-- --mock` for a fake game). The first command
+also builds the VR panel's program, which `cargo run` leaves out.
 
 Layouts can be changed without rebuilding: copy a file from `crates/doreenos-core/layouts/` to
 `%APPDATA%\DoreenOS\layouts\` and edit it; DoreenOS reloads it within a second.

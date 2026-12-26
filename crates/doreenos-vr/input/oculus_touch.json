@@ -1,0 +1,14 @@
+{
+  "action_manifest_version": 0,
+  "name": "DoreenOS VR",
+  "description": "Reads both hands. Uses no buttons.",
+  "controller_type": "oculus_touch",
+  "bindings": {
+    "/actions/panel": {
+      "skeleton": [
+        { "output": "/actions/panel/in/left_hand", "path": "/user/hand/left/input/skeleton/left" },
+        { "output": "/actions/panel/in/right_hand", "path": "/user/hand/right/input/skeleton/right" }
+      ]
+    }
+  }
+}

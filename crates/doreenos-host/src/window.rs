@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use doreenos::checklists::{ChecklistStore, ChecklistsPage, Edit};
 use doreenos_core::context::Context;
 use doreenos_core::protocol::Views;
-use doreenos_link::pairing::{MAX_DEVICES, PairingStatus};
+use doreenos_link::pairing::{MAX_DEVICES, PANEL, PairingStatus};
 use tauri::window::Color;
 use tauri::{Emitter, Theme};
 
@@ -87,6 +87,7 @@ pub struct WindowState {
     /// Newest first.
     presses: Vec<PressRow>,
     updates: UpdatesState,
+    vr: VrState,
     start_with_windows: bool,
     /// You chose whether DoreenOS starts with Windows.
     start_chosen: bool,
@@ -190,6 +191,17 @@ struct UpdatesState {
     available: Option<UpdateInfo>,
 }
 
+#[derive(Serialize)]
+struct VrState {
+    /// The switch.
+    on: bool,
+    state: vr::State,
+    /// How many starts in a row there are at most.
+    tries: u32,
+    /// The panel in the list of devices. It takes none of the [`MAX_DEVICES`] places.
+    panel: DeviceState,
+}
+
 /// Everything the window shows, asked for once a second. An error means DoreenOS is restarting.
 #[tauri::command]
 pub fn window_state(app: AppHandle, host: State<'_, Host>) -> Result<WindowState, String> {
@@ -226,6 +238,20 @@ pub fn window_state(app: AppHandle, host: State<'_, Host>) -> Result<WindowState
                 checked_at: last_check.map(|check| seconds_since_1970(check.at)),
                 failed: last_check.is_some_and(|check| !check.worked),
                 available: available_update(&app),
+            },
+            vr: VrState {
+                on: app.state::<Vr>().is_on(),
+                state: app.state::<Vr>().state(),
+                tries: vr::TRIES,
+                panel: device_state(
+                    DeviceRow {
+                        id: PANEL,
+                        name: PANEL_NAME.to_owned(),
+                        paired_at: 0,
+                    },
+                    running.state.is_connected(PANEL),
+                    &views,
+                ),
             },
             start_with_windows: app.autolaunch().is_enabled().unwrap_or(false),
             start_chosen: app.state::<StartChoice>().made(),
@@ -327,6 +353,18 @@ pub fn set_start_with_windows(app: AppHandle, on: bool) -> Result<(), String> {
 #[tauri::command]
 pub fn set_update_checks(app: AppHandle, on: bool) {
     change_update_checks(&app, on);
+}
+
+/// Turns the VR panel on or off, and remembers it.
+#[tauri::command]
+pub fn set_vr_panel(vr: State<'_, Vr>, on: bool) -> Result<(), String> {
+    vr.turn(on)
+}
+
+/// "Try again" on a VR panel that crashed too often.
+#[tauri::command]
+pub fn restart_vr_panel(vr: State<'_, Vr>) {
+    vr.try_again();
 }
 
 /// Looks for a newer version now, also while the daily check is off. The answer is in the next

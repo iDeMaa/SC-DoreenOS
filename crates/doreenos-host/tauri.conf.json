@@ -33,7 +33,10 @@
       "../../LICENSE": "LICENSE.txt",
       "../../LICENSES/": "LICENSES/",
       "../../PRIVACY.md": "PRIVACY.md",
-      "../../THIRD_PARTY_NOTICES.txt": "THIRD_PARTY_NOTICES.txt"
+      "../../THIRD_PARTY_NOTICES.txt": "THIRD_PARTY_NOTICES.txt",
+      "../doreenos-vr/input/": "vr/input/",
+      "../doreenos-vr/openvr/openvr_api.dll": "vr/openvr_api.dll",
+      "../doreenos-vr/openvr/LICENSE.txt": "LICENSES/OpenVR.txt"
     },
     "windows": {
       "nsis": {

@@ -1,8 +1,8 @@
 use crate::input::{Choice, Press};
 use crate::lan_guard::lan_only;
 use crate::pairing::{
-    Device, DeviceRegistry, DeviceToken, PairError, Pairing, PairingCode, PairingStatus,
-    RenameError,
+    Device, DeviceRegistry, DeviceToken, PANEL, PairError, Pairing, PairingCode, PairingStatus,
+    RenameError, TokenHash,
 };
 use crate::presence::Presence;
 use crate::store::{SecretStore, StoreError};
@@ -72,6 +72,8 @@ pub struct LinkState {
     pairing: Arc<Mutex<Pairing>>,
     /// Every paired device.
     devices: Arc<Mutex<DeviceRegistry>>,
+    /// The fingerprint of the VR panel's token, while there is a panel. Never saved.
+    panel: Arc<Mutex<Option<TokenHash>>>,
     /// Tells open WebSockets which device was just forgotten.
     revoked: broadcast::Sender<u32>,
     /// Which devices are connected right now.
@@ -99,6 +101,7 @@ impl LinkState {
             views,
             pairing: Arc::default(),
             devices: Arc::new(Mutex::new(devices)),
+            panel: Arc::default(),
             revoked,
             presence: Presence::default(),
             store,
@@ -171,6 +174,27 @@ impl LinkState {
             let _ = self.revoked.send(id);
         }
         forgotten
+    }
+
+    /// Lets the VR panel in with `token`, as the device [`PANEL`], and no longer with an older one.
+    /// `None` when there is no panel any more: a page that is still open ends.
+    pub fn let_panel_in(&self, token: Option<&DeviceToken>) {
+        let new = token.map(TokenHash::of);
+        let before = std::mem::replace(&mut *self.panel.lock().unwrap(), new.clone());
+        if before.is_some() && before != new {
+            // No open sockets means no receivers; that's fine, so the error is ignored.
+            let _ = self.revoked.send(PANEL);
+        }
+    }
+
+    /// The device this token belongs to: a paired one, or the VR panel.
+    fn owner(&self, token: &DeviceToken) -> Option<u32> {
+        let paired = self.devices.lock().unwrap().find(token).map(|d| d.id);
+        paired.or_else(|| {
+            let panel = self.panel.lock().unwrap();
+            let hash = TokenHash::of(token);
+            panel.as_ref()?.is(&hash).then_some(PANEL)
+        })
     }
 
     /// Whether a code can be typed right now, and for how long.
@@ -270,10 +294,9 @@ async fn require_device(
     mut request: Request,
     next: Next,
 ) -> Response {
-    let device = jar.get(DEVICE_COOKIE).and_then(|cookie| {
-        let token = DeviceToken::presented(cookie.value());
-        state.devices.lock().unwrap().find(&token).map(|d| d.id)
-    });
+    let device = jar
+        .get(DEVICE_COOKIE)
+        .and_then(|cookie| state.owner(&DeviceToken::presented(cookie.value())));
     match device {
         Some(id) => {
             request.extensions_mut().insert(id);
